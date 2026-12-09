@@ -499,6 +499,19 @@ const body = [...map]
   .map(([from, to]) => `  '${from}':\n    '${to}',`)
   .join('\n');
 
+/*
+ * The old site served articles at `/<slug>`; the new one serves `/blog/<slug>`.
+ * Middleware needs both the surviving slugs and the slugs swallowed by the 301
+ * map to repair those links, so they are emitted alongside the redirect table.
+ */
+const legacySlugs = [
+  ...new Set([
+    ...rows.filter((r) => hasBody.get(r.slug)).map((r) => r.slug),
+    ...map.keys(),
+  ]),
+].sort((a, b) => a.localeCompare(b));
+const legacyList = legacySlugs.map((slug) => `  '${slug}',`).join('\n');
+
 const file = `/**
  * Redirect map for duplicate articles merged into a canonical version.
  *
@@ -540,6 +553,75 @@ export function resolveRedirect(pathname: string): string | null {
   if (!target || target === slug) return null;
 
   return \`/blog/\${target}\`;
+}
+
+/**
+ * Every article slug the site has ever published: current canonical pages plus
+ * the URLs absorbed by the 301 map. The pre-Cloudflare site served articles at
+ * \`/<slug>\` (sometimes \`/<word>/<slug>\`), so this table lets middleware
+ * recover those links without a database read on every request.
+ */
+export const LEGACY_ARTICLE_SLUGS: readonly string[] = [
+${legacyList}
+];
+
+const LEGACY_SKIP_PREFIXES = [
+  '/api', '/admin', '/blog', '/program', '/pendaftaran', '/tentang', '/galeri',
+  '/kontak', '/kebijakan-privasi', '/images', '/assets', '/og',
+];
+const LEGACY_SKIP_EXACT = new Set([
+  '/', '/favicon.ico', '/robots.txt', '/sitemap.xml', '/404', '/index.html',
+]);
+const LEGACY_PREFIX_MIN = 60;
+const LEGACY_PREFIX_KEYS = Object.keys(ARTICLE_REDIRECTS)
+  .filter((key) => key.length >= LEGACY_PREFIX_MIN)
+  .sort((a, b) => b.length - a.length);
+const LEGACY_CANONICAL = new Set(LEGACY_ARTICLE_SLUGS);
+
+function canonicalSlugFor(segment: string): string | null {
+  const direct = ARTICLE_REDIRECTS[segment] ?? (LEGACY_CANONICAL.has(segment) ? segment : null);
+  if (direct) return direct;
+  if (segment.length < LEGACY_PREFIX_MIN) return null;
+
+  for (const key of LEGACY_PREFIX_KEYS) {
+    if (key.startsWith(segment) || segment.startsWith(key)) return ARTICLE_REDIRECTS[key];
+  }
+  for (const slug of LEGACY_ARTICLE_SLUGS) {
+    if (slug.length >= LEGACY_PREFIX_MIN && (slug.startsWith(segment) || segment.startsWith(slug))) {
+      return slug;
+    }
+  }
+  return null;
+}
+
+/**
+ * Repairs old root-level article URLs. Static routes are skipped explicitly,
+ * then each path segment is checked against the known slug table. A two-level
+ * path such as \`/ideal/<slug>\` therefore resolves from its article segment
+ * rather than from the generated category word.
+ */
+export function resolveLegacyRedirect(pathname: string): string | null {
+  if (LEGACY_SKIP_EXACT.has(pathname)) return null;
+  if (LEGACY_SKIP_PREFIXES.some((p) => pathname === p || pathname.startsWith(\`\${p}/\`))) {
+    return null;
+  }
+
+  const segments = pathname
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => {
+      try {
+        return decodeURIComponent(segment);
+      } catch {
+        return segment;
+      }
+    });
+
+  for (const segment of segments) {
+    const canonical = canonicalSlugFor(segment);
+    if (canonical) return \`/blog/\${canonical}\`;
+  }
+  return null;
 }
 `;
 

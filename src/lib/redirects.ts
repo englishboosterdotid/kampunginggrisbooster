@@ -329,3 +329,267 @@ export function resolveRedirect(pathname: string): string | null {
 
   return `/blog/${target}`;
 }
+
+/**
+ * Every article slug the site has ever published: current canonical pages plus
+ * the URLs absorbed by the 301 map. The pre-Cloudflare site served articles at
+ * `/<slug>` (sometimes `/<word>/<slug>`), so this table lets middleware
+ * recover those links without a database read on every request.
+ */
+export const LEGACY_ARTICLE_SLUGS: readonly string[] = [
+  '10-tips-english-booster-untuk-meningkatkan-kemampuan-bahasa-dalam-3-bulan',
+  '14-tantangan-utama-dalam-pembelajaran-bahasa-inggris-bagi-siswa-berbahasa-non-in',
+  '5-kata-kunci-bahasa-inggris-untuk-atlet',
+  '5-manfaat-penggunaan-multimedia-dalam-pengajaran-bahasa-inggris-di-kelas',
+  '5-tips-memilih-kampung-inggris-yang-tepat-untuk-anda',
+  'alasan-mengapa-kampung-inggris-pare-merupakan-tempat-ideal-untuk-belajar-bahasa',
+  'apa-arti-dari-pp-couple-pacar-ber-2-dalam-bahasa-inggris',
+  'apa-yang-harus-anda-bawa-saat-mendaftar-di-kampung-inggris-pare',
+  'apa-yang-membuat-kampung-inggris-pare-berbeda-dari-tempat-belajar-bahasa-inggris',
+  'apakah-kampung-inggris-pare-tepat-untuk-anda-temukan-jawabannya-di-sini',
+  'asrama-kampung-inggris-kediri-panduan-lengkap-untuk-memilih-tempat-tinggal-ideal',
+  'asrama-kampung-inggris-kediri-panduan-lengkap-untuk-pengalaman-belajar-terbaik',
+  'bagaimana-kampung-inggris-pare-membantu-anda-menjadi-pembicara-bahasa-inggris-ya',
+  'bahasa-inggrisnya-desa-panduan-lengkap-untuk-pemahaman-dan-penggunaan',
+  'bahasa-inggrisnya-lemari-jenis-jenis-lemari-dan-istilah-dalam-bahasa-inggris',
+  'beasiswa-lpdp-rp2-triliun-daftar-sekarang',
+  'beasiswa-s2-rusia-2025-di-mgimo-tanpa-biaya',
+  'belajar-bahasa-inggris-dasar-dengan-cepat-dan-mudah',
+  'belajar-bahasa-inggris-dengan-olahraga-meningkatkan-motivasi',
+  'belajar-bahasa-inggris-dengan-sistem-booster-di-kampung',
+  'belajar-bahasa-inggris-lebih-cepat-di-kampung-inggris-pare-ini-caranya',
+  'berapa-biaya-belajar-di-kampung-inggris-pare-simak-rinciannya-di-sini',
+  'berapa-lama-kursus-di-kampung-inggris',
+  'bergabung-dengan-kampung-inggris-pare-memulai-perjalanan-belajar-bahasa-inggris',
+  'bergabung-dengan-komunitas-kampung-inggris-pare-belajar-bahasa-inggris-sambil-be',
+  'bergabung-dengan-komunitas-kampung-inggris-pare-praktik-bahasa-inggris-setiap-ha',
+  'berkomunikasi-efektif-dalam-olahraga-tim-dengan-bahasa-inggris',
+  'berkunjung-ke-kampung-inggris-pare-apa-yang-bisa-anda-lakukan-selain-belajar-bah',
+  'biaya-kursus-bahasa-inggris-apa-yang-harus-anda-ketahui',
+  'biaya-les-bahasa-inggris-panduan-lengkap-untuk-semua-tingkatan',
+  'booster-di-kampung-inggris-meningkatkan-karier-anda',
+  'booster-kemampuan-bahasa-inggris-di-kampung-inggris',
+  'buat-jadwal-olahraga-harian-pemula-dengan-baik',
+  'cara-cepat-meningkatkan-bahasa-inggris-di-kampung-inggris',
+  'cara-efektif-memanfaatkan-waktu-di-kampung-inggris-pare-untuk-menguasai-bahasa-i',
+  'cara-efektif-menerjemahkan-dari-bahasa-indonesia-ke-bahasa-inggris',
+  'cara-memilih-kursus-di-kampung-inggris-pare-yang-tepat-sesuai-kebutuhan-anda',
+  'cara-meningkatkan-speaking-tanpa-partner',
+  'cara-mudah-menghafal-kosakata-bahasa-inggris-dengan-cepat',
+  'contoh-schedule-kegiatan-sehari-hari-dalam-bahasa-inggris',
+  'contoh-simple-present-tense-pengertian-dan-penggunaan-dalam-kalimat-sehari-hari',
+  'daftar-beasiswa-van-deventer-maas-sebelum-10-maret',
+  'daftar-harga-kursus-bahasa-inggris-terbaik-dan-terjangkau-untuk-semua-level',
+  'dapatkan-pengalaman-belajar-yang-menyenangkan-dan-efektif-di-kampung-inggris-par',
+  'dapatkan-sertifikat-resmi-dari-kampung-inggris-pare-dan-tingkatkan-kualifikasi-a',
+  'desa-bahasa-inggris-pengantar-manfaat-dan-panduan-lengkap',
+  'english-booster-di-kampung-inggris-solusi-cepat-kuasai-bahasa-inggris',
+  'fasilitas-dan-akomodasi-di-kampung-inggris-pare-apa-yang-perlu-anda-ketahui',
+  'idiom-romantis-untuk-valentine-ungkapkan-cinta-dengan-bahasa-inggris-yang-menawa',
+  'istilah-olahraga-dalam-bahasa-inggris-untuk-percakapan',
+  'kampung-inggris-booster-pembelajaran-bahasa-inggris-yang-efektif',
+  'kampung-inggris-booster-tips-sukses-bahasa-inggris',
+  'kampung-inggris-kediri-tempat-belajar-bahasa-inggris-yang-menarik',
+  'kampung-inggris-online-vs-offline-mana-yang-lebih-efektif',
+  'kampung-inggris-pare-10-fakta-menarik-yang-belum-banyak-diketahui',
+  'kampung-inggris-pare-belajar-bahasa-inggris-dalam-suasana-yang-seru-dan-menantan',
+  'kampung-inggris-pare-belajar-bahasa-inggris-dengan-lingkungan-yang-mendukung',
+  'kampung-inggris-pare-belajar-bahasa-inggris-dengan-lingkungan-yang-mendukung-dan',
+  'kampung-inggris-pare-belajar-bahasa-inggris-dengan-metode-yang-bisa-anda-sesuaik',
+  'kampung-inggris-pare-belajar-bahasa-inggris-dengan-pendekatan-yang-menyenangkan',
+  'kampung-inggris-pare-cara-tepat-memilih-program-belajar-bahasa-inggris-untuk-pem',
+  'kampung-inggris-pare-destinasi-belajar-dan-berlibur-yang-wajib-dikunjungi',
+  'kampung-inggris-pare-investasi-pendidikan-yang-menguntungkan-untuk-karir-masa-de',
+  'kampung-inggris-pare-kawasan-belajar-bahasa-inggris-terpopuler-di-indonesia',
+  'kampung-inggris-pare-kenali-program-belajar-yang-bisa-membantu-anda-mencapai-tuj',
+  'kampung-inggris-pare-kunci-untuk-mempercepat-proses-belajar-bahasa-inggris-anda',
+  'kampung-inggris-pare-langkah-pertama-anda-untuk-menguasai-bahasa-inggris-dengan',
+  'kampung-inggris-pare-lebih-dari-sekedar-belajar-bahasa-inggris-ini-adalah-pengal',
+  'kampung-inggris-pare-lebih-dari-sekedar-tempat-belajar-ini-adalah-pengalaman-bud',
+  'kampung-inggris-pare-menawarkan-kursus-bahasa-inggris-dengan-harga-yang-terjangk',
+  'kampung-inggris-pare-menawarkan-kursus-bahasa-inggris-dengan-pengajaran-yang-ber',
+  'kampung-inggris-pare-mengapa-ini-menjadi-pilihan-utama-bagi-para-pembelajar-baha',
+  'kampung-inggris-pare-mengapa-ini-menjadi-pilihan-utama-untuk-belajar-bahasa-ingg',
+  'kampung-inggris-pare-mengapa-kursus-di-sini-lebih-efektif-daripada-di-tempat-lai',
+  'kampung-inggris-pare-menguasai-bahasa-inggris-dengan-metode-yang-efektif-dan-ter',
+  'kampung-inggris-pare-menguasai-bahasa-inggris-dengan-program-belajar-yang-tepat',
+  'kampung-inggris-pare-menjadi-fluent-dengan-pendekatan-belajar-yang-menyenangkan',
+  'kampung-inggris-pare-menjadi-profesional-dengan-menguasai-bahasa-inggris',
+  'kampung-inggris-pare-pembelajaran-bahasa-inggris-dengan-sentuhan-lokal-yang-kent',
+  'kampung-inggris-pare-pengaruhnya-terhadap-pendidikan-bahasa-inggris-di-indonesia',
+  'kampung-inggris-pare-pilihan-tepat-bagi-anda-yang-ingin-persiapan-toefl-atau-iel',
+  'kampung-inggris-pare-pilihan-tepat-untuk-memperdalam-bahasa-inggris-anda',
+  'kampung-inggris-pare-program-belajar-yang-bisa-membantu-anda-mencapai-tujuan-bah',
+  'kampung-inggris-pare-pusat-kursus-bahasa-inggris-terkenal-di-indonesia',
+  'kampung-inggris-pare-sebuah-pusat-pembelajaran-bahasa-inggris-yang-terkenal-di-i',
+  'kampung-inggris-pare-solusi-praktis-untuk-belajar-bahasa-inggris-di-tempat-yang',
+  'kampung-inggris-pare-solusi-tepat-untuk-persiapan-test-bahasa-inggris-anda',
+  'kampung-inggris-pare-solusi-terbaik-untuk-meningkatkan-kemampuan-listening-bahas',
+  'kampung-inggris-pare-solusi-untuk-anda-yang-ingin-menguasai-bahasa-inggris-dalam',
+  'kampung-inggris-pare-surga-bagi-pecinta-bahasa-inggris-di-indonesia',
+  'kampung-inggris-pare-tempat-belajar-bahasa-inggris-dengan-cara-seru-dan-efektif',
+  'kampung-inggris-pare-tempat-belajar-bahasa-inggris-yang-cocok-untuk-semua-usia',
+  'kampung-inggris-pare-tempat-belajar-bahasa-inggris-yang-menawarkan-pengalaman-un',
+  'kampung-inggris-pare-tempat-belajar-bahasa-inggris-yang-mengedepankan-pengalaman',
+  'kampung-inggris-pare-tempat-belajar-speaking-yang-efektif',
+  'kampung-inggris-pare-tempat-belajar-yang-cocok-untuk-semua-usia-dan-tingkatan',
+  'kampung-inggris-pare-tempat-belajar-yang-menawarkan-pengalaman-unik-dan-berbeda',
+  'kampung-inggris-pare-tempat-belajar-yang-mengkombinasikan-pembelajaran-dan-buday',
+  'kampung-inggris-pare-tempat-yang-tepat-untuk-memperbaiki-pronunciation-bahasa-in',
+  'kampung-inggris-pare-tempat-yang-tepat-untuk-mempercepat-kemampuan-bahasa-inggri',
+  'kampung-inggris-pare-tempat-yang-tepat-untuk-mengasah-kemampuan-bahasa-inggris-a',
+  'kampung-inggris-pare-tempat-yang-tepat-untuk-meningkatkan-kemampuan-bahasa-inggr',
+  'kampung-inggris-pare-tempat-yang-tepat-untuk-menumbuhkan-semangat-belajar-bahasa',
+  'kampung-inggris-pare-terbaik-lembaga-kursus-bahasa-inggris',
+  'kampung-inggris-pilihan-utama-belajar-bahasa-inggris-di-indonesia',
+  'kampung-inggris-solusi-tepat-mempercepat-kemajuan-bahasa-inggris',
+  'kampung-inggris-tempat-belajar-bahasa-inggris-paling-efektif',
+  'kata-kerja-bahasa-inggris-awalan-n-panduan-lengkap',
+  'kesalahan-umum-dalam-menggunakan-kosakata-bahasa-inggris-dan-cara-menghindarinya',
+  'kesalahan-umum-orang-indonesia-berbicara-bahasa-inggris',
+  'keunggulan-kampung-inggris-pare-dalam-metode-pengajaran-bahasa-inggris',
+  'keuntungan-belajar-bahasa-inggris-di-kampung-inggris-pare-yang-harus-anda-tahu',
+  'keuntungan-mengikuti-kursus-bahasa-inggris-di-kampung-inggris-pare-di-era-digita',
+  'kosa-kata-bahasa-inggris-yang-sering-digunakan-di-percakapan',
+  'kosakata-bahasa-inggris-berdasarkan-kategori-makanan-pekerjaan-perjalanan-dan-la',
+  'kosakata-bahasa-inggris-sehari-hari-dan-artinya',
+  'kosakata-bahasa-inggris-yang-sering-digunakan-dalam-percakapan',
+  'kosakata-yang-sering-muncul-di-toefl',
+  'kursus-bahasa-inggris-di-kampung-inggris-apa-yang-perlu-anda-ketahui-sebelum-men',
+  'kursus-bahasa-inggris-percakapan-belajar-cepat-dan-efektif',
+  'kursus-bahasa-inggris-percakapan-intensif-cepat',
+  'kursus-bahasa-inggris-private-vs-rombongan-kecil',
+  'kursus-percakapan-bahasa-inggris-intensif-tingkatkan-kemampuan-berbicara',
+  'kursus-percakapan-bahasa-inggris-intensif-untuk-percaya-diri',
+  'lc-adalah-singkatan-dari-apa-dalam-pendidikan',
+  'mahasiswi-gontor-pilih-kampung-inggris-booster-untuk-kursus-bahasa-inggris-inten',
+  'manfaat-latihan-membaca-nyaring-untuk-kemampuan-berbicara-bahasa-inggris',
+  'materi-bahasa-inggris-untuk-anak-sd-kelas-6',
+  'memahami-16-tenses-tanpa-menghafal',
+  'mendukung-pembelajaran-bahasa-inggris-melalui-pendekatan-visual-dan-audiovisual',
+  'mengapa-belajar-di-kampung-inggris-lebih-efektif-fakta-yang-mengejutkan',
+  'mengapa-kampung-inggris-pare-cocok-untuk-peningkatan-karir-dan-pendidikan-anda',
+  'mengapa-kampung-inggris-pare-menjadi-pilihan-utama-untuk-belajar-bahasa-inggris',
+  'mengapa-kampung-inggris-pare-menjadi-tempat-belajar-bahasa-inggris-yang-paling-d',
+  'mengapa-kampung-inggris-pare-menjadi-tujuan-populer-bagi-pembelajar-bahasa-inggr',
+  'mengenal-cara-belajar-bahasa-inggris-yang-lebih-menyenangkan-di-kampung-inggris',
+  'mengenal-kampung-inggris-pare-tujuan-belajar-bahasa-inggris-terkemuka-di-indones',
+  'mengenal-program-khusus-di-kampung-inggris-pare-untuk-pekerja-dan-profesional',
+  'mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare',
+  'mengenal-sejarah-dan-perkembangan-kampung-inggris-pare-sebagai-pusat-pendidikan',
+  'mengenal-sistem-belajar-di-kampung-inggris-pare-yang-membuat-anda-cepat-fasih',
+  'mengenal-visi-dan-misi-kampung-inggris-pare-dalam-membentuk-pembelajar-bahasa-in',
+  'menggali-potensi-diri-anda-di-kampung-inggris-pare-sebuah-perjalanan-menuju-kesu',
+  'menggunakan-role-play-dalam-kelas-bahasa-inggris-untuk-memperbaiki-kemampuan-ber',
+  'mengoptimalkan-belajar-bahasa-inggris-di-kampung-inggris-pare-dengan-tips-ini',
+  'mengoptimalkan-pengalaman-belajar-di-kampung-inggris-pare-tips-menjalani-program',
+  'menguasai-bahasa-inggris-dengan-berolahraga-untuk-pelajar-dan-atlet',
+  'menguasai-bahasa-inggris-dengan-cepat-di-kampung-inggris',
+  'menguasai-grammar-bahasa-inggris-dengan-mudah-di-kampung-inggris-pare',
+  'menguasai-kosakata-bahasa-inggris-kunci-kesuksesan-dalam-berkomunikasi',
+  'menguasai-speaking-di-kampung-inggris-pare-strategi-efektif-untuk-meningkatkan-k',
+  'meningkatkan-bahasa-inggris-dengan-menonton-siaran-olahraga',
+  'meningkatkan-kemampuan-bahasa-inggris-anda-dengan-kursus-di-kampung-inggris-pare',
+  'meningkatkan-kemampuan-bahasa-inggris-melalui-olahraga',
+  'meningkatkan-kemampuan-listening-di-kampung-inggris-pare-tips-dan-strategi',
+  'menjadi-fluent-dalam-bahasa-inggris-dengan-kursus-di-kampung-inggris-pare',
+  'menjadi-pembicara-bahasa-inggris-yang-lancar-dengan-kursus-di-kampung-inggris-pa',
+  'menjadi-pembicara-bahasa-inggris-yang-percaya-diri-dengan-kampung-inggris-pare',
+  'metode-belajar-cepat-dan-efektif-di-kampung-inggris-yang-harus-kamu-coba',
+  'olahraga-meningkatkan-kemampuan-berbicara-bahasa-inggris',
+  'olahraga-populer-meningkatkan-kosakata-bahasa-inggris-dengan-cepat',
+  'panduan-ielts-untuk-pemula',
+  'panduan-lengkap-belajar-bahasa-inggris-di-pare-kediri',
+  'panduan-lengkap-belajar-di-kampung-inggris-pare-pengalaman-biaya-dan-tips-efekti',
+  'panduan-lengkap-kampung-inggris-pare-belajar-bahasa-inggris',
+  'panduan-lengkap-kosakata-bahasa-inggris-untuk-pemula',
+  'panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula',
+  'panduan-lengkap-menggunakan-in-on-at-dalam-bahasa-inggris',
+  'panduan-mendaftar-kursus-di-kampung-inggris-pare-langkah-demi-langkah',
+  'pare-dimana-panduan-lengkap-menemukan-pare-di-kediri',
+  'pelajari-bahasa-inggris-dengan-mudah-dalam-1-bulan',
+  'pelatihan-bahasa-inggris-intensif-tingkatkan-percakapan-anda',
+  'pelatihan-bahasa-inggris-pemula-dengan-langkah-mudah',
+  'pelatihan-bahasa-inggris-pemula-mudah-sehari-hari',
+  'pelatihan-bahasa-inggris-percakapan-untuk-pemula-meningkatkan-keterampilan',
+  'pendekatan-inovatif-dalam-pengajaran-grammar-bahasa-inggris',
+  'pengalaman-belajar-di-kampung-inggris-pare-kisah-sukses-alumni-yang-menginspiras',
+  'pentingnya-lingkungan-pembelajaran-di-kampung-inggris-pare-untuk-perkembangan-ba',
+  'peran-teknologi-dalam-meningkatkan-kemampuan-berbicara-dalam-bahasa-inggris',
+  'perbedaan-bahasa-inggris-dan-bahasa-indonesia',
+  'perbedaan-kosakata-bahasa-inggris-british-dan-american-mengenal-variasi-bahasa-i',
+  'percakapan-bahasa-inggris-sehari-hari-di-rumah-panduan-praktis-dan-mudah',
+  'persiapan-toefl-untuk-cpns-2026',
+  'persiapkan-diri-anda-untuk-ielts-atau-toefl-dengan-kursus-di-kampung-inggris-par',
+  'program-bahasa-inggris-di-kampung-inggris-pare-apa-yang-bisa-anda-pelajari-dalam',
+  'program-intensive-di-kampung-inggris-pare-solusi-cepat-untuk-menguasai-bahasa-in',
+  'rahasia-sukses-english-booster-cara-cepat-fasih-berbahasa-inggris',
+  'rencana-belajar-bahasa-inggris-yang-tepat-di-kampung-inggris-pare-untuk-anda',
+  'strategi-efektif-menambah-kosakata-bahasa-inggris',
+  'strategi-efektif-pembelajaran-bahasa-inggris-era-digital',
+  'strategi-listening-toefl-itp-untuk-pemula',
+  'testimoni-alumni-kampung-inggris-pare-pengalaman-yang-mengubah-hidup',
+  'tips-belajar-bahasa-inggris-di-kampung-inggris-pare-agar-cepat-fasih',
+  'tips-memilih-tempat-kursus-di-kampung-inggris-pare-yang-sesuai-dengan-tujuan-bel',
+  'tips-menghafal-kosakata-bahasa-inggris-tanpa-menghafal',
+  'what-is-the-text-about-artinya-dan-jawabannya-dijelaskan-secara-detail',
+];
+
+const LEGACY_SKIP_PREFIXES = [
+  '/api', '/admin', '/blog', '/program', '/pendaftaran', '/tentang', '/galeri',
+  '/kontak', '/kebijakan-privasi', '/images', '/assets', '/og',
+];
+const LEGACY_SKIP_EXACT = new Set([
+  '/', '/favicon.ico', '/robots.txt', '/sitemap.xml', '/404', '/index.html',
+]);
+const LEGACY_PREFIX_MIN = 60;
+const LEGACY_PREFIX_KEYS = Object.keys(ARTICLE_REDIRECTS)
+  .filter((key) => key.length >= LEGACY_PREFIX_MIN)
+  .sort((a, b) => b.length - a.length);
+const LEGACY_CANONICAL = new Set(LEGACY_ARTICLE_SLUGS);
+
+function canonicalSlugFor(segment: string): string | null {
+  const direct = ARTICLE_REDIRECTS[segment] ?? (LEGACY_CANONICAL.has(segment) ? segment : null);
+  if (direct) return direct;
+  if (segment.length < LEGACY_PREFIX_MIN) return null;
+
+  for (const key of LEGACY_PREFIX_KEYS) {
+    if (key.startsWith(segment) || segment.startsWith(key)) return ARTICLE_REDIRECTS[key];
+  }
+  for (const slug of LEGACY_ARTICLE_SLUGS) {
+    if (slug.length >= LEGACY_PREFIX_MIN && (slug.startsWith(segment) || segment.startsWith(slug))) {
+      return slug;
+    }
+  }
+  return null;
+}
+
+/**
+ * Repairs old root-level article URLs. Static routes are skipped explicitly,
+ * then each path segment is checked against the known slug table. A two-level
+ * path such as `/ideal/<slug>` therefore resolves from its article segment
+ * rather than from the generated category word.
+ */
+export function resolveLegacyRedirect(pathname: string): string | null {
+  if (LEGACY_SKIP_EXACT.has(pathname)) return null;
+  if (LEGACY_SKIP_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return null;
+  }
+
+  const segments = pathname
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => {
+      try {
+        return decodeURIComponent(segment);
+      } catch {
+        return segment;
+      }
+    });
+
+  for (const segment of segments) {
+    const canonical = canonicalSlugFor(segment);
+    if (canonical) return `/blog/${canonical}`;
+  }
+  return null;
+}

@@ -1,0 +1,20 @@
+---
+/*
+ * The old site served articles from `/<slug>`. Those paths do not match any
+ * Astro page, so Cloudflare used to return the prerendered 404.html without
+ * ever invoking middleware — which meant the legacy redirect map below was
+ * never consulted.
+ *
+ * This SSR catch-all puts unknown paths back through middleware. When a path
+ * matches a known article slug, middleware answers 301 before the page renders.
+ * Everything else still gets the same 404 experience as before.
+ */
+import NotFound from './404.astro';
+
+export const prerender = false;
+
+Astro.response.status = 404;
+Astro.response.statusText = 'Not Found';
+---
+
+<NotFound />

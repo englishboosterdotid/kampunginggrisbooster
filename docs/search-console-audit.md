@@ -2,9 +2,10 @@
 
 Dokumen ini menafsirkan temuan Search Console memakai data yang sebenarnya dipakai
 situs: D1 produksi, `sitemap.xml`, peta redirect 301, dan hasil `npm run audit:content`.
-Tangkapan layar panel **Why pages aren't indexed** sudah tersedia dan angkanya
-dibahas pada bagian "Screenshot 9 Des 2026" di bawah. Bila ada temuan lain di luar
-panel itu, unggah gambarnya supaya bisa dipetakan satu per satu.
+Tangkapan layar panel **Why pages aren't indexed** dan empat ekspor *Coverage
+Drilldown* sudah tersedia. Angkanya dibahas pada bagian "Screenshot 9 Des 2026"
+dan "Ekspor Coverage Drilldown" di bawah. Bila ada temuan lain di luar itu,
+unggah gambarnya supaya bisa dipetakan satu per satu.
 
 ## Ringkasan angka yang benar
 
@@ -34,6 +35,53 @@ Tiga baris problem sumber-website dibahas satu per satu di bawah. Dua baris
 "currently not indexed" berasal dari Google systems dan bukan sesuatu yang bisa
 diperbaiki dengan mengubah kode; perbaikan yang relevan adalah kualitas konten,
 tautan internal, dan kesegaran sitemap.
+
+## Ekspor Coverage Drilldown — bukti migrasi
+
+Empat berkas `kampunginggrisbooster.com-Coverage-Drilldown-2026-12-09*.xlsx`
+adalah empat kategori isu yang berbeda, bukan ekspor ganda:
+
+| Berkas | Issue | Baris | Cocok dengan screenshot |
+|---|---|---:|---|
+| tanpa suffix | Not found (404) | 40 | 40 |
+| `(1)` | Crawled – currently not indexed | 234 | 234 |
+| `(2)` | Excluded by 'noindex' tag | 3 | 3 |
+| `(3)` | Page with redirect | 3 | 3 |
+
+Tiap berkas memuat sheet `Chart` (82 hari, 14 Sep–4 Des 2026) dan `Table`
+(URL + tanggal crawl terakhir). Tidak ada kolom tujuan redirect, dan tidak ada
+ekspor untuk "Discovered – currently not indexed".
+
+Temuan paling penting: **situs lama menyajikan artikel di `/<slug>`, sedangkan
+situs sekarang menyajikannya di `/blog/<slug>`.** Contoh: `/panduan-ielts-untuk-pemula`
+404, sementara `/blog/panduan-ielts-untuk-pemula` 200. Peta 301 yang sudah ada
+hanya mencocokkan `/blog/<slug>`, sehingga URL root lama tidak pernah terselesaikan.
+
+Bukti lain bahwa data ini berasal dari struktur pra-migrasi:
+- `http://` dan `www` masih muncul (sekarang sudah 301 ke HTTPS apex di Cloudflare);
+- subdomain infrastruktur lama `n8n.kampunginggrisbooster.com`;
+- template WordPress/Yoast `/search/{search_term_string}` dan literal `/undefined`;
+- slug dengan spasi/kapital seperti `/Asrama-Kampung Inggris Pare/`;
+- pola 2 level `/ideal/<slug>`, `/populer/<slug>`, `/mengapa/<slug>` dari
+  generator tautan internal lama.
+
+Tren di sheet `Chart` juga menunjukkan pembersihan sudah berjalan sebelum ekspor:
+404 turun 80 → 40 dan `noindex` turun 85 → 3 dalam 12 minggu.
+
+### Perbaikan yang sudah diterapkan
+
+`scripts/build-redirects.mjs` kini menghasilkan `LEGACY_ARTICLE_SLUGS` (semua slug
+artikel aktif + 145 slug yang diserap 301) dan `resolveLegacyRedirect()`.
+Middleware memanggilnya untuk path root, sementara rute catch-all SSR
+`src/pages/[...path].astro` memastikan path yang tidak cocok rute mana pun tetap
+melewati middleware—sebelumnya Cloudflare langsung menyajikan `404.html` statis.
+
+Hasil verifikasi live terhadap 40 URL pada ekspor 404:
+- **36 URL kini 301** ke artikel kanonik yang benar;
+- 4 URL sengaja dibiarkan 404: `/SBMPTN`, `/Beasiswa`,
+  `/search/{search_term_string}`, `/ideal/undefined`—tidak ada padanan artikelnya.
+- Halaman statis (`/`, `/blog`, `/program`, `/tentang`, `/galeri`, `/kontak`),
+  `/api/health`, `/sitemap.xml`, dan `/admin/login` tetap 200; path acak tetap 404.
 
 ## Penjelasan temuan yang paling sering muncul
 
@@ -78,17 +126,18 @@ ubah judul/tanggal, set `noindex` off, lalu minta indeks ulang lewat URL Inspect
 
 Hasil audit terbaru: 0 tautan rusak dari halaman aktif, dan 0 tautan yang mengarah
 ke artikel kosong. Artinya 40 temuan 404 pada screenshot tidak berasal dari tautan
-internal situs sendiri; kemungkinan besar gabungan URL lama yang dihapus, URL pihak
-ketiga, dan permintaan crawler. Bila daftar 404 di Search Console masih bisa
-dibuka, kelompokkan menurut pola slug:
+internal situs saat ini, melainkan dari URL root lama yang dijelaskan pada bagian
+"Ekspor Coverage Drilldown".
 
-1. `blog/<slug>` yang dulu artikel → tambah 301 ke artikel kanonik.
-2. `/program/<slug>` yang sudah diganti → 301 ke halaman program baru.
-3. `wp-admin`, `wp-content`, `.php`, atau `?...` → biarkan 404.
-4. Artikel aktif yang salah eja → perbaiki sumber tautannya bila ada.
+Dari 40 URL tersebut, 36 sekarang menjawab **301** ke artikel kanonik lewat
+`resolveLegacyRedirect()`. Empat sisanya sengaja tetap 404 karena tidak punya
+padanan: `/SBMPTN`, `/Beasiswa`, `/search/{search_term_string}`, dan
+`/ideal/undefined`. Jangan menambahkan 301 untuk URL yang tidak pernah berisi
+konten; itu hanya menambah aturan yang perlu dirawat.
 
-Jangan menambahkan 301 untuk URL yang tidak pernah berisi konten; itu hanya
-menambah aturan yang perlu dirawat.
+Untuk 234 + 140 URL "currently not indexed", perbaikannya bukan menambah 301 satu
+per satu, melainkan membiarkan Google mengarah ke 46 artikel kanonik yang sudah
+saling terhubung dan tidak lagi menawarkan variasi root-level.
 
 ### 4. "Crawled – currently not indexed" / "Discovered – currently not indexed"
 
@@ -138,6 +187,11 @@ npm run audit:content
 0, endpoint mengembalikan 503 dan mengirim alert ke `ALERT_WEBHOOK_URL` bila
 variabel itu diset.
 
-Status live 9 Des 2026 13:53 WIB: health 200, sitemap 60 URL, dan contoh halaman
-artikel/program/beasiswa arsip semuanya 200. Angka 3 `noindex` serta 3 redirect
-pada screenshot sudah sesuai dengan D1 produksi (3 arsip, 145 baris 301, 46 aktif).
+Status live 9 Des 2026 14:11 WIB: health 200 (`published: 46`), sitemap 60 URL,
+halaman statis dan artikel kanonik 200, 36 dari 40 URL ekspor 404 kini 301. Angka
+3 `noindex` serta 3 redirect pada screenshot sesuai dengan D1 produksi (3 arsip,
+145 baris 301, 46 aktif).
+
+Setelah deploy ini, yang perlu dilakukan di Search Console hanyalah mengirim ulang
+sitemap dan menunggu crawl ulang. Angka lama pada panel akan turun perlahan; tidak
+perlu menghapus atau menandai perbaikan satu per satu untuk 280 URL ekspor.

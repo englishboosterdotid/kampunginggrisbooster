@@ -2,7 +2,7 @@ import { defineMiddleware } from 'astro:middleware';
 import { alertFailure } from './lib/alert';
 import { sessionCookie, verifySessionToken } from './lib/auth';
 import { getDb } from './lib/db';
-import { resolveRedirect } from './lib/redirects';
+import { resolveLegacyRedirect, resolveRedirect } from './lib/redirects';
 
 /** Routes that never require a session. */
 const PUBLIC_API = new Set([
@@ -48,7 +48,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
    * by hand. 301 (not 302) is deliberate: the merge is permanent, and only a
    * permanent redirect transfers the old URL's indexing signals.
    */
-  const redirectTo = resolveRedirect(path);
+  /*
+   * The pre-Cloudflare site served articles from `/<slug>`, while the current
+   * site serves `/blog/<slug>`. The generic merge redirect above handles the
+   * new path; this one recovers the old root-level and two-level shapes found
+   * in the Search Console Coverage exports.
+   */
+  const redirectTo = resolveRedirect(path) ?? resolveLegacyRedirect(path);
   if (redirectTo && request.method === 'GET') {
     return new Response(null, {
       status: 301,

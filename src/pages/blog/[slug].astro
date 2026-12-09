@@ -104,7 +104,15 @@ const schema = post
   publishedTime={publishedISO}
   modifiedTime={updatedISO}
   author={post.author}
-  keywords={[...post.tags.split(',').map((t) => t.trim()).filter(Boolean), ...post.seo_keywords.split(',').map((k) => k.trim()).filter(Boolean)]}
+  keywords={[
+    ...new Set([
+      ...post.tags,
+      ...String(post.seo_keywords ?? '')
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean),
+    ]),
+  ]}
   noindex={post.noindex === 1}
   schema={schema}
 >

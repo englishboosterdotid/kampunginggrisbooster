@@ -1,0 +1,283 @@
+---
+import Icon from './Icon.astro';
+import { programs } from '../data/programs';
+import { formatRupiah } from '../lib/midtrans';
+
+export interface Props {
+  /** Slug of the program to preselect. */
+  program?: string;
+  /** DP percentage from settings, so the displayed amount matches the charge. */
+  dpPercent?: number;
+  /** Only render the panel when Midtrans credentials are usable. */
+  enabled?: boolean;
+}
+
+const { program = '', dpPercent = 30, enabled = false } = Astro.props;
+const preselected = programs.find((p) => p.slug === program)?.slug ?? '';
+
+// Cheapest first: a visitor comparing options should see the lowest commitment
+// at the top of the list rather than whichever program happens to be listed first.
+const sorted = [...programs].sort((a, b) => a.priceAmount - b.priceAmount);
+---
+
+{
+  enabled && (
+    <div id="pay-card" class="card mt-6 p-6 sm:p-8">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600">
+          <Icon name="wallet" size={20} strokeWidth={1.9} />
+        </span>
+        <div>
+          <h2 class="text-lg font-extrabold text-navy-900">Bayar DP online</h2>
+          <p class="text-xs text-muted">
+            Kartu, transfer bank, QRIS, atau e-wallet — diproses Midtrans.
+          </p>
+        </div>
+      </div>
+
+      <form id="pay-form" class="mt-6 space-y-4" novalidate data-dp={dpPercent}>
+        <div>
+          <label for="pf-program" class="mb-1.5 block text-xs font-bold text-navy-900">
+            Program <span class="text-red-500">*</span>
+          </label>
+          <select
+            id="pf-program"
+            name="program"
+            required
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          >
+            <option value="">Pilih program…</option>
+            {sorted.map((p) => (
+              <option value={p.slug} data-price={p.priceAmount} selected={p.slug === preselected}>
+                {p.name} — {formatRupiah(p.priceAmount)}
+              </option>
+            ))}
+          </select>
+          <p class="mt-1 hidden text-xs text-red-600" data-error="program"></p>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="pf-name" class="mb-1.5 block text-xs font-bold text-navy-900">
+              Nama lengkap <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="pf-name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              placeholder="Nama kamu"
+              class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+            />
+            <p class="mt-1 hidden text-xs text-red-600" data-error="name"></p>
+          </div>
+
+          <div>
+            <label for="pf-phone" class="mb-1.5 block text-xs font-bold text-navy-900">
+              Nomor WhatsApp <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="pf-phone"
+              name="phone"
+              type="tel"
+              required
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="08xxxxxxxxxx"
+              class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+            />
+            <p class="mt-1 hidden text-xs text-red-600" data-error="phone"></p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="pf-email" class="mb-1.5 block text-xs font-bold text-navy-900">
+              Email <span class="font-normal text-muted">(opsional — untuk bukti bayar)</span>
+            </label>
+            <input
+              id="pf-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="nama@email.com"
+              class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+            />
+            <p class="mt-1 hidden text-xs text-red-600" data-error="email"></p>
+          </div>
+        </div>
+
+        {/* DP vs full — buttons rather than a radio list so the amount updates
+            without a second click to expand anything. */}
+        <fieldset>
+          <legend class="mb-1.5 block text-xs font-bold text-navy-900">Jumlah bayar</legend>
+          <div class="grid gap-2 sm:grid-cols-2">
+            <label
+              class="pay-kind relative cursor-pointer rounded-xl border border-line bg-white p-3 transition-colors hover:border-brand-200 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/60"
+            >
+              <input type="radio" name="kind" value="dp" checked class="sr-only" />
+              <p class="text-xs font-bold text-navy-900">DP {dpPercent}%</p>
+              <p class="mt-0.5 text-sm font-extrabold text-brand-700" data-amount="dp">—</p>
+              <p class="mt-0.5 text-[11px] text-muted">Sisanya dibayar saat datang.</p>
+            </label>
+
+            <label
+              class="pay-kind relative cursor-pointer rounded-xl border border-line bg-white p-3 transition-colors hover:border-brand-200 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/60"
+            >
+              <input type="radio" name="kind" value="full" class="sr-only" />
+              <p class="text-xs font-bold text-navy-900">Bayar penuh</p>
+              <p class="mt-0.5 text-sm font-extrabold text-brand-700" data-amount="full">—</p>
+              <p class="mt-0.5 text-[11px] text-muted">Lunas, tidak perlu bawa uang lagi.</p>
+            </label>
+          </div>
+        </fieldset>
+
+        <p id="pf-status" class="hidden rounded-lg p-2.5 text-xs" role="status"></p>
+
+        <button type="submit" id="pf-submit" class="btn btn-primary w-full">
+          <Icon name="credit-card" size={16} />
+          Lanjut ke pembayaran
+        </button>
+
+        <p class="flex items-start gap-2 text-[11px] leading-relaxed text-muted">
+          <Icon name="shield" size={13} class="mt-0.5 shrink-0" />
+          <span>
+            Kamu akan diarahkan ke halaman aman Midtrans. Data kartu tidak pernah masuk ke server
+            English Booster.
+          </span>
+        </p>
+      </form>
+    </div>
+  )
+}
+
+<script>
+  // Local copy instead of importing `lib/midtrans`: that module pulls in
+  // WebCrypto-based signature helpers which have no business in a browser
+  // bundle, and the formatter is three lines.
+  const rupiah = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
+
+  const form = document.getElementById('pay-form') as HTMLFormElement | null;
+
+  if (form) {
+    const dpPercent = Number(form.dataset.dp ?? '30') || 30;
+    const programSelect = document.getElementById('pf-program') as HTMLSelectElement;
+    const status = document.getElementById('pf-status');
+    const submit = document.getElementById('pf-submit') as HTMLButtonElement;
+
+    // Prices come from `data-price` on each option, not from the formatted
+    // label — parsing "Rp1.850.000" back into a number is how rounding bugs
+    // get introduced.
+    const prices = new Map<string, number>();
+    form.querySelectorAll<HTMLOptionElement>('#pf-program option').forEach((opt) => {
+      const price = opt.dataset.price;
+      if (opt.value && price) prices.set(opt.value, Number(price));
+    });
+
+    const recompute = () => {
+      const base = prices.get(programSelect.value) ?? 0;
+      const dp = Math.round((base * dpPercent) / 100);
+      const dpEl = form.querySelector('[data-amount="dp"]');
+      const fullEl = form.querySelector('[data-amount="full"]');
+      if (dpEl) dpEl.textContent = base ? rupiah(dp) : '—';
+      if (fullEl) fullEl.textContent = base ? rupiah(base) : '—';
+    };
+
+    programSelect?.addEventListener('change', recompute);
+    recompute();
+
+    const setError = (field: string, message: string | null) => {
+      const input = form.querySelector<HTMLElement>(`[name="${field}"]`);
+      const box = form.querySelector<HTMLElement>(`[data-error="${field}"]`);
+      if (box) {
+        box.textContent = message ?? '';
+        box.classList.toggle('hidden', !message);
+      }
+      if (input) {
+        input.classList.toggle('border-red-400', Boolean(message));
+      }
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      ['program', 'name', 'phone', 'email'].forEach((f) => setError(f, null));
+
+      const data = new FormData(form);
+      const payload = {
+        program: String(data.get('program') ?? ''),
+        name: String(data.get('name') ?? '').trim(),
+        phone: String(data.get('phone') ?? '').trim(),
+        email: String(data.get('email') ?? '').trim(),
+        kind: String(data.get('kind') ?? 'dp') === 'full' ? 'full' : 'dp',
+      };
+
+      // Mirror the server rules so obvious mistakes are caught without a round
+      // trip; the API re-validates everything regardless.
+      let bad = false;
+      if (!payload.program) { setError('program', 'Pilih program dulu.'); bad = true; }
+      if (payload.name.length < 2) { setError('name', 'Nama minimal 2 karakter.'); bad = true; }
+      if (!/^[+()\d\s-]{8,20}$/.test(payload.phone)) {
+        setError('phone', 'Nomor WhatsApp tidak valid.');
+        bad = true;
+      }
+      if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) {
+        setError('email', 'Format email tidak valid.');
+        bad = true;
+      }
+      if (bad) return;
+
+      submit.disabled = true;
+      const original = submit.innerHTML;
+      submit.innerHTML = 'Menyiapkan pembayaran…';
+
+      if (status) {
+        status.className = 'hidden rounded-lg p-2.5 text-xs';
+        status.textContent = '';
+      }
+
+      try {
+        const res = await fetch('/api/payments/create', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+
+        if (!res.ok) {
+          if (json.fields) {
+            Object.entries(json.fields as Record<string, string>).forEach(([f, msg]) =>
+              setError(f, msg),
+            );
+          } else if (status) {
+            status.className = 'rounded-lg bg-red-50 p-2.5 text-xs text-red-700';
+            status.textContent = json.error ?? 'Gagal membuat pembayaran.';
+          }
+          return;
+        }
+
+        // Full-page navigation to Midtrans' hosted page. Opening it in a new
+        // tab is unreliable on mobile in-app browsers, and the "back" path from
+        // Snap returns to /pembayaran/{orderId} anyway.
+        if (json.redirectUrl) {
+          window.location.href = json.redirectUrl;
+          return;
+        }
+
+        // No redirect URL means the popup flow is the only option.
+        if (status) {
+          status.className = 'rounded-lg bg-teal-500/10 p-2.5 text-xs text-teal-700';
+          status.textContent = 'Pembayaran dibuat. Membuka halaman pembayaran…';
+        }
+        window.location.href = `/pembayaran/${json.orderId}`;
+      } catch {
+        if (status) {
+          status.className = 'rounded-lg bg-red-50 p-2.5 text-xs text-red-700';
+          status.textContent = 'Koneksi gagal. Coba lagi.';
+        }
+      } finally {
+        submit.disabled = false;
+        submit.innerHTML = original;
+      }
+    });
+  }
+</script>

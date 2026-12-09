@@ -1,0 +1,303 @@
+---
+import Icon from '../Icon.astro';
+import { CATEGORIES } from '../../lib/ai';
+
+export interface Props {
+  /** Whether any AI provider is configured; when false the panel is disabled. */
+  enabled?: boolean;
+}
+
+const { enabled = true } = Astro.props;
+
+const lengths = [
+  { value: 'short', label: 'Pendek', hint: '~600 kata' },
+  { value: 'medium', label: 'Sedang', hint: '~900 kata' },
+  { value: 'long', label: 'Panjang', hint: '~1400 kata' },
+];
+---
+
+<div class="rounded-2xl border border-brand-200 bg-brand-50/40 p-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white">
+        <Icon name="sparkles" size={15} />
+      </span>
+      <h2 class="text-sm font-extrabold text-navy-900">Generator artikel AI</h2>
+    </div>
+    <span class:list={['chip', enabled ? 'chip-blue' : 'chip-crimson']}>
+      {enabled ? 'Siap' : 'Belum aktif'}
+    </span>
+  </div>
+
+  <p class="mt-2 text-xs leading-relaxed text-muted">
+    Tulis topik singkat, lalu biarkan AI menyusun draf lengkap — judul, isi Markdown, tag, dan meta
+    SEO. Hasilnya bisa kamu edit sebelum disimpan.
+  </p>
+
+  {!enabled && (
+    <div class="mt-3 rounded-lg border border-crimson-500/25 bg-white p-3">
+      <p class="text-[11px] leading-relaxed text-navy-800">
+        <strong class="font-bold">Belum ada penyedia AI.</strong> Tambahkan Workers AI binding
+        (<code class="rounded bg-cream px-1 font-semibold">AI</code>) di
+        <code class="rounded bg-cream px-1 font-semibold">wrangler.jsonc</code>, atau isi
+        <code class="rounded bg-cream px-1 font-semibold">gemini_api_key</code> di halaman Pengaturan.
+      </p>
+    </div>
+  )}
+
+  <!--
+    Deliberately NOT a <form>: this panel renders inside the editor's
+    `<form id="post-form">`, and nested forms are invalid HTML — the browser
+    closes the outer form early, which silently pushed the editor sidebar
+    (Publikasi / Gambar sampul / Kategori & tag) out of the layout.
+  -->
+  <div id="ai-panel" class="mt-4 space-y-3" data-enabled={enabled ? '1' : '0'}>
+    <div>
+      <label for="ai-topic" class="mb-1.5 block text-xs font-bold text-navy-900">
+        Topik / brief <span class="text-red-500">*</span>
+      </label>
+      <textarea
+        id="ai-topic"
+        name="ai_topic"
+        rows="2"
+        placeholder="Contoh: cara mengatasi rasa malu saat speaking di depan kelas"
+        class="w-full resize-y rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+      ></textarea>
+      <p class="mt-1 hidden text-xs text-red-600" data-error="topic"></p>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div>
+        <label for="ai-category" class="mb-1.5 block text-xs font-bold text-navy-900">Kategori</label>
+        <select
+          id="ai-category"
+          name="category"
+          class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+        >
+          {CATEGORIES.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </div>
+
+      <div>
+        <label for="ai-language" class="mb-1.5 block text-xs font-bold text-navy-900">Bahasa</label>
+        <select
+          id="ai-language"
+          name="language"
+          class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+        >
+          <option value="id">Bahasa Indonesia</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div>
+        <label for="ai-audience" class="mb-1.5 block text-xs font-bold text-navy-900">Pembaca</label>
+        <input
+          id="ai-audience"
+          name="audience"
+          type="text"
+          placeholder="pemula yang baru masuk Kampung Inggris"
+          class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+        />
+      </div>
+      <div>
+        <label for="ai-tone" class="mb-1.5 block text-xs font-bold text-navy-900">Nada</label>
+        <input
+          id="ai-tone"
+          name="tone"
+          type="text"
+          placeholder="ramah dan memotivasi"
+          class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label for="ai-keywords" class="mb-1.5 block text-xs font-bold text-navy-900">
+        Kata kunci target
+      </label>
+      <input
+        id="ai-keywords"
+        name="keywords"
+        type="text"
+        placeholder="speaking, percaya diri, kampung inggris"
+        class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+      />
+    </div>
+
+    <div>
+      <span class="mb-1.5 block text-xs font-bold text-navy-900">Panjang</span>
+      <div class="grid grid-cols-3 gap-2">
+        {lengths.map((l) => (
+          <label class="ai-len-label cursor-pointer rounded-xl border border-line bg-white px-2 py-2 text-center transition-colors hover:border-brand-200">
+            <input
+              type="radio"
+              name="length"
+              value={l.value}
+              checked={l.value === 'medium'}
+              class="peer sr-only"
+            />
+            <span class="block text-xs font-bold text-navy-900 peer-checked:text-brand-600">{l.label}</span>
+            <span class="block text-[10px] text-muted">{l.hint}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 pt-1">
+      <button type="button" id="ai-generate" class="btn btn-primary btn-sm flex-1" disabled={!enabled}>
+        <Icon name="sparkles" size={14} />
+        Buat draf artikel
+      </button>
+      <button type="button" id="ai-clear" class="btn btn-outline btn-sm px-2.5" aria-label="Bersihkan">
+        <Icon name="x" size={14} />
+      </button>
+    </div>
+
+    <div
+      id="ai-status"
+      class="hidden rounded-lg p-2.5 text-xs"
+      role="status"
+      aria-live="polite"
+    >
+    </div>
+  </div>
+</div>
+
+
+<script>
+  const panel = document.getElementById('ai-panel') as HTMLElement | null;
+
+  if (panel) {
+    const enabled = panel.dataset.enabled === '1';
+    const statusBox = document.getElementById('ai-status');
+    const topicInput = document.getElementById('ai-topic') as HTMLTextAreaElement;
+    const generateBtn = document.getElementById('ai-generate') as HTMLButtonElement | null;
+
+    const showStatus = (message: string, tone: 'info' | 'ok' | 'error') => {
+      if (!statusBox) return;
+      statusBox.textContent = message;
+      statusBox.classList.remove('hidden');
+      statusBox.className =
+        'rounded-lg p-2.5 text-xs ' +
+        (tone === 'ok'
+          ? 'bg-teal-500/10 text-teal-700'
+          : tone === 'error'
+            ? 'bg-red-50 text-red-700'
+            : 'bg-cream text-navy-800');
+    };
+
+    const val = (id: string) =>
+      (document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value.trim() ?? '';
+
+    const setVal = (id: string, value: string) => {
+      const el = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
+      if (!el) return;
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    document.getElementById('ai-clear')?.addEventListener('click', () => {
+      panel.querySelectorAll('input[type="text"], textarea').forEach((el) => {
+        (el as HTMLInputElement | HTMLTextAreaElement).value = '';
+      });
+      statusBox?.classList.add('hidden');
+      topicInput?.focus();
+    });
+
+    generateBtn?.addEventListener('click', async () => {
+      if (!enabled) return;
+
+      const topicError = panel.querySelector('[data-error="topic"]');
+      topicError?.classList.add('hidden');
+
+      if (topicInput.value.trim().length < 5) {
+        if (topicError) {
+          topicError.textContent = 'Tulis topik minimal 5 karakter.';
+          topicError.classList.remove('hidden');
+        }
+        topicInput.focus();
+        return;
+      }
+
+      const btn = generateBtn;
+      if (btn) {
+        btn.disabled = true;
+        btn.dataset.original = btn.innerHTML;
+        btn.innerHTML = 'Menyusun artikel…';
+      }
+
+      showStatus('AI sedang menulis. Biasanya 10–30 detik.', 'info');
+
+      try {
+        const res = await fetch('/api/ai/generate', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            topic: topicInput.value,
+            category: val('ai-category'),
+            language: val('ai-language'),
+            audience: val('ai-audience'),
+            tone: val('ai-tone'),
+            keywords: val('ai-keywords'),
+            length: (panel.querySelector('input[name="length"]:checked') as HTMLInputElement | null)?.value ?? 'medium',
+          }),
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.draft) {
+          showStatus(data.error ?? 'Gagal membuat artikel.', 'error');
+          return;
+        }
+
+        const d = data.draft;
+
+        // Fill the editor. Every setVal dispatches `input` so the slug logic,
+        // word counter, and SERP preview all react as if typed by hand.
+        setVal('f-title', d.title);
+        setVal('f-slug', d.slug);
+        setVal('f-excerpt', d.excerpt);
+        setVal('f-content', d.content);
+        setVal('f-tags', d.tags);
+        setVal('f-seo-title', d.seo_title);
+        setVal('f-seo-desc', d.seo_description);
+
+        const categorySelect = document.getElementById('f-category') as HTMLSelectElement | null;
+        if (categorySelect && d.category) {
+          const match = [...categorySelect.options].find((o) => o.value === d.category);
+          if (match) {
+            categorySelect.value = d.category;
+            categorySelect.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+
+        const provider = data.provider === 'workers-ai' ? 'Workers AI' : 'Gemini';
+
+        if (data.short) {
+          showStatus(
+            `Draf siap (${provider}) — ${data.words} kata dari target ${data.target}. ` +
+              'AI menulis lebih singkat dari permintaan; tambahkan bagian sendiri bila perlu.',
+            'info',
+          );
+        } else {
+          showStatus(
+            `Draf siap (${provider}, ${data.words} kata). Periksa dan sunting sebelum menyimpan.`,
+            'ok',
+          );
+        }
+
+        // Bring the title into view so the admin sees the result immediately.
+        document.getElementById('f-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch {
+        showStatus('Koneksi gagal. Coba lagi.', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          if (btn.dataset.original) btn.innerHTML = btn.dataset.original;
+        }
+      }
+    });
+  }
+</script>

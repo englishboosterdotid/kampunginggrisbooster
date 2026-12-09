@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+
+export interface Props {
+  name: string;
+  role: string;
+  program: string;
+  quote: string;
+  rating: number;
+  initials: string;
+  color?: 'blue' | 'red' | 'teal' | 'navy';
+  index?: number;
+}
+
+const { name, role, program, quote, rating, initials, color = 'blue', index = 0 } = Astro.props;
+
+const avatarTone = {
+  blue: 'bg-brand-500',
+  red: 'bg-crimson-500 text-white',
+  teal: 'bg-teal-500',
+  navy: 'bg-navy-900',
+}[color];
+---
+
+<figure
+  class="card reveal flex h-full flex-col p-6"
+  style={`transition-delay:${Math.min(index * 80, 400)}ms`}
+>
+  <div class="flex items-center gap-1" aria-label={`Rating ${rating} dari 5`}>
+    {Array.from({ length: 5 }).map((_, i) => (
+      <Icon name="star" size={14} class={i < rating ? 'text-crimson-500' : 'text-line'} />
+    ))}
+  </div>
+
+  <blockquote class="mt-4 flex-1 text-[15px] leading-relaxed text-navy-800">
+    “{quote}”
+  </blockquote>
+
+  <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-5">
+    <span
+      class:list={[
+        'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white',
+        avatarTone,
+      ]}
+      aria-hidden="true"
+    >
+      {initials}
+    </span>
+    <div class="min-w-0">
+      <p class="truncate text-sm font-bold text-navy-900">{name}</p>
+      <p class="truncate text-xs text-muted">{role}</p>
+      <p class="mt-1 inline-block rounded-md bg-cream px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted">
+        {program}
+      </p>
+    </div>
+  </figcaption>
+</figure>

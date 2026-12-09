@@ -1,0 +1,129 @@
+---
+import Icon from '../Icon.astro';
+
+/**
+ * Pagination for admin tables.
+ *
+ * Kept separate from the public `/blog` pager because the two have different
+ * jobs. The public pager is styled for readers and carries `rel="prev"/"next"`
+ * for crawlers; this one is compact, sits under a dense table, and has to
+ * surface the row range ("51–75 dari 193") so an admin can tell at a glance
+ * where they are.
+ */
+interface Props {
+  page: number;
+  totalPages: number;
+  total: number;
+  perPage: number;
+  /** Builds a URL for a given page, preserving the active filters. */
+  href: (page: number) => string;
+}
+
+const { page, totalPages, total, perPage, href } = Astro.props;
+
+const from = total === 0 ? 0 : (page - 1) * perPage + 1;
+const to = Math.min(page * perPage, total);
+
+/*
+ * Windowed page numbers.
+ *
+ * Rendering every page is fine at 5 pages and unusable at 40. Showing at most
+ * five numbers around the current one keeps the control the same width whether
+ * the table has 100 rows or 10,000.
+ */
+const WINDOW = 2;
+const pages: (number | 'gap')[] = [];
+const start = Math.max(1, page - WINDOW);
+const end = Math.min(totalPages, page + WINDOW);
+
+if (start > 1) {
+  pages.push(1);
+  if (start > 2) pages.push('gap');
+}
+for (let i = start; i <= end; i++) pages.push(i);
+if (end < totalPages) {
+  if (end < totalPages - 1) pages.push('gap');
+  pages.push(totalPages);
+}
+---
+
+{
+  totalPages > 1 && (
+    <div class="overflow-hidden rounded-2xl border border-line bg-white">
+      <nav
+        class="flex flex-col items-center justify-between gap-3 px-4 py-3 sm:flex-row"
+        aria-label="Navigasi halaman artikel"
+      >
+      <p class="text-[11px] text-muted">
+        <span class="font-bold text-navy-900">
+          {from}–{to}
+        </span>{' '}
+        dari {total} artikel
+      </p>
+
+      <div class="flex items-center gap-1">
+        {page > 1 ? (
+          <a
+            href={href(page - 1)}
+            rel="prev"
+            class="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[11px] font-bold text-navy-900 transition-colors hover:bg-cream"
+            aria-label="Halaman sebelumnya"
+          >
+            <Icon name="chevron-left" size={13} />
+            <span class="hidden sm:inline">Sebelumnya</span>
+          </a>
+        ) : (
+          <span
+            class="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[11px] font-bold text-muted/40"
+            aria-disabled="true"
+          >
+            <Icon name="chevron-left" size={13} />
+            <span class="hidden sm:inline">Sebelumnya</span>
+          </span>
+        )}
+
+        {pages.map((p) =>
+          p === 'gap' ? (
+            <span class="px-1 text-[11px] text-muted/60" aria-hidden="true">
+              …
+            </span>
+          ) : (
+            <a
+              href={href(p)}
+              class:list={[
+                'inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[11px] font-bold transition-colors',
+                p === page
+                  ? 'bg-navy-900 text-white'
+                  : 'border border-line bg-white text-navy-900 hover:bg-cream',
+              ]}
+              aria-current={p === page ? 'page' : undefined}
+            >
+              {p}
+            </a>
+          ),
+        )}
+
+        {page < totalPages ? (
+          <a
+            href={href(page + 1)}
+            rel="next"
+            class="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[11px] font-bold text-navy-900 transition-colors hover:bg-cream"
+            aria-label="Halaman berikutnya"
+          >
+            <span class="hidden sm:inline">Berikutnya</span>
+            <Icon name="chevron-right" size={13} />
+          </a>
+        ) : (
+          <span
+            class="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[11px] font-bold text-muted/40"
+            aria-disabled="true"
+          >
+            <span class="hidden sm:inline">Berikutnya</span>
+            <Icon name="chevron-right" size={13} />
+          </span>
+        )}
+      </div>
+      </nav>
+    </div>
+  )
+}

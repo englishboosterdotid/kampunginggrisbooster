@@ -1,0 +1,32 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostEditor from '../../../components/admin/PostEditor.astro';
+import Icon from '../../../components/Icon.astro';
+import { getDb, getSettings } from '../../../lib/db';
+import { aiConfigured } from '../../../lib/ai';
+
+const env = Astro.locals.runtime?.env ?? {};
+
+// A Gemini key saved from /admin/settings overrides the environment variable,
+// so the panel's enabled state has to account for both.
+let geminiKey = env.GEMINI_API_KEY;
+try {
+  const settings = await getSettings(getDb(Astro.locals));
+  if (settings.gemini_api_key) geminiKey = settings.gemini_api_key;
+} catch {
+  /* DB unavailable — fall back to the env value */
+}
+
+const aiEnabled = aiConfigured({ AI: env.AI, GEMINI_API_KEY: geminiKey });
+---
+
+<AdminLayout title="Artikel baru" active="posts" heading="Artikel baru" description="Tulis artikel blog baru">
+  <a slot="actions" href="/admin/posts" class="btn btn-outline btn-sm">
+    <Icon name="chevron-left" size={14} />
+    <span class="hidden sm:inline">Kembali</span>
+  </a>
+
+  <PostEditor aiEnabled={aiEnabled} />
+</AdminLayout>

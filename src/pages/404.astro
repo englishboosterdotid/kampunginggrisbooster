@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { waLink } from '../lib/site';
+
+const suggestions = [
+  { label: 'Beranda', href: '/', icon: 'dashboard' },
+  { label: 'Program Kursus', href: '/program', icon: 'book-open' },
+  { label: 'Blog & Tips', href: '/blog', icon: 'file-text' },
+  { label: 'Kontak', href: '/kontak', icon: 'message' },
+];
+
+/*
+ * Category links rather than "popular articles".
+ *
+ * A 404 page is prerendered, so it cannot ask D1 which articles are popular — any
+ * list here would be hardcoded and go stale the moment an article is merged or
+ * renamed (this project has done exactly that to 169 URLs). Category filters are
+ * derived from data that survives content changes, so they stay valid.
+ *
+ * The search box posts to `/blog?q=`, which already filters for real.
+ */
+const categories = [
+  'Info Kampung Inggris',
+  'Kosakata',
+  'Tips Belajar',
+  'Speaking',
+  'Beasiswa',
+];
+---
+
+<BaseLayout
+  title="Halaman Tidak Ditemukan (404)"
+  description="Halaman yang Anda cari tidak tersedia atau sudah dipindahkan. Kembali ke beranda, lihat program kursus, atau baca artikel di blog English Booster."
+  path="/404"
+  noindex
+>
+  <section class="relative flex min-h-[calc(100vh-72px)] items-center overflow-hidden bg-navy-900 pt-[104px]">
+    <div class="pointer-events-none absolute inset-0 grid-pattern opacity-70" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute left-1/2 top-1/3 h-96 w-96 -translate-x-1/2 rounded-full opacity-25 blur-3xl"
+      style="background: radial-gradient(circle, #FFB020, transparent 70%)"
+      aria-hidden="true"
+    ></div>
+
+    <div class="container-x relative py-16 text-center">
+      <p class="text-[7rem] font-extrabold leading-none tracking-tighter text-white/10 sm:text-[10rem]">404</p>
+      <h1 class="-mt-6 text-2xl font-extrabold text-white sm:text-4xl">Halaman ini tidak ada</h1>
+      <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/60">
+        Mungkin tautannya salah, atau halaman sudah dipindahkan. Coba cari yang Anda butuhkan, atau pilih salah satu tautan di bawah.
+      </p>
+
+      <form action="/blog" method="get" class="mx-auto mt-7 flex max-w-md gap-2" role="search">
+        <label for="q-404" class="sr-only">Cari artikel</label>
+        <input
+          id="q-404"
+          type="search"
+          name="q"
+          placeholder="Cari artikel, misalnya: biaya kursus"
+          class="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-crimson-400/60 focus:outline-none focus:ring-4 focus:ring-crimson-400/10"
+        />
+        <button type="submit" class="btn btn-accent shrink-0">Cari</button>
+      </form>
+
+      <div class="mt-4 flex flex-wrap justify-center gap-2">
+        {categories.map((c) => (
+          <a
+            href={`/blog?category=${encodeURIComponent(c)}`}
+            class="rounded-full border border-white/12 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white/65 transition-colors hover:border-crimson-400/40 hover:text-white"
+          >
+            {c}
+          </a>
+        ))}
+      </div>
+
+      <div class="mx-auto mt-8 grid max-w-lg grid-cols-2 gap-3">
+        {suggestions.map((s) => (
+          <a
+            href={s.href}
+            class="flex items-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.05] px-4 py-3 text-left text-sm font-semibold text-white/80 transition-colors hover:border-crimson-400/40 hover:bg-white/[0.09] hover:text-white"
+          >
+            <Icon name={s.icon} size={17} class="text-crimson-400" />
+            {s.label}
+          </a>
+        ))}
+      </div>
+
+      <a href={waLink('Halo, saya tidak menemukan halaman yang saya cari di website.')} target="_blank" rel="noopener" class="btn btn-accent mt-8">
+        <Icon name="whatsapp" size={17} />
+        Butuh bantuan?
+      </a>
+    </div>
+  </section>
+</BaseLayout>

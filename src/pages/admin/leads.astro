@@ -1,0 +1,227 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getDb } from '../../lib/db';
+import { formatDateShort } from '../../lib/utils';
+
+const status = Astro.url.searchParams.get('status') ?? 'all';
+const db = getDb(Astro.locals);
+
+const where = status !== 'all' ? 'WHERE status = ?' : '';
+const stmt = status !== 'all'
+  ? db.prepare(`SELECT * FROM leads ${where} ORDER BY created_at DESC LIMIT 300`).bind(status)
+  : db.prepare(`SELECT * FROM leads ORDER BY created_at DESC LIMIT 300`);
+
+const { results: leads } = await stmt.all<{
+  id: number;
+  name: string;
+  phone: string;
+  email: string | null;
+  program: string | null;
+  message: string | null;
+  source: string;
+  status: string;
+  created_at: string;
+}>();
+
+const counts = await db
+  .prepare(
+    `SELECT
+       COUNT(*) AS total,
+       SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS baru,
+       SUM(CASE WHEN status = 'contacted' THEN 1 ELSE 0 END) AS dihubungi,
+       SUM(CASE WHEN status = 'enrolled' THEN 1 ELSE 0 END) AS terdaftar
+     FROM leads`,
+  )
+  .first<{ total: number; baru: number; dihubungi: number; terdaftar: number }>();
+
+const tabs = [
+  { key: 'all', label: 'Semua', count: counts?.total ?? 0 },
+  { key: 'new', label: 'Baru', count: counts?.baru ?? 0 },
+  { key: 'contacted', label: 'Dihubungi', count: counts?.dihubungi ?? 0 },
+  { key: 'enrolled', label: 'Terdaftar', count: counts?.terdaftar ?? 0 },
+];
+
+const statusLabel: Record<string, string> = {
+  new: 'Baru',
+  contacted: 'Dihubungi',
+  enrolled: 'Terdaftar',
+  archived: 'Diarsipkan',
+};
+
+const statusChip: Record<string, string> = {
+  new: 'chip-blue',
+  contacted: 'chip-crimson',
+  enrolled: 'chip-teal',
+  archived: 'bg-line text-muted',
+};
+
+const waLink = (phone: string) => {
+  const digits = phone.replace(/[^\d]/g, '').replace(/^0/, '62');
+  return `https://wa.me/${digits}`;
+};
+---
+
+<AdminLayout title="Pendaftar" active="leads" heading="Pendaftar" description="Lead dari formulir kontak & pendaftaran">
+  <div class="space-y-4">
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-1 rounded-2xl border border-line bg-white p-2">
+      {tabs.map((tab) => (
+        <a
+          href={tab.key === 'all' ? '/admin/leads' : `/admin/leads?status=${tab.key}`}
+          class:list={[
+            'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
+            status === tab.key ? 'bg-navy-900 text-white' : 'text-muted hover:bg-cream',
+          ]}
+        >
+          {tab.label}
+          <span
+            class:list={[
+              'rounded-full px-1.5 py-0.5 text-[10px]',
+              status === tab.key ? 'bg-white/20 text-white' : 'bg-cream text-navy-900',
+            ]}
+          >
+            {tab.count}
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <!-- List -->
+    <div class="overflow-hidden rounded-2xl border border-line bg-white">
+      {leads.length === 0 ? (
+        <div class="px-6 py-16 text-center">
+          <Icon name="inbox" size={34} class="mx-auto text-muted/40" />
+          <p class="mt-3 text-sm font-bold text-navy-900">Belum ada pendaftar</p>
+          <p class="mt-1 text-xs text-muted">Lead dari formulir website akan muncul di sini.</p>
+        </div>
+      ) : (
+        <ul class="divide-y divide-line">
+          {leads.map((lead) => (
+            <li class="p-4 sm:p-5" data-lead={lead.id}>
+              <div class="flex flex-wrap items-start gap-3">
+                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-xs font-extrabold text-navy-900">
+                  {lead.name.slice(0, 1).toUpperCase()}
+                </span>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="text-sm font-bold text-navy-900">{lead.name}</p>
+                    <span class:list={['chip', statusChip[lead.status] ?? 'chip-blue']}>
+                      {statusLabel[lead.status] ?? lead.status}
+                    </span>
+                    <span class="chip bg-cream text-muted">{lead.source}</span>
+                  </div>
+
+                  <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                    <a href={waLink(lead.phone)} target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-semibold text-navy-900 hover:text-brand-600">
+                      <Icon name="whatsapp" size={12} class="text-[#25D366]" />
+                      {lead.phone}
+                    </a>
+                    {lead.email && (
+                      <a href={`mailto:${lead.email}`} class="inline-flex items-center gap-1 hover:text-brand-600">
+                        <Icon name="mail" size={12} />
+                        {lead.email}
+                      </a>
+                    )}
+                    {lead.program && (
+                      <span class="inline-flex items-center gap-1">
+                        <Icon name="book-open" size={12} />
+                        {lead.program}
+                      </span>
+                    )}
+                    <span class="inline-flex items-center gap-1">
+                      <Icon name="clock" size={12} />
+                      {formatDateShort(lead.created_at)}
+                    </span>
+                  </div>
+
+                  {lead.message && (
+                    <p class="mt-2 whitespace-pre-line rounded-lg bg-cream/60 px-3 py-2 text-xs leading-relaxed text-navy-800">
+                      {lead.message}
+                    </p>
+                  )}
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <select
+                    class="lead-status rounded-lg border border-line bg-white px-2 py-1.5 text-[11px] font-semibold text-navy-900 focus:border-brand-400 focus:outline-none"
+                    data-id={lead.id}
+                    aria-label="Ubah status"
+                  >
+                    {Object.entries(statusLabel).map(([value, label]) => (
+                      <option value={value} selected={lead.status === value}>{label}</option>
+                    ))}
+                  </select>
+                  <a
+                    href={waLink(lead.phone)}
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#25D366]/10 text-[#128C4A] transition-colors hover:bg-[#25D366] hover:text-white"
+                    aria-label="Chat WhatsApp"
+                  >
+                    <Icon name="whatsapp" size={14} />
+                  </a>
+                  <button
+                    type="button"
+                    class="lead-delete inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-red-50 hover:text-red-600"
+                    data-id={lead.id}
+                    aria-label="Hapus lead"
+                  >
+                    <Icon name="trash" size={14} />
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</AdminLayout>
+
+<script is:inline>
+  /*
+   * `is:inline` is deliberate, not laziness.
+   *
+   * A plain `<script>` becomes an Astro virtual module (`?astro&type=script`),
+   * and this one reliably broke the client build with "No cached compile
+   * metadata found". The client build is what emits the public CSS bundle and the
+   * <link> that loads it — so when it failed, the whole site shipped unstyled
+   * while the build still reported success.
+   *
+   * This script needs no imports, no bundling, and no TypeScript, so inlining it
+   * removes the failure mode entirely at zero cost.
+   */
+  document.querySelectorAll('.lead-status').forEach((select) => {
+    select.addEventListener('change', async () => {
+      try {
+        const res = await fetch(`/api/leads/${select.dataset.id}`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ status: select.value }),
+        });
+        if (!res.ok) throw new Error();
+        select.classList.add('border-teal-400');
+        setTimeout(() => select.classList.remove('border-teal-400'), 1200);
+      } catch {
+        alert('Gagal memperbarui status.');
+      }
+    });
+  });
+
+  document.querySelectorAll('.lead-delete').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Hapus data pendaftar ini?')) return;
+      try {
+        const res = await fetch(`/api/leads/${btn.dataset.id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error();
+        btn.closest('li')?.remove();
+      } catch {
+        alert('Gagal menghapus.');
+      }
+    });
+  });
+</script>

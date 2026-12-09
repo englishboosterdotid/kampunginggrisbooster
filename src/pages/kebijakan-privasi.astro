@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { site, fullAddress } from '../lib/site';
+
+const updated = '1 Desember 2026';
+
+const sections = [
+  {
+    title: 'Informasi yang kami kumpulkan',
+    body: 'Kami mengumpulkan informasi yang kamu berikan secara sukarela melalui formulir kontak dan pendaftaran, meliputi nama, nomor WhatsApp, alamat email, program yang diminati, serta pesan tambahan.',
+  },
+  {
+    title: 'Cara kami menggunakan informasi',
+    body: 'Data tersebut digunakan untuk menghubungi kamu kembali terkait pertanyaan atau pendaftaran, mengirim informasi jadwal kelas, dan meningkatkan kualitas layanan akademik kami. Kami tidak menjual atau menyewakan data pribadimu kepada pihak ketiga.',
+  },
+  {
+    title: 'Penyimpanan data',
+    body: 'Data formulir disimpan pada infrastruktur Cloudflare (D1 Database) yang berlokasi di region terdekat dengan Indonesia. Gambar yang diunggah melalui panel admin disimpan pada layanan ImageKit.',
+  },
+  {
+    title: 'Cookie',
+    body: 'Situs ini tidak menggunakan cookie pelacakan atau iklan. Cookie hanya digunakan pada area admin untuk menjaga sesi login Anda tetap aktif.',
+  },
+  {
+    title: 'Hak Anda',
+    body: 'Anda berhak meminta salinan, koreksi, atau penghapusan data pribadi yang kami simpan. Kirim permintaan ke alamat email kami dan kami akan memprosesnya dalam 7 hari kerja.',
+  },
+  {
+    title: 'Perubahan kebijakan',
+    body: 'Kebijakan ini dapat diperbarui sewaktu-waktu. Perubahan signifikan akan diumumkan pada halaman ini beserta tanggal pembaruan.',
+  },
+];
+---
+
+<BaseLayout
+  title="Kebijakan Privasi"
+  description="Kebijakan privasi English Booster: bagaimana kami mengumpulkan, menggunakan, dan melindungi data pribadi pengunjung dan peserta kursus."
+  path="/kebijakan-privasi"
+  noindex={false}
+>
+  <PageHero
+    eyebrow="Legal"
+    title="Kebijakan Privasi"
+    description={`Terakhir diperbarui: ${updated}`}
+    crumbs={[{ name: 'Kebijakan Privasi', path: '/kebijakan-privasi' }]}
+    align="left"
+  />
+
+  <section class="container-x py-14 sm:py-16">
+    <div class="mx-auto max-w-3xl">
+      <p class="text-[15px] leading-relaxed text-muted">
+        {site.legalName} menghormati privasi setiap pengunjung situs dan peserta kursus. Halaman ini
+        menjelaskan data apa yang kami kumpulkan dan bagaimana kami menggunakannya.
+      </p>
+
+      <div class="mt-10 space-y-8">
+        {sections.map((s, i) => (
+          <div>
+            <h2 class="flex items-baseline gap-3 text-lg font-extrabold text-navy-900">
+              <span class="text-sm font-extrabold text-brand-600">{String(i + 1).padStart(2, '0')}</span>
+              {s.title}
+            </h2>
+            <p class="mt-2 pl-8 text-[15px] leading-relaxed text-muted">{s.body}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-12 rounded-2xl border border-line bg-cream/60 p-6">
+        <h2 class="text-base font-extrabold text-navy-900">Kontak pengelola data</h2>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          {site.legalName}<br />
+          {fullAddress}<br />
+          Email: <a href={`mailto:${site.email}`} class="font-semibold text-brand-600 hover:underline">{site.email}</a><br />
+          WhatsApp: <a href={`tel:${site.phone}`} class="font-semibold text-brand-600 hover:underline">{site.phoneDisplay}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

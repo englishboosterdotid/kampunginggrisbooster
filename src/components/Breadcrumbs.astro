@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+
+export interface Props {
+  items: { name: string; path: string }[];
+  tone?: 'light' | 'dark';
+}
+
+const { items, tone = 'light' } = Astro.props;
+const isDark = tone === 'dark';
+---
+
+<nav aria-label="Breadcrumb" class="py-4">
+  <ol class:list={['flex flex-wrap items-center gap-1.5 text-xs', isDark ? 'text-white/50' : 'text-muted']}>
+    <li>
+      <a
+        href="/"
+        class:list={[
+          'inline-flex items-center gap-1 transition-colors',
+          isDark ? 'hover:text-crimson-400' : 'hover:text-brand-600',
+        ]}
+      >
+        <Icon name="chevron-left" size={13} />
+        Beranda
+      </a>
+    </li>
+    {items.map((item, i) => (
+      <li class="inline-flex items-center gap-1.5">
+        <span aria-hidden="true" class="opacity-40">/</span>
+        {i === items.length - 1 ? (
+          <span class:list={['font-semibold', isDark ? 'text-white/80' : 'text-navy-900']} aria-current="page">
+            {item.name}
+          </span>
+        ) : (
+          <a
+            href={item.path}
+            class:list={['transition-colors', isDark ? 'hover:text-crimson-400' : 'hover:text-brand-600']}
+          >
+            {item.name}
+          </a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

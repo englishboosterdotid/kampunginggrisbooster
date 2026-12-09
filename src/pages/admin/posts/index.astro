@@ -1,0 +1,229 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPagination from '../../../components/admin/AdminPagination.astro';
+import Icon from '../../../components/Icon.astro';
+import { getDb, getAllPosts } from '../../../lib/db';
+import { formatDateShort } from '../../../lib/utils';
+
+const status = Astro.url.searchParams.get('status') ?? 'active';
+const q = Astro.url.searchParams.get('q') ?? '';
+const pageParam = Math.max(1, Number(Astro.url.searchParams.get('page') ?? '1') || 1);
+const flash = Astro.url.searchParams.get('saved') ? 'saved' : Astro.url.searchParams.get('deleted') ? 'deleted' : '';
+
+const PER_PAGE = 25;
+
+/* UTC text in the same format D1 uses, so an editor sees "Terbit" as soon as a
+ * scheduled article is live for visitors — not hours later when someone flips it. */
+const nowSql = new Date().toISOString().slice(0, 19).replace('T', ' ');
+const effectiveStatus = (p: { status: string; scheduled_at: string | null }) =>
+  p.status === 'scheduled' && p.scheduled_at && p.scheduled_at <= nowSql ? 'published' : p.status;
+
+const db = getDb(Astro.locals);
+const { posts, total, page, totalPages } = await getAllPosts(db, {
+  status,
+  q,
+  page: pageParam,
+  perPage: PER_PAGE,
+});
+
+const filters = [
+  { key: 'active', label: 'Artikel aktif' },
+  { key: 'scheduled', label: 'Dijadwalkan' },
+  { key: 'draft', label: 'Draf' },
+  { key: 'redirected', label: 'Dialihkan (301)' },
+  { key: 'all', label: 'Semua baris' },
+];
+
+/** Preserves the active filter and search term when switching tabs. */
+const href = (key: string) => {
+  const params = new URLSearchParams();
+  if (key !== 'active') params.set('status', key);
+  if (q) params.set('q', q);
+  const qs = params.toString();
+  return `/admin/posts${qs ? `?${qs}` : ''}`;
+};
+
+/** Same filters, different page — used by the pager below the table. */
+const pageHref = (n: number) => {
+  const params = new URLSearchParams();
+  if (status !== 'active') params.set('status', status);
+  if (q) params.set('q', q);
+  if (n > 1) params.set('page', String(n));
+  const qs = params.toString();
+  return `/admin/posts${qs ? `?${qs}` : ''}`;
+};
+---
+
+<AdminLayout
+  title="Artikel"
+  active="posts"
+  heading="Artikel"
+  description={total === 0 ? 'Tidak ada artikel' : `${total} artikel · halaman ${page} dari ${totalPages}`}
+>
+  <a slot="actions" href="/admin/posts/new" class="btn btn-primary btn-sm">
+    <Icon name="plus" size={15} />
+    <span class="hidden sm:inline">Artikel baru</span>
+  </a>
+
+  <div class="space-y-4">
+    {flash === 'saved' && (
+      <div class="flex items-center gap-2 rounded-xl border border-teal-500/30 bg-teal-500/[0.08] px-4 py-3 text-sm text-teal-800" role="status">
+        <Icon name="check-circle" size={17} />
+        Artikel berhasil disimpan.
+      </div>
+    )}
+    {flash === 'deleted' && (
+      <div class="flex items-center gap-2 rounded-xl border border-crimson-500/30 bg-crimson-500/[0.08] px-4 py-3 text-sm text-crimson-800" role="status">
+        <Icon name="trash" size={17} />
+        Artikel telah dihapus.
+      </div>
+    )}
+
+    <!-- Toolbar -->
+    <div class="flex flex-col gap-3 rounded-2xl border border-line bg-white p-3 sm:flex-row sm:items-center">
+      <div class="flex gap-1">
+        {filters.map((f) => (
+          <a
+            href={href(f.key)}
+            class:list={[
+              'rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
+              status === f.key ? 'bg-navy-900 text-white' : 'text-muted hover:bg-cream',
+            ]}
+          >
+            {f.label}
+          </a>
+        ))}
+      </div>
+
+      <form action="/admin/posts" method="get" class="relative flex-1 sm:max-w-xs sm:ml-auto" role="search">
+        {status !== 'all' && <input type="hidden" name="status" value={status} />}
+        <Icon name="search" size={15} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+        <input
+          type="search"
+          name="q"
+          value={q}
+          placeholder="Cari judul…"
+          class="w-full rounded-lg border border-line bg-white py-2 pl-9 pr-3 text-xs text-navy-900 placeholder:text-muted/60 focus:border-brand-400 focus:outline-none"
+        />
+      </form>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-hidden rounded-2xl border border-line bg-white">
+      {posts.length === 0 ? (
+        <div class="px-6 py-16 text-center">
+          <Icon name="file-text" size={34} class="mx-auto text-muted/40" />
+          {/*
+            Three distinct empty states, because they need different actions.
+            Collapsing them into "Tidak ada artikel" (the previous behaviour)
+            told an admin with an active search or a draft filter that the
+            database was empty — which is alarming and wrong.
+          */}
+          {total > 0 ? (
+            <>
+              <p class="mt-3 text-sm font-bold text-navy-900">Halaman ini kosong</p>
+              <p class="mt-1 text-xs text-muted">
+                Tidak ada hasil pada halaman ini. Kembali ke halaman pertama.
+              </p>
+              <a href={pageHref(1)} class="btn btn-outline btn-sm mt-4">Ke halaman 1</a>
+            </>
+          ) : q || status !== 'all' ? (
+            <>
+              <p class="mt-3 text-sm font-bold text-navy-900">Tidak ada hasil</p>
+              <p class="mt-1 text-xs text-muted">
+                {q ? `Tidak ada artikel yang cocok dengan “${q}”.` : 'Belum ada artikel dengan status ini.'}
+              </p>
+              <a href="/admin/posts" class="btn btn-outline btn-sm mt-4">Hapus filter</a>
+            </>
+          ) : (
+            <>
+              <p class="mt-3 text-sm font-bold text-navy-900">Belum ada artikel</p>
+              <p class="mt-1 text-xs text-muted">Mulai tulis artikel pertama untuk blog Anda.</p>
+              <a href="/admin/posts/new" class="btn btn-primary btn-sm mt-4">
+                <Icon name="plus" size={14} />
+                Tulis artikel
+              </a>
+            </>
+          )}
+        </div>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[720px] text-left text-sm">            <thead>
+              <tr class="border-b border-line bg-cream/60 text-[11px] uppercase tracking-wide text-muted">
+                <th scope="col" class="px-5 py-3 font-bold">Judul</th>
+                <th scope="col" class="px-4 py-3 font-bold">Kategori</th>
+                <th scope="col" class="px-4 py-3 font-bold">Status</th>
+                <th scope="col" class="px-4 py-3 font-bold">Diperbarui</th>
+                <th scope="col" class="px-4 py-3 text-right font-bold">Pembaca unik</th>
+                <th scope="col" class="px-4 py-3"><span class="sr-only">Aksi</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              {posts.map((post) => (
+                <tr class="transition-colors hover:bg-cream/40">
+                  <td class="max-w-[340px] px-5 py-3.5">
+                    <a href={`/admin/posts/${post.id}`} class="group block">
+                      <p class="truncate font-semibold text-navy-900 group-hover:text-brand-600">{post.title}</p>
+                      <p class="mt-0.5 truncate text-[11px] text-muted">/blog/{post.slug}</p>
+                    </a>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="chip chip-blue">{post.category}</span>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span
+                      class:list={[
+                        'chip',
+                        effectiveStatus(post) === 'published' ? 'chip-teal' : effectiveStatus(post) === 'scheduled' ? 'chip-blue' : 'chip-crimson',
+                      ]}
+                    >
+                      {effectiveStatus(post) === 'published'
+                        ? 'Terbit'
+                        : effectiveStatus(post) === 'scheduled'
+                          ? `Dijadwalkan${post.scheduled_at ? ` · ${formatDateShort(post.scheduled_at)}` : ''}`
+                          : 'Draf'}
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3.5 text-xs text-muted">{formatDateShort(post.updated_at)}</td>
+                  <td class="px-4 py-3.5 text-right text-xs text-muted">{post.views}</td>
+                  <td class="px-4 py-3.5">
+                    <div class="flex items-center justify-end gap-1">
+                      <a
+                        href={`/blog/${post.slug}`}
+                        target="_blank"
+                        rel="noopener"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-cream hover:text-navy-900"
+                        aria-label="Lihat artikel"
+                      >
+                        <Icon name="eye" size={15} />
+                      </a>
+                      <a
+                        href={`/admin/posts/${post.id}`}
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-cream hover:text-brand-600"
+                        aria-label="Edit artikel"
+                      >
+                        <Icon name="edit" size={15} />
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+
+    <!-- The component renders its own card and disappears entirely when there is
+         only one page, so no empty bordered box is left behind. -->
+    <AdminPagination
+      page={page}
+      totalPages={totalPages}
+      total={total}
+      perPage={PER_PAGE}
+      href={pageHref}
+    />
+  </div>
+</AdminLayout>

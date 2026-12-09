@@ -1,0 +1,30 @@
+{
+  "name": "English Booster — Kampung Inggris Pare",
+  "short_name": "English Booster",
+  "description": "Kursus bahasa Inggris intensif di Kampung Inggris Pare, Kediri.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0E1F43",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo/eb-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

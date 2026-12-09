@@ -1,0 +1,170 @@
+---
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import { site } from '../lib/site';
+import { SITE_CSS } from '../lib/css-manifest';
+
+export interface Props {
+  title: string;
+  active?: 'dashboard' | 'posts' | 'media' | 'leads' | 'payments' | 'settings';
+  /** Extra header actions rendered on the right. */
+  heading?: string;
+  description?: string;
+}
+
+const { title, active = 'dashboard', heading, description } = Astro.props;
+
+const nav = [
+  { key: 'dashboard', label: 'Dashboard', href: '/admin', icon: 'dashboard' },
+  { key: 'posts', label: 'Artikel', href: '/admin/posts', icon: 'file-text' },
+  { key: 'media', label: 'Media', href: '/admin/media', icon: 'image' },
+  { key: 'leads', label: 'Pendaftar', href: '/admin/leads', icon: 'inbox' },
+  { key: 'payments', label: 'Pembayaran', href: '/admin/payments', icon: 'wallet' },
+  { key: 'settings', label: 'Pengaturan', href: '/admin/settings', icon: 'settings' },
+] as const;
+
+const user = Astro.locals.user;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Admin {site.name}</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="stylesheet" href={SITE_CSS} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="min-h-screen bg-[#F6F7F9] text-navy-900">
+    <div class="flex min-h-screen">
+      <!-- Sidebar -->
+      <!--
+        Mobile: a fixed off-canvas drawer, hidden by default (-translate-x-full).
+        Desktop: `lg:sticky lg:top-0` instead of the previous `lg:static`.
+
+        `lg:static` put the sidebar back into normal flow, so it scrolled away
+        with the page and the nav disappeared as soon as the admin list got long
+        enough to scroll — the one element that should stay put. `sticky` keeps
+        it in flow (so no margin compensation is needed on the main column) while
+        pinning it to the viewport, and `lg:h-screen` gives the inner
+        `overflow-y-auto` nav a bounded height to scroll within.
+      -->
+      <aside
+        id="admin-sidebar"
+        class="theme-dark fixed inset-y-0 left-0 z-50 w-[248px] shrink-0 -translate-x-full bg-navy-900 transition-transform duration-300 lg:sticky lg:top-0 lg:bottom-auto lg:h-screen lg:translate-x-0 lg:transition-none"
+      >
+        <div class="flex h-full flex-col">
+          <div class="flex h-16 items-center border-b border-white/10 px-5">
+            <Logo size="sm" />
+          </div>
+
+          <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Navigasi admin">
+            {nav.map((item) => (
+              <a
+                href={item.href}
+                class:list={[
+                  'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors',
+                  active === item.key
+                    ? 'bg-white/10 text-white'
+                    : 'text-white/55 hover:bg-white/[0.06] hover:text-white/90',
+                ]}
+                aria-current={active === item.key ? 'page' : undefined}
+              >
+                <Icon name={item.icon} size={18} />
+                {item.label}
+                {active === item.key && <span class="ml-auto h-1.5 w-1.5 rounded-full bg-crimson-400"></span>}
+              </a>
+            ))}
+          </nav>
+
+          <div class="border-t border-white/10 p-3">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener"
+              class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white/55 transition-colors hover:bg-white/[0.06] hover:text-white/90"
+            >
+              <Icon name="external-link" size={17} />
+              Lihat Website
+            </a>
+            <form action="/api/auth/logout" method="post" class="mt-1">
+              <button
+                type="submit"
+                class="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white/55 transition-colors hover:bg-red-500/15 hover:text-red-300"
+              >
+                <Icon name="log-out" size={17} />
+                Keluar
+              </button>
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Overlay for mobile -->
+      <div id="sidebar-overlay" class="fixed inset-0 z-40 hidden bg-navy-950/50 lg:hidden"></div>
+
+      <!-- Main -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-6">
+          <button
+            id="sidebar-toggle"
+            type="button"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line text-navy-900 lg:hidden"
+            aria-label="Buka menu"
+          >
+            <Icon name="menu" size={20} />
+          </button>
+
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-bold text-navy-900">{heading ?? title}</p>
+            {description && <p class="truncate text-xs text-muted">{description}</p>}
+          </div>
+
+          <div class="flex items-center gap-2">
+            <slot name="actions" />
+            <div class="flex items-center gap-2.5 border-l border-line pl-3">
+              <div class="hidden text-right sm:block">
+                <p class="text-xs font-bold leading-tight text-navy-900">{user?.name ?? 'Admin'}</p>
+                <p class="text-[10px] leading-tight text-muted">{user?.email ?? ''}</p>
+              </div>
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-xs font-extrabold text-crimson-400">
+                {(user?.name ?? 'A').slice(0, 1).toUpperCase()}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <main class="flex-1 p-4 sm:p-6">
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <script>
+      const toggle = document.getElementById('sidebar-toggle');
+      const sidebar = document.getElementById('admin-sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+
+      const setOpen = (open: boolean) => {
+        sidebar?.classList.toggle('-translate-x-full', !open);
+        overlay?.classList.toggle('hidden', !open);
+      };
+
+      toggle?.addEventListener('click', () => {
+        setOpen(sidebar?.classList.contains('-translate-x-full') ?? true);
+      });
+      overlay?.addEventListener('click', () => setOpen(false));
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+# English Booster — https://kampunginggrisbooster.com
+User-agent: *
+Allow: /
+
+# Admin panel should never be crawled
+Disallow: /admin
+Disallow: /api/
+
+# Block nothing else; let search engines index all marketing pages
+Sitemap: https://kampunginggrisbooster.com/sitemap.xml

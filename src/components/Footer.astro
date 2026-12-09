@@ -1,0 +1,146 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { site, navigation, waLink, fullAddress } from '../lib/site';
+import { programs } from '../data/programs';
+
+const year = new Date().getFullYear();
+
+const socials = [
+  { name: 'Instagram', href: site.social.instagram, icon: 'instagram' },
+  { name: 'Facebook', href: site.social.facebook, icon: 'facebook' },
+  { name: 'TikTok', href: site.social.tiktok, icon: 'tiktok' },
+  { name: 'YouTube', href: site.social.youtube, icon: 'youtube' },
+];
+---
+
+<footer class="theme-dark relative overflow-hidden bg-navy-900 text-white/70">
+  <div class="pointer-events-none absolute inset-0 grid-pattern opacity-60" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -top-40 left-1/4 h-96 w-96 rounded-full opacity-20 blur-3xl"
+    style="background: radial-gradient(circle, #2563EB, transparent 70%)"
+    aria-hidden="true"
+  ></div>
+
+  <div class="container-x relative">
+    <!-- Top -->
+    <div class="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-10">
+      <!-- Brand -->
+      <div>
+        <Logo size="lg" />
+        <p class="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
+          Lembaga kursus bahasa Inggris intensif di Kampung Inggris Pare, Kediri. Sejak {site.foundingYear}
+          membantu {site.stats[0].value.toLocaleString('id-ID')}+ pelajar dan profesional berbicara bahasa
+          Inggris dengan percaya diri.
+        </p>
+
+        <div class="mt-6 flex items-center gap-2.5">
+          {socials.map((s) => (
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.name}
+              class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/12 bg-white/5 text-white/70 transition-all hover:-translate-y-0.5 hover:border-crimson-400/40 hover:bg-crimson-400 hover:text-navy-900"
+            >
+              <Icon name={s.icon} size={17} />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Program -->
+      <nav aria-label="Program kursus">
+        <h3 class="text-xs font-bold uppercase tracking-[0.16em] text-white/40">Program</h3>
+        <ul class="mt-5 space-y-3 text-sm">
+          {programs.slice(0, 6).map((p) => (
+            <li>
+              <a
+                href={`/program/${p.slug}`}
+                class="inline-flex items-center gap-1.5 text-white/65 transition-colors hover:text-crimson-400"
+              >
+                {p.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <!-- Navigasi -->
+      <nav aria-label="Navigasi footer">
+        <h3 class="text-xs font-bold uppercase tracking-[0.16em] text-white/40">Informasi</h3>
+        <ul class="mt-5 space-y-3 text-sm">
+          {navigation.map((item) => (
+            <li>
+              <a href={item.href} class="text-white/65 transition-colors hover:text-crimson-400">
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/pendaftaran" class="text-white/65 transition-colors hover:text-crimson-400">
+              Pendaftaran
+            </a>
+          </li>
+          <li>
+            <a href="/rss.xml" class="text-white/65 transition-colors hover:text-crimson-400">
+              RSS Feed
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Kontak -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-[0.16em] text-white/40">Hubungi Kami</h3>
+        <ul class="mt-5 space-y-4 text-sm">
+          <li class="flex gap-3">
+            <Icon name="map-pin" size={17} class="mt-0.5 shrink-0 text-crimson-400" />
+            <span class="text-white/65">{fullAddress}</span>
+          </li>
+          <li class="flex gap-3">
+            <Icon name="phone" size={17} class="mt-0.5 shrink-0 text-crimson-400" />
+            <a href={`tel:${site.phone}`} class="text-white/65 transition-colors hover:text-crimson-400">
+              {site.phoneDisplay}
+            </a>
+          </li>
+          <li class="flex gap-3">
+            <Icon name="mail" size={17} class="mt-0.5 shrink-0 text-crimson-400" />
+            <a href={`mailto:${site.email}`} class="break-all text-white/65 transition-colors hover:text-crimson-400">
+              {site.email}
+            </a>
+          </li>
+          <li class="flex gap-3">
+            <Icon name="clock" size={17} class="mt-0.5 shrink-0 text-crimson-400" />
+            <span class="text-white/65">{site.openingHours}</span>
+          </li>
+        </ul>
+
+        <a href={waLink()} target="_blank" rel="noopener" class="btn btn-accent mt-6 w-full">
+          <Icon name="whatsapp" size={17} />
+          Konsultasi Gratis
+        </a>
+      </div>
+    </div>
+
+    <!-- SEO local text -->
+    <div class="border-t border-white/10 py-7">
+      <p class="text-xs leading-relaxed text-white/40">
+        <strong class="font-semibold text-white/55">English Booster</strong> adalah tempat kursus bahasa
+        Inggris di Kampung Inggris Pare yang menyediakan program speaking, grammar, IELTS, TOEFL ITP,
+        Business English, dan kelas bahasa Inggris untuk anak. Kami melayani peserta dari Pare, Kediri,
+        Surabaya, Malang, Jakarta, dan seluruh Indonesia — baik kelas offline di Pare maupun kelas online.
+      </p>
+    </div>
+
+    <!-- Bottom -->
+    <div class="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-7 text-xs text-white/45 sm:flex-row">
+      <p>© {year} {site.legalName}. Seluruh hak cipta dilindungi.</p>
+      <div class="flex items-center gap-5">
+        <a href="/kebijakan-privasi" class="transition-colors hover:text-crimson-400">Kebijakan Privasi</a>
+        <a href="/sitemap.xml" class="transition-colors hover:text-crimson-400">Sitemap</a>
+        <a href="/admin" class="transition-colors hover:text-crimson-400">Admin</a>
+      </div>
+    </div>
+  </div>
+</footer>

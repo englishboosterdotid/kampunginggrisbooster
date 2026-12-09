@@ -1,0 +1,753 @@
+---
+import Icon from '../Icon.astro';
+import AIGenerator from './AIGenerator.astro';
+import type { Post } from '../../lib/db';
+import { aiConfigured } from '../../lib/ai';
+
+export interface Props {
+  post?: Post | null;
+  /** Whether a provider is configured — resolved server-side from the runtime. */
+  aiEnabled?: boolean;
+}
+
+const { post = null, aiEnabled = false } = Astro.props;
+const isEdit = Boolean(post);
+
+const categories = [
+  'Tips Belajar',
+  'Grammar',
+  'Speaking',
+  'IELTS',
+  'TOEFL',
+  'Beasiswa',
+  'Info Kampung Inggris',
+  'Testimoni',
+];
+
+const publishValue = post?.published_at
+  ? post.published_at.replace(' ', 'T').slice(0, 16)
+  : '';
+const scheduleValue = post?.scheduled_at
+  ? post.scheduled_at.replace(' ', 'T').slice(0, 16)
+  : '';
+---
+
+<form
+  id="post-form"
+  class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]"
+  data-id={post?.id ?? ''}
+  data-mode={isEdit ? 'edit' : 'create'}
+  novalidate
+>
+  <!-- ============ Main column ============ -->
+  <div class="min-w-0 space-y-5">
+    {!isEdit && <AIGenerator enabled={aiEnabled} />}
+
+    <!-- Title -->
+    <div class="rounded-2xl border border-line bg-white p-5">
+      <label for="f-title" class="mb-1.5 block text-xs font-bold text-navy-900">Judul artikel <span class="text-red-500">*</span></label>
+      <input
+        id="f-title"
+        name="title"
+        type="text"
+        value={post?.title ?? ''}
+        placeholder="Contoh: 7 Cara Cepat Meningkatkan Speaking di Kampung Inggris"
+        class="w-full rounded-xl border border-line bg-white px-3.5 py-3 text-lg font-bold text-navy-900 placeholder:font-normal placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+      />
+      <p class="mt-1 hidden text-xs text-red-600" data-error="title"></p>
+
+      <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div>
+          <label for="f-slug" class="mb-1.5 block text-xs font-bold text-navy-900">Slug URL</label>
+          <div class="flex items-center rounded-xl border border-line bg-cream/50 pl-3">
+            <span class="whitespace-nowrap text-xs text-muted">/blog/</span>
+            <input
+              id="f-slug"
+              name="slug"
+              type="text"
+              value={post?.slug ?? ''}
+              placeholder="judul-artikel"
+              class="w-full bg-transparent px-1.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:outline-none"
+            />
+          </div>
+          <p class="mt-1 hidden text-xs text-red-600" data-error="slug"></p>
+        </div>
+        <button
+          type="button"
+          id="slug-generate"
+          class="btn btn-outline btn-sm h-[42px] shrink-0"
+        >
+          <Icon name="sparkles" size={14} />
+          Dari judul
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="rounded-2xl border border-line bg-white">
+      <div class="flex flex-wrap items-center gap-1 border-b border-line px-3 py-2">
+        <div class="mr-2 flex rounded-lg bg-cream p-0.5">
+          <button type="button" class="tab-btn rounded-md px-3 py-1.5 text-xs font-bold" data-tab="write">Tulis</button>
+          <button type="button" class="tab-btn rounded-md px-3 py-1.5 text-xs font-bold" data-tab="preview">Pratinjau</button>
+        </div>
+
+        <div id="toolbar" class="flex flex-wrap items-center gap-0.5">
+          <button type="button" class="tb-btn" data-md="bold" title="Tebal"><strong>B</strong></button>
+          <button type="button" class="tb-btn" data-md="italic" title="Miring"><em>I</em></button>
+          <button type="button" class="tb-btn" data-md="h2" title="Heading 2">H2</button>
+          <button type="button" class="tb-btn" data-md="h3" title="Heading 3">H3</button>
+          <span class="mx-1 h-5 w-px bg-line"></span>
+          <button type="button" class="tb-btn" data-md="link" title="Tautan"><Icon name="external-link" size={14} /></button>
+          <button type="button" class="tb-btn" data-md="ul" title="Daftar"><Icon name="file-text" size={14} /></button>
+          <button type="button" class="tb-btn" data-md="quote" title="Kutipan"><Icon name="quote" size={14} /></button>
+          <span class="mx-1 h-5 w-px bg-line"></span>
+          <button type="button" class="tb-btn" data-md="image" title="Sisipkan gambar"><Icon name="image" size={14} /></button>
+        </div>
+
+        <span class="ml-auto text-[11px] text-muted" id="word-count">0 kata</span>
+      </div>
+
+      <div id="pane-write">
+        <label for="f-content" class="sr-only">Konten artikel (Markdown)</label>
+        <textarea
+          id="f-content"
+          name="content"
+          rows="26"
+          spellcheck="false"
+          placeholder="Tulis artikel di sini menggunakan Markdown…&#10;&#10;## Sub-judul&#10;&#10;Paragraf pertama. Gunakan **tebal**, *miring*, dan [tautan](https://example.com)."
+          class="block w-full resize-y border-0 bg-white px-5 py-4 font-mono text-[13px] leading-relaxed text-navy-900 placeholder:text-muted/40 focus:outline-none"
+        >{post?.content ?? ''}</textarea>
+        <p class="hidden px-5 pb-3 text-xs text-red-600" data-error="content"></p>
+      </div>
+
+      <div id="pane-preview" class="hidden px-5 py-4">
+        <div id="preview-body" class="prose-eb min-h-[400px]">
+          <p class="text-sm text-muted">Pratinjau akan muncul di sini.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Excerpt -->
+    <div class="rounded-2xl border border-line bg-white p-5">
+      <label for="f-excerpt" class="mb-1.5 block text-xs font-bold text-navy-900">Ringkasan (excerpt)</label>
+      <textarea
+        id="f-excerpt"
+        name="excerpt"
+        rows="3"
+        placeholder="Ditampilkan pada kartu artikel dan hasil pencarian Google. Kosongkan untuk dibuat otomatis."
+        class="w-full resize-y rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+      >{post?.excerpt ?? ''}</textarea>
+      <p class="mt-1.5 text-right text-[11px] text-muted"><span id="excerpt-count">0</span>/160</p>
+    </div>
+
+    <!-- SEO -->
+    <div class="rounded-2xl border border-line bg-white p-5">
+      <div class="flex items-center gap-2">
+        <Icon name="search" size={16} class="text-brand-600" />
+        <h2 class="text-sm font-extrabold text-navy-900">SEO</h2>
+        <span class="chip chip-blue ml-auto">Google preview</span>
+      </div>
+
+      <!-- SERP preview -->
+      <div class="mt-4 rounded-xl border border-line bg-white p-4">
+        <p class="truncate text-xs text-[#4d5156]" id="serp-url">kampunginggrisbooster.com › blog › …</p>
+        <p class="mt-1 line-clamp-2 text-[17px] leading-snug text-[#1a0dab]" id="serp-title">Judul artikel</p>
+        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[#4d5156]" id="serp-desc">Deskripsi akan muncul di sini.</p>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <div>
+          <label for="f-seo-title" class="mb-1.5 block text-xs font-bold text-navy-900">SEO title</label>
+          <input
+            id="f-seo-title"
+            name="seo_title"
+            type="text"
+            value={post?.seo_title ?? ''}
+            placeholder="Kosongkan untuk memakai judul artikel"
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          />
+          <p class="mt-1 text-right text-[11px] text-muted"><span id="seo-title-count">0</span>/60</p>
+        </div>
+        <div>
+          <label for="f-seo-desc" class="mb-1.5 block text-xs font-bold text-navy-900">Meta description</label>
+          <textarea
+            id="f-seo-desc"
+            name="seo_description"
+            rows="2"
+            placeholder="Kosongkan untuk memakai ringkasan artikel"
+            class="w-full resize-y rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          >{post?.seo_description ?? ''}</textarea>
+          <p class="mt-1 text-right text-[11px] text-muted"><span id="seo-desc-count">0</span>/160</p>
+        </div>
+        <div>
+          <label for="f-seo-keywords" class="mb-1.5 block text-xs font-bold text-navy-900">Kata kunci SEO</label>
+          <input
+            id="f-seo-keywords"
+            name="seo_keywords"
+            type="text"
+            value={post?.seo_keywords ?? ''}
+            placeholder="mis. TOEFL ITP, listening, strategi belajar"
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          />
+          <p class="mt-1 text-[11px] leading-relaxed text-muted">
+            Dipisah koma. Catatan editorial untuk perencanaan konten—<strong>bukan</strong> meta keywords
+            (tag itu sudah lama diabaikan Google). Pakai ini untuk memastikan kata kunci muncul di judul, isi, dan deskripsi.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Sidebar ============ -->
+  <aside class="space-y-5">
+    <!-- Publish -->
+    <div class="rounded-2xl border border-line bg-white p-5">
+      <h2 class="text-sm font-extrabold text-navy-900">Publikasi</h2>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="f-status" class="mb-1.5 block text-xs font-bold text-navy-900">Status</label>
+          <select
+            id="f-status"
+            name="status"
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          >
+            <option value="draft" selected={post?.status !== 'published' && post?.status !== 'scheduled'}>Draf</option>
+            <option value="published" selected={post?.status === 'published'}>Terbit</option>
+            <option value="scheduled" selected={post?.status === 'scheduled'}>Dijadwalkan</option>
+          </select>
+          <p class="mt-1 text-[11px] leading-relaxed text-muted">
+            "Dijadwalkan" menyimpan artikel sebagai draf yang otomatis terlihat publik saat waktunya tiba.
+            Tidak perlu status atau cron khusus.
+          </p>
+        </div>
+
+        <div id="schedule-field" class:list={['space-y-1.5', post?.status === 'scheduled' ? '' : 'hidden']}>
+          <label for="f-scheduled" class="mb-1.5 block text-xs font-bold text-navy-900">Terbit otomatis pada</label>
+          <input
+            id="f-scheduled"
+            name="scheduled_at"
+            type="datetime-local"
+            value={scheduleValue}
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          />
+          <p class="text-[11px] text-muted">Waktu lokal Anda, disimpan dalam UTC. Kosongkan jika tidak dijadwalkan.</p>
+        </div>
+
+        <div>
+          <label for="f-published" class="mb-1.5 block text-xs font-bold text-navy-900">Tanggal terbit</label>
+          <input
+            id="f-published"
+            name="published_at"
+            type="datetime-local"
+            value={publishValue}
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          />
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3.5 py-2.5">
+          <input type="checkbox" name="featured" checked={post?.featured === 1} class="h-4 w-4 accent-brand-600" />
+          <span class="text-xs font-semibold text-navy-900">Tandai sebagai unggulan</span>
+        </label>
+
+        <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3.5 py-2.5">
+          <input type="checkbox" name="noindex" checked={post?.noindex === 1} class="h-4 w-4 accent-brand-600" />
+          <span class="text-xs font-semibold text-navy-900">Sembunyikan dari mesin pencari</span>
+        </label>
+        <p class="px-1 text-[11px] leading-relaxed text-muted">
+          Artikel tetap bisa dibaca siapa pun yang punya tautan, tapi tidak akan muncul di Google.
+          Cocok untuk berita lama yang sudah kedaluwarsa.
+        </p>
+      </div>
+
+      <div class="mt-4 flex flex-col gap-2">
+        <button type="submit" class="btn btn-primary w-full">
+          <Icon name="check" size={16} />
+          {isEdit ? 'Simpan perubahan' : 'Simpan artikel'}
+        </button>
+        {isEdit && (
+          <a
+            href={`/blog/${post?.slug}`}
+            target="_blank"
+            rel="noopener"
+            class="btn btn-outline w-full"
+          >
+            <Icon name="eye" size={15} />
+            Lihat artikel
+          </a>
+        )}
+      </div>
+
+      <div id="form-status" class="mt-3 hidden rounded-lg p-2.5 text-xs" role="status"></div>
+    </div>
+
+    <!-- Cover -->
+    <div class="rounded-2xl border border-line bg-white p-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-navy-900">Gambar sampul</h2>
+        <span class="chip chip-teal">ImageKit</span>
+      </div>
+
+      <input type="hidden" name="cover_url" id="f-cover-url" value={post?.cover_url ?? ''} />
+
+      <div id="cover-preview" class:list={['mt-3 overflow-hidden rounded-xl border border-line bg-cream', post?.cover_url ? '' : 'hidden']}>
+        <img id="cover-img" src={post?.cover_url ?? ''} alt="" class="aspect-[16/10] w-full object-cover" />
+      </div>
+
+      <div id="cover-empty" class:list={['mt-3 flex aspect-[16/10] flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-cream/50 text-center', post?.cover_url ? 'hidden' : '']}>
+        <Icon name="image" size={26} class="text-muted/40" />
+        <p class="mt-2 text-[11px] text-muted">Belum ada gambar</p>
+      </div>
+
+      <div class="mt-3 flex gap-2">
+        <button type="button" id="cover-upload" class="btn btn-outline btn-sm flex-1">
+          <Icon name="upload" size={14} />
+          Unggah
+        </button>
+        <button type="button" id="cover-remove" class="btn btn-outline btn-sm px-2.5" aria-label="Hapus gambar">
+          <Icon name="trash" size={14} />
+        </button>
+      </div>
+      <input type="file" id="cover-file" accept="image/*" class="hidden" />
+
+      <div class="mt-2">
+        <label for="f-cover-alt" class="mb-1 block text-[11px] font-bold text-navy-900">Alt text (aksesibilitas & SEO)</label>
+        <input
+          id="f-cover-alt"
+          name="cover_alt"
+          type="text"
+          value={post?.cover_alt ?? ''}
+          placeholder="Deskripsi singkat gambar"
+          class="w-full rounded-lg border border-line bg-white px-2.5 py-2 text-xs text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none"
+        />
+      </div>
+
+      <p id="upload-status" class="mt-2 hidden text-[11px]"></p>
+    </div>
+
+    <!-- Meta -->
+    <div class="rounded-2xl border border-line bg-white p-5">
+      <h2 class="text-sm font-extrabold text-navy-900">Kategori & tag</h2>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="f-category" class="mb-1.5 block text-xs font-bold text-navy-900">Kategori</label>
+          <select
+            id="f-category"
+            name="category"
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          >
+            {categories.map((c) => (
+              <option value={c} selected={post?.category === c}>{c}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="f-tags" class="mb-1.5 block text-xs font-bold text-navy-900">Tag</label>
+          <input
+            id="f-tags"
+            name="tags"
+            type="text"
+            value={post?.tags.join(', ') ?? ''}
+            placeholder="speaking, tips, pare"
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          />
+          <p class="mt-1 text-[11px] text-muted">Pisahkan dengan koma.</p>
+        </div>
+
+        <div>
+          <label for="f-author" class="mb-1.5 block text-xs font-bold text-navy-900">Penulis</label>
+          <input
+            id="f-author"
+            name="author"
+            type="text"
+            value={post?.author ?? 'English Booster'}
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          />
+        </div>
+      </div>
+    </div>
+
+    {isEdit && (
+      <div class="rounded-2xl border border-red-200 bg-red-50/50 p-5">
+        <h2 class="text-sm font-extrabold text-red-700">Zona berbahaya</h2>
+        <p class="mt-1 text-[11px] leading-relaxed text-red-600/80">
+          Menghapus artikel tidak bisa dibatalkan.
+        </p>
+        <button type="button" id="delete-post" class="btn btn-sm mt-3 w-full bg-red-600 text-white hover:bg-red-700">
+          <Icon name="trash" size={14} />
+          Hapus artikel
+        </button>
+      </div>
+    )}
+  </aside>
+</form>
+
+
+<script>
+  const form = document.getElementById('post-form') as HTMLFormElement | null;
+  if (form) {
+    const $ = <T extends HTMLElement>(sel: string) => form.querySelector(sel) as T | null;
+
+    const titleInput = $<HTMLInputElement>('#f-title')!;
+    const slugInput = $<HTMLInputElement>('#f-slug')!;
+    const contentInput = $<HTMLTextAreaElement>('#f-content')!;
+    const excerptInput = $<HTMLTextAreaElement>('#f-excerpt')!;
+    const statusSelect = $<HTMLSelectElement>('#f-status')!;
+    const scheduleField = $<HTMLDivElement>('#schedule-field');
+    const syncScheduleVisibility = () => {
+      scheduleField?.classList.toggle('hidden', statusSelect.value !== 'scheduled');
+    };
+    statusSelect.addEventListener('change', syncScheduleVisibility);
+    syncScheduleVisibility();
+    const seoTitle = $<HTMLInputElement>('#f-seo-title')!;
+    const seoDesc = $<HTMLTextAreaElement>('#f-seo-desc')!;
+    const coverUrlInput = $<HTMLInputElement>('#f-cover-url')!;
+    const statusBox = $<HTMLDivElement>('#form-status');
+
+    const slugify = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .slice(0, 90);
+
+    /* ---------------- Slug ---------------- */
+    let slugTouched = Boolean(slugInput.value);
+
+    slugInput.addEventListener('input', () => {
+      slugTouched = slugInput.value.length > 0;
+    });
+
+    titleInput.addEventListener('input', () => {
+      if (!slugTouched) slugInput.value = slugify(titleInput.value);
+      updateSerp();
+    });
+
+    $<HTMLButtonElement>('#slug-generate')?.addEventListener('click', () => {
+      slugInput.value = slugify(titleInput.value);
+      slugTouched = true;
+      updateSerp();
+    });
+
+    /* ---------------- Counters ---------------- */
+    const countWords = () => {
+      const words = contentInput.value.trim().split(/\s+/).filter(Boolean).length;
+      const el = document.getElementById('word-count');
+      if (el) el.textContent = `${words} kata`;
+    };
+
+    const updateCount = (input: HTMLInputElement | HTMLTextAreaElement, targetId: string) => {
+      const el = document.getElementById(targetId);
+      if (el) el.textContent = String(input.value.length);
+    };
+
+    const updateSerp = () => {
+      const slug = slugInput.value || 'judul-artikel';
+      const t = document.getElementById('serp-title');
+      const d = document.getElementById('serp-desc');
+      const u = document.getElementById('serp-url');
+      if (t) t.textContent = (seoTitle.value || titleInput.value || 'Judul artikel').slice(0, 70);
+      if (d)
+        d.textContent = (
+          seoDesc.value ||
+          excerptInput.value ||
+          'Deskripsi artikel akan muncul di sini setelah diisi.'
+        ).slice(0, 170);
+      if (u) u.textContent = `kampunginggrisbooster.com › blog › ${slug}`;
+    };
+
+    contentInput.addEventListener('input', countWords);
+    excerptInput.addEventListener('input', () => {
+      updateCount(excerptInput, 'excerpt-count');
+      updateSerp();
+    });
+    seoTitle.addEventListener('input', () => {
+      updateCount(seoTitle, 'seo-title-count');
+      updateSerp();
+    });
+    seoDesc.addEventListener('input', () => {
+      updateCount(seoDesc, 'seo-desc-count');
+      updateSerp();
+    });
+    slugInput.addEventListener('input', updateSerp);
+
+    countWords();
+    updateCount(excerptInput, 'excerpt-count');
+    updateCount(seoTitle, 'seo-title-count');
+    updateCount(seoDesc, 'seo-desc-count');
+    updateSerp();
+
+    /* ---------------- Markdown toolbar ---------------- */
+    const wrap = (before: string, after = before, placeholder = '') => {
+      const start = contentInput.selectionStart;
+      const end = contentInput.selectionEnd;
+      const selected = contentInput.value.slice(start, end) || placeholder;
+      contentInput.setRangeText(before + selected + after, start, end, 'end');
+      contentInput.focus();
+      contentInput.dispatchEvent(new Event('input'));
+    };
+
+    const prefixLine = (prefix: string) => {
+      const start = contentInput.selectionStart;
+      const lineStart = contentInput.value.lastIndexOf('\n', start - 1) + 1;
+      contentInput.setRangeText(prefix, lineStart, lineStart, 'end');
+      contentInput.focus();
+      contentInput.dispatchEvent(new Event('input'));
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('.tb-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switch (btn.dataset.md) {
+          case 'bold': wrap('**', '**', 'teks tebal'); break;
+          case 'italic': wrap('*', '*', 'teks miring'); break;
+          case 'h2': prefixLine('## '); break;
+          case 'h3': prefixLine('### '); break;
+          case 'link': wrap('[', '](https://example.com)', 'teks tautan'); break;
+          case 'ul': prefixLine('- '); break;
+          case 'quote': prefixLine('> '); break;
+          case 'image': wrap('![', '](https://ik.imagekit.io/…)', 'alt gambar'); break;
+        }
+      });
+    });
+
+    /* ---------------- Write / Preview tabs ---------------- */
+    const paneWrite = document.getElementById('pane-write');
+    const panePreview = document.getElementById('pane-preview');
+    const previewBody = document.getElementById('preview-body');
+    const toolbar = document.getElementById('toolbar');
+
+    let previewTimer: number | undefined;
+
+    const renderPreview = async () => {
+      if (!previewBody) return;
+      previewBody.innerHTML = '<p class="text-sm text-muted">Memuat pratinjau…</p>';
+      try {
+        const res = await fetch('/api/preview', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ content: contentInput.value }),
+        });
+        const data = await res.json();
+        previewBody.innerHTML = data.html || '<p class="text-sm text-muted">Belum ada konten.</p>';
+      } catch {
+        previewBody.innerHTML = '<p class="text-sm text-red-600">Gagal memuat pratinjau.</p>';
+      }
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const isWrite = tab.dataset.tab === 'write';
+        document.querySelectorAll('.tab-btn').forEach((t) => t.classList.toggle('is-active', t === tab));
+        paneWrite?.classList.toggle('hidden', !isWrite);
+        panePreview?.classList.toggle('hidden', isWrite);
+        if (toolbar) toolbar.classList.toggle('hidden', !isWrite);
+        if (!isWrite) renderPreview();
+      });
+    });
+
+    document.querySelector('.tab-btn')?.classList.add('is-active');
+
+    contentInput.addEventListener('input', () => {
+      if (panePreview && !panePreview.classList.contains('hidden')) {
+        clearTimeout(previewTimer);
+        previewTimer = window.setTimeout(renderPreview, 500);
+      }
+    });
+
+    /* ---------------- ImageKit cover upload ---------------- */
+    const fileInput = $<HTMLInputElement>('#cover-file')!;
+    const coverPreview = document.getElementById('cover-preview');
+    const coverEmpty = document.getElementById('cover-empty');
+    const coverImg = document.getElementById('cover-img') as HTMLImageElement | null;
+    const uploadStatus = document.getElementById('upload-status');
+
+    const setStatus = (msg: string, tone: 'info' | 'error' | 'ok' = 'info') => {
+      if (!uploadStatus) return;
+      uploadStatus.textContent = msg;
+      uploadStatus.classList.remove('hidden');
+      uploadStatus.className =
+        'mt-2 text-[11px] ' +
+        (tone === 'error' ? 'text-red-600' : tone === 'ok' ? 'text-teal-600' : 'text-muted');
+    };
+
+    const showCover = (url: string) => {
+      coverUrlInput.value = url;
+      if (coverImg) coverImg.src = url;
+      coverPreview?.classList.toggle('hidden', !url);
+      coverEmpty?.classList.toggle('hidden', Boolean(url));
+    };
+
+    $<HTMLButtonElement>('#cover-upload')?.addEventListener('click', () => fileInput.click());
+
+    $<HTMLButtonElement>('#cover-remove')?.addEventListener('click', () => {
+      showCover('');
+      fileInput.value = '';
+      if (uploadStatus) uploadStatus.classList.add('hidden');
+    });
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        setStatus('File harus berupa gambar.', 'error');
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        setStatus('Ukuran maksimal 8 MB.', 'error');
+        return;
+      }
+
+      setStatus('Mengunggah ke ImageKit…');
+
+      try {
+        const sigRes = await fetch('/api/imagekit/signature');
+        const sig = await sigRes.json();
+
+        if (!sigRes.ok) {
+          setStatus(sig.error ?? 'ImageKit belum dikonfigurasi.', 'error');
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('fileName', `${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`);
+        fd.append('publicKey', sig.publicKey);
+        fd.append('signature', sig.signature);
+        fd.append('expire', String(sig.expire));
+        fd.append('token', sig.token);
+        fd.append('folder', sig.folder);
+        fd.append('useUniqueFileName', 'true');
+
+        const upRes = await fetch(sig.uploadUrl, { method: 'POST', body: fd });
+        const up = await upRes.json();
+
+        if (!upRes.ok || !up.url) {
+          setStatus(up.message ?? 'Gagal mengunggah gambar.', 'error');
+          return;
+        }
+
+        showCover(up.url);
+        setStatus('Gambar berhasil diunggah.', 'ok');
+
+        const altInput = $<HTMLInputElement>('#f-cover-alt');
+        if (altInput && !altInput.value) altInput.value = titleInput.value;
+      } catch (err) {
+        setStatus('Koneksi gagal saat mengunggah.', 'error');
+        console.error(err);
+      }
+    });
+
+    /* ---------------- Submit ---------------- */
+    const collect = () => ({
+      title: titleInput.value,
+      slug: slugInput.value,
+      excerpt: excerptInput.value,
+      content: contentInput.value,
+      cover_url: coverUrlInput.value,
+      cover_alt: ($<HTMLInputElement>('#f-cover-alt')?.value ?? ''),
+      category: ($<HTMLSelectElement>('#f-category')?.value ?? 'Tips Belajar'),
+      tags: ($<HTMLInputElement>('#f-tags')?.value ?? ''),
+      status: statusSelect.value,
+      scheduled_at: ($<HTMLInputElement>('#f-scheduled')?.value ?? ''),
+      author: ($<HTMLInputElement>('#f-author')?.value ?? 'English Booster'),
+      seo_title: seoTitle.value,
+      seo_description: seoDesc.value,
+      seo_keywords: ($<HTMLInputElement>('#f-seo-keywords')?.value ?? ''),
+      featured: ($<HTMLInputElement>('input[name="featured"]')?.checked ?? false) ? 1 : 0,
+      noindex: ($<HTMLInputElement>('input[name="noindex"]')?.checked ?? false) ? 1 : 0,
+      published_at: ($<HTMLInputElement>('#f-published')?.value ?? ''),
+    });
+
+    const showStatus = (msg: string, ok: boolean) => {
+      if (!statusBox) return;
+      statusBox.textContent = msg;
+      statusBox.classList.remove('hidden');
+      statusBox.className =
+        'mt-3 rounded-lg p-2.5 text-xs ' +
+        (ok ? 'bg-teal-500/10 text-teal-700' : 'bg-red-50 text-red-700');
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      form.querySelectorAll('[data-error]').forEach((el) => {
+        el.textContent = '';
+        el.classList.add('hidden');
+      });
+
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (btn) {
+        btn.disabled = true;
+        btn.dataset.original = btn.innerHTML;
+        btn.innerHTML = 'Menyimpan…';
+      }
+
+      const id = form.dataset.id;
+      const isEdit = form.dataset.mode === 'edit';
+
+      try {
+        const res = await fetch(isEdit ? `/api/posts/${id}` : '/api/posts', {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(collect()),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          if (data.fields) {
+            for (const [field, message] of Object.entries(data.fields as Record<string, string>)) {
+              const el = form.querySelector(`[data-error="${field}"]`);
+              if (el) {
+                el.textContent = message;
+                el.classList.remove('hidden');
+              }
+            }
+          }
+          showStatus(data.error ?? 'Gagal menyimpan artikel.', false);
+          return;
+        }
+
+        showStatus('Tersimpan. Mengalihkan…', true);
+        window.location.href = '/admin/posts?saved=1';
+      } catch {
+        showStatus('Koneksi gagal. Coba lagi.', false);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          if (btn.dataset.original) btn.innerHTML = btn.dataset.original;
+        }
+      }
+    });
+
+    /* ---------------- Delete ---------------- */
+    $<HTMLButtonElement>('#delete-post')?.addEventListener('click', async () => {
+      if (!confirm('Hapus artikel ini secara permanen? Tindakan ini tidak bisa dibatalkan.')) return;
+
+      try {
+        const res = await fetch(`/api/posts/${form.dataset.id}`, { method: 'DELETE' });
+        if (!res.ok) {
+          showStatus('Gagal menghapus artikel.', false);
+          return;
+        }
+        window.location.href = '/admin/posts?deleted=1';
+      } catch {
+        showStatus('Koneksi gagal.', false);
+      }
+    });
+
+    /* ---------------- Keyboard shortcut ---------------- */
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  }
+</script>

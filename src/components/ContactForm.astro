@@ -1,0 +1,292 @@
+---
+import Icon from './Icon.astro';
+import { programs } from '../data/programs';
+import { site } from '../lib/site';
+
+export interface Props {
+  /** Pre-selected program slug */
+  program?: string;
+  /** "contact" for a light enquiry form, "register" for full registration */
+  variant?: 'contact' | 'register';
+  source?: string;
+}
+
+const { program = '', variant = 'contact', source = 'contact-form' } = Astro.props;
+const isRegister = variant === 'register';
+
+/*
+ * Turnstile is opt-in: with no site key the widget is not rendered at all, and the
+ * server falls back to the honeypot + timing check that are always on. Requiring a
+ * third-party key to make the form work would be a worse trade than shipping a
+ * form that works today and can be hardened later by adding two variables.
+ */
+const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim();
+---
+
+<form
+  id="lead-form"
+  class="card p-6 sm:p-8"
+  data-source={source}
+  novalidate
+>
+  <div class="flex items-center gap-3">
+    <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+      <Icon name={isRegister ? 'edit' : 'message'} size={20} strokeWidth={1.9} />
+    </span>
+    <div>
+      <h2 class="text-lg font-extrabold text-navy-900">
+        {isRegister ? 'Formulir Pendaftaran' : 'Kirim Pertanyaan'}
+      </h2>
+      <p class="text-xs text-muted">
+        {isRegister ? 'Isi data di bawah, tim kami menghubungi dalam 1×24 jam.' : 'Kami balas biasanya dalam hitungan menit di jam kerja.'}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-1">
+      <label for="lf-name" class="mb-1.5 block text-xs font-bold text-navy-900">Nama lengkap <span class="text-red-500">*</span></label>
+      <input
+        id="lf-name"
+        name="name"
+        type="text"
+        required
+        autocomplete="name"
+        placeholder="Nama kamu"
+        class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+      />
+      <p class="mt-1 hidden text-xs text-red-600" data-error="name"></p>
+    </div>
+
+    <div class="sm:col-span-1">
+      <label for="lf-phone" class="mb-1.5 block text-xs font-bold text-navy-900">Nomor WhatsApp <span class="text-red-500">*</span></label>
+      <input
+        id="lf-phone"
+        name="phone"
+        type="tel"
+        required
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="08xxxxxxxxxx"
+        class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+      />
+      <p class="mt-1 hidden text-xs text-red-600" data-error="phone"></p>
+    </div>
+
+    <div class="sm:col-span-1">
+      <label for="lf-email" class="mb-1.5 block text-xs font-bold text-navy-900">Email <span class="font-normal text-muted">(opsional)</span></label>
+      <input
+        id="lf-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        placeholder="nama@email.com"
+        class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+      />
+      <p class="mt-1 hidden text-xs text-red-600" data-error="email"></p>
+    </div>
+
+    <div class="sm:col-span-1">
+      <label for="lf-program" class="mb-1.5 block text-xs font-bold text-navy-900">Program yang diminati</label>
+      <select
+        id="lf-program"
+        name="program"
+        class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+      >
+        <option value="">Belum tahu / konsultasi dulu</option>
+        {programs.map((p) => (
+          <option value={p.name} selected={program === p.slug || program === p.name}>
+            {p.name}
+          </option>
+        ))}
+        <option value="Asrama / Akomodasi">Asrama / Akomodasi</option>
+      </select>
+    </div>
+
+    {isRegister && (
+      <>
+        <div class="sm:col-span-1">
+          <label for="lf-start" class="mb-1.5 block text-xs font-bold text-navy-900">Rencana mulai</label>
+          <input
+            id="lf-start"
+            name="start"
+            type="date"
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          />
+        </div>
+        <div class="sm:col-span-1">
+          <label for="lf-duration" class="mb-1.5 block text-xs font-bold text-navy-900">Durasi belajar</label>
+          <select
+            id="lf-duration"
+            name="duration"
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+          >
+            <option>2 minggu</option>
+            <option>1 bulan</option>
+            <option>2 bulan</option>
+            <option>3 bulan atau lebih</option>
+          </select>
+        </div>
+        <fieldset class="sm:col-span-2">
+          <legend class="mb-1.5 block text-xs font-bold text-navy-900">Butuh asrama?</legend>
+          <div class="flex flex-wrap gap-2">
+            {['Ya, butuh asrama', 'Tidak, tinggal sendiri', 'Belum tahu'].map((opt) => (
+              <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs font-semibold text-navy-800 transition-colors has-[:checked]:border-brand-400 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
+                <input type="radio" name="dorm" value={opt} class="accent-brand-600" checked={opt === 'Belum tahu'} />
+                {opt}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </>
+    )}
+
+    <div class="sm:col-span-2">
+      <label for="lf-message" class="mb-1.5 block text-xs font-bold text-navy-900">
+        {isRegister ? 'Catatan tambahan' : 'Pesan'}
+        <span class="font-normal text-muted">(opsional)</span>
+      </label>
+      <textarea
+        id="lf-message"
+        name="message"
+        rows={isRegister ? 3 : 4}
+        placeholder={isRegister ? 'Contoh: saya ingin mulai awal bulan depan, level beginner.' : 'Tulis pertanyaanmu di sini…'}
+        class="w-full resize-y rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+      ></textarea>
+    </div>
+
+    <!-- Honeypot -->
+    <div class="absolute -left-[9999px]" aria-hidden="true">
+      <label for="lf-website">Website</label>
+      <input id="lf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    {turnstileSiteKey && (
+      <>
+        <div class="cf-turnstile mt-4" data-sitekey={turnstileSiteKey} data-theme="light"></div>
+        <script is:inline defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+      </>
+    )}
+  </div>
+
+  <button type="submit" class="btn btn-primary mt-6 w-full">
+    <Icon name="whatsapp" size={17} />
+    {isRegister ? 'Kirim Pendaftaran' : 'Kirim Pesan'}
+  </button>
+
+  <p class="mt-3 text-center text-[11px] leading-relaxed text-muted">
+    Dengan mengirim formulir, kamu setuju dihubungi tim {site.name} melalui WhatsApp.
+  </p>
+
+  <div
+    id="lead-success"
+    class="mt-4 hidden rounded-xl border border-teal-500/30 bg-teal-500/[0.08] p-4 text-center"
+    role="status"
+  >
+    <Icon name="check-circle" size={22} class="mx-auto text-teal-600" />
+    <p class="mt-2 text-sm font-bold text-navy-900">Pesan terkirim!</p>
+    <p class="mt-1 text-xs text-muted" data-success-text>Tim kami akan menghubungi kamu segera.</p>
+  </div>
+
+  <div
+    id="lead-error"
+    class="mt-4 hidden rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+    role="alert"
+  ></div>
+</form>
+
+<script>
+  const form = document.getElementById('lead-form') as HTMLFormElement | null;
+  const success = document.getElementById('lead-success');
+  const errorBox = document.getElementById('lead-error');
+
+  if (form) {
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    /*
+     * How long the form has been on screen when it is submitted.
+     *
+     * A bot that POSTs directly has no elapsed time at all; one that fills the
+     * form programmatically does it in milliseconds. A human needs at least a few
+     * seconds to type a name and a phone number. The threshold lives on the server
+     * — sending the measurement, not the verdict, means a bot cannot simply set
+     * "I am human: true".
+     */
+    const mountedAt = Date.now();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const fd = new FormData(form);
+      const payload: Record<string, string> = {};
+      fd.forEach((value, key) => {
+        payload[key] = String(value);
+      });
+      payload.source = form.dataset.source || 'contact-form';
+      payload.elapsed = String(Date.now() - mountedAt);
+
+      // Merge registration extras into the message so the schema stays simple.
+      const extras: string[] = [];
+      if (payload.start) extras.push(`Rencana mulai: ${payload.start}`);
+      if (payload.duration) extras.push(`Durasi: ${payload.duration}`);
+      if (payload.dorm) extras.push(`Asrama: ${payload.dorm}`);
+      if (extras.length) {
+        payload.message = [payload.message, ...extras].filter(Boolean).join('\n');
+      }
+
+      form.querySelectorAll('[data-error]').forEach((el) => {
+        el.textContent = '';
+        el.classList.add('hidden');
+      });
+      errorBox?.classList.add('hidden');
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.dataset.original = submitBtn.innerHTML;
+        submitBtn.innerHTML = 'Mengirim…';
+      }
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          if (data.fields) {
+            for (const [field, message] of Object.entries(data.fields as Record<string, string>)) {
+              const el = form.querySelector(`[data-error="${field}"]`);
+              if (el) {
+                el.textContent = message;
+                el.classList.remove('hidden');
+              }
+            }
+          }
+          if (errorBox) {
+            errorBox.textContent = data.error || 'Terjadi kesalahan. Silakan coba lagi.';
+            errorBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        form.reset();
+        success?.classList.remove('hidden');
+        const successText = success?.querySelector('[data-success-text]');
+        if (successText && data.message) successText.textContent = data.message;
+        success?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch {
+        if (errorBox) {
+          errorBox.textContent = 'Koneksi gagal. Periksa internetmu atau hubungi WhatsApp kami.';
+          errorBox.classList.remove('hidden');
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          if (submitBtn.dataset.original) submitBtn.innerHTML = submitBtn.dataset.original;
+        }
+      }
+    });
+  }
+</script>

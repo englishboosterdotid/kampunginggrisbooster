@@ -1,0 +1,39 @@
+---
+export interface Props {
+  class?: string;
+  size?: 'sm' | 'md' | 'lg';
+  /** Height in px — overrides the preset size. */
+  height?: number;
+}
+
+const { class: cls = '', size = 'md', height } = Astro.props;
+
+const heights = { sm: 28, md: 38, lg: 52 } as const;
+const h = height ?? heights[size];
+const w = Math.round(h * 4.286);
+---
+
+<a
+  href="/"
+  class={`inline-flex shrink-0 items-center ${cls}`}
+  aria-label="English Booster — Beranda"
+>
+  <img
+    src="/logo/eb-horizontal-navy.png"
+    alt=""
+    width={w}
+    height={h}
+    style={`height:${h}px;width:auto`}
+    class="logo-on-light"
+    decoding="async"
+  />
+  <img
+    src="/logo/eb-horizontal-white.png"
+    alt=""
+    width={w}
+    height={h}
+    style={`height:${h}px;width:auto`}
+    class="logo-on-dark"
+    decoding="async"
+  />
+</a>

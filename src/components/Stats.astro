@@ -1,0 +1,28 @@
+---
+import { site } from '../lib/site';
+import { formatNumber } from '../lib/utils';
+
+export interface Props {
+  tone?: 'light' | 'dark';
+}
+
+const { tone = 'light' } = Astro.props;
+const isDark = tone === 'dark';
+---
+
+<dl class:list={['grid grid-cols-2 gap-px overflow-hidden rounded-2xl border sm:grid-cols-4', isDark ? 'border-white/10 bg-white/10' : 'border-line bg-line']}>
+  {site.stats.map((stat) => (
+    <div class:list={['px-5 py-6 text-center', isDark ? 'bg-navy-900' : 'bg-white']}>
+      <dd class:list={['flex items-baseline justify-center gap-0.5 text-2xl font-extrabold sm:text-3xl', isDark ? 'text-white' : 'text-navy-900']}>
+        <span
+          data-counter={stat.value}
+          data-decimals={'decimals' in stat ? stat.decimals : 0}
+        >{formatNumber(stat.value, 'decimals' in stat ? stat.decimals : 0)}</span>
+        <span class="text-crimson-500">{stat.suffix}</span>
+      </dd>
+      <dt class:list={['mt-1.5 text-[11px] font-semibold uppercase tracking-wide sm:text-xs', isDark ? 'text-white/45' : 'text-muted']}>
+        {stat.label}
+      </dt>
+    </div>
+  ))}
+</dl>

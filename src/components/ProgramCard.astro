@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+import type { Program } from '../data/programs';
+
+export interface Props {
+  program: Program;
+  index?: number;
+}
+
+const { program, index = 0 } = Astro.props;
+
+const iconMap: Record<Program['icon'], string> = {
+  speak: 'mic',
+  grammar: 'book',
+  ielts: 'award',
+  toefl: 'graduation-cap',
+  kids: 'sparkles',
+  business: 'trending-up',
+};
+
+const tone: Record<Program['color'], { bg: string; text: string; ring: string }> = {
+  blue: { bg: 'bg-brand-50', text: 'text-brand-600', ring: 'group-hover:ring-brand-200' },
+  red: { bg: 'bg-crimson-500/12', text: 'text-crimson-600', ring: 'group-hover:ring-crimson-300' },
+  teal: { bg: 'bg-teal-500/12', text: 'text-teal-500', ring: 'group-hover:ring-teal-400/40' },
+  navy: { bg: 'bg-navy-900/8', text: 'text-navy-800', ring: 'group-hover:ring-navy-600/25' },
+};
+
+const c = tone[program.color];
+---
+
+<a
+  href={`/program/${program.slug}`}
+  class="card card-hover reveal group relative flex flex-col p-6 ring-1 ring-transparent sm:p-7"
+  style={`transition-delay:${Math.min(index * 70, 350)}ms`}
+>
+  {program.popular && (
+    <span class="chip chip-crimson absolute right-5 top-5">
+      <Icon name="star" size={11} />
+      Terpopuler
+    </span>
+  )}
+
+  <div class:list={['flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105', c.bg, c.text]}>
+    <Icon name={iconMap[program.icon]} size={24} strokeWidth={1.9} />
+  </div>
+
+  <h3 class="mt-5 text-lg font-extrabold text-navy-900">{program.name}</h3>
+  <p class="mt-1.5 text-sm font-medium text-brand-600">{program.tagline}</p>
+  <p class="mt-3 line-clamp-2 text-sm leading-relaxed text-muted">{program.description}</p>
+
+  <dl class="mt-5 grid grid-cols-2 gap-2.5 border-t border-line pt-5 text-xs">
+    <div>
+      <dt class="text-muted/70">Durasi</dt>
+      <dd class="mt-0.5 font-bold text-navy-900">{program.duration}</dd>
+    </div>
+    <div>
+      <dt class="text-muted/70">Level</dt>
+      <dd class="mt-0.5 font-bold text-navy-900">{program.level.split(' – ')[0]}</dd>
+    </div>
+  </dl>
+
+  <div class="mt-5 flex items-end justify-between gap-3 border-t border-line pt-5">
+    <div>
+      <span class="block text-[11px] font-semibold uppercase tracking-wide text-muted/70">Mulai dari</span>
+      <span class="text-lg font-extrabold text-navy-900">{program.price}</span>
+      <span class="text-[11px] text-muted"> / {program.priceNote.replace('per ', '')}</span>
+    </div>
+    <span
+      class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-white transition-all duration-300 group-hover:bg-crimson-500 group-hover:text-navy-900"
+      aria-hidden="true"
+    >
+      <Icon name="arrow-right" size={16} />
+    </span>
+  </div>
+</a>

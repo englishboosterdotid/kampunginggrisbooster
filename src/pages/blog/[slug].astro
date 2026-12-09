@@ -1,0 +1,399 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import PostCard from '../../components/PostCard.astro';
+import CTA from '../../components/CTA.astro';
+import { getDb, getPostBySlug, getRelatedPosts, recordView, settleScheduled } from '../../lib/db';
+import { renderMarkdown, readingTime } from '../../lib/markdown';
+import { articleSchema, breadcrumbSchema } from '../../lib/seo';
+import { formatDate, toISODate } from '../../lib/utils';
+import { ikTransform } from '../../lib/imagekit';
+import { ogImageForSlug } from '../../lib/og';
+import { site, waLink, absoluteUrl } from '../../lib/site';
+
+const { slug } = Astro.params;
+
+let post = null;
+let related: Awaited<ReturnType<typeof getRelatedPosts>> = [];
+
+try {
+  const db = getDb(Astro.locals);
+  post = await getPostBySlug(db, slug ?? '');
+  if (post) {
+    related = await getRelatedPosts(db, post.category, post.id, 3);
+
+    /* Once a scheduled article is actually opened, settle it into a normal
+     * published row. The conditional UPDATE is idempotent, so this writes once
+     * per article — not once per view. It keeps the admin truthful without a cron. */
+    if (post.status === 'scheduled') {
+      Astro.locals.runtime?.ctx?.waitUntil?.(settleScheduled(db, post.id).catch(() => {}));
+    }
+
+    // Fire-and-forget view counter; never block rendering on it.
+    Astro.locals.runtime?.ctx?.waitUntil?.(recordView(db, post.id, Astro.request).catch(() => {}));
+  }
+} catch {
+  post = null;
+}
+
+if (!post) {
+  // A real 404, not a redirect. `Astro.redirect('/404', 302)` made crawlers keep
+  // the URL alive as a redirect; a genuine 404 is how a removed or never-filled
+  // article gets dropped from the index.
+  Astro.response.status = 404;
+}
+
+// Everything below reads `post`, which is null for an unknown slug. Guarding
+// the whole block keeps the 404 branch from ever touching a missing article.
+const { html, toc } = post
+  ? renderMarkdown(post.content)
+  : { html: '', toc: [] };
+const cover = post ? ikTransform(post.cover_url, 1200, 630) : '';
+
+/*
+ * Two different images on purpose:
+ *  - `hero` is what visitors see, so it stays the real cover photo.
+ *  - `shareImage` is what crawlers and social previews get. When the generator
+ *    has produced a branded card for this slug we use that instead of the stock
+ *    Bing thumbnail, because a unique 1200×630 card is what earns image-search
+ *    and social clicks — the stock image earns nothing.
+ */
+const generatedCard = post ? ogImageForSlug(post.slug) : '';
+/* A scheduled article can go live without a deploy, so its dedicated OG card may
+ * not exist yet. Fall back to the branded default card rather than a bare photo
+ * so every shared article gets a consistent, correctly sized preview. */
+const shareImage = generatedCard
+  ? absoluteUrl(generatedCard)
+  : absoluteUrl('/images/og-default.jpg');
+const publishedISO = post ? toISODate(post.published_at ?? post.scheduled_at ?? post.created_at) : '';
+const updatedISO = post ? toISODate(post.updated_at) : '';
+const pageUrl = post ? absoluteUrl(`/blog/${post.slug}`) : absoluteUrl('/blog');
+const minutes = post ? readingTime(post.content) : 0;
+
+const crumbs = post
+  ? [
+      { name: 'Beranda', path: '/' },
+      { name: 'Blog', path: '/blog' },
+      { name: post.title, path: `/blog/${post.slug}` },
+    ]
+  : [];
+
+const shareText = post ? encodeURIComponent(post.title) : '';
+const shareLinks = {
+  whatsapp: `https://wa.me/?text=${shareText}%20${encodeURIComponent(pageUrl)}`,
+  facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`,
+  x: `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(pageUrl)}`,
+};
+
+const schema = post
+  ? [articleSchema(post, pageUrl, shareImage), breadcrumbSchema(crumbs)]
+  : [];
+---
+
+{post ? (
+<BaseLayout
+  title={post.seo_title || post.title}
+  description={post.seo_description || post.excerpt}
+  path={`/blog/${post.slug}`}
+  image={shareImage || undefined}
+  imageAlt={post.cover_alt || post.title}
+  type="article"
+  publishedTime={publishedISO}
+  modifiedTime={updatedISO}
+  author={post.author}
+  keywords={[...post.tags.split(',').map((t) => t.trim()).filter(Boolean), ...post.seo_keywords.split(',').map((k) => k.trim()).filter(Boolean)]}
+  noindex={post.noindex === 1}
+  schema={schema}
+>
+  <!-- Reading progress -->
+  <div
+    id="reading-progress"
+    class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-gradient-to-r from-brand-500 to-crimson-500 transition-[width] duration-150"
+    aria-hidden="true"
+  >
+  </div>
+
+  <article>
+    <!-- Header -->
+    <header class="border-b border-line bg-cream pb-10 pt-[104px]">
+      <div class="container-x">
+        <Breadcrumbs items={crumbs.slice(1)} />
+
+        <div class="mx-auto max-w-3xl pt-3 text-center">
+          <a
+            href={`/blog?category=${encodeURIComponent(post.category)}`}
+            class="chip chip-blue"
+          >
+            {post.category}
+          </a>
+
+          <h1 class="mt-5 text-[1.75rem] font-extrabold leading-[1.15] tracking-tight text-navy-900 sm:text-4xl lg:text-[2.75rem]">
+            {post.title}
+          </h1>
+
+          {post.noindex === 1 && (
+            <div class="mx-auto mt-5 max-w-2xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-left text-xs leading-relaxed text-amber-900">
+              <strong class="font-extrabold">Arsip kedaluwarsa.</strong> Informasi di artikel ini mungkin sudah tidak berlaku.
+              Ini tetap kami simpan sebagai arsip dan sengaja tidak ditampilkan di hasil pencarian.
+            </div>
+          )}
+
+          <p class="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">
+            {post.excerpt}
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted">
+            <span class="inline-flex items-center gap-2">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-navy-900 text-[10px] font-extrabold text-crimson-400">
+                {post.author.slice(0, 2).toUpperCase()}
+              </span>
+              <span class="font-semibold text-navy-900">{post.author}</span>
+            </span>
+            <span class="h-1 w-1 rounded-full bg-line" aria-hidden="true"></span>
+            <time datetime={publishedISO}>{formatDate(post.published_at ?? post.scheduled_at ?? post.created_at)}</time>
+            <span class="h-1 w-1 rounded-full bg-line" aria-hidden="true"></span>
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="clock" size={13} />
+              {minutes} menit baca
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cover -->
+    {cover && (
+      <div class="container-x -mt-2 pt-8">
+        <figure class="mx-auto max-w-4xl overflow-hidden rounded-2xl border border-line shadow-lift">
+          <img
+            src={cover}
+            alt={post.cover_alt || post.title}
+            width="1200"
+            height="630"
+            fetchpriority="high"
+            decoding="async"
+            class="aspect-[16/9] w-full object-cover"
+          />
+        </figure>
+      </div>
+    )}
+
+    <!-- Body -->
+    <div class="container-x py-12 sm:py-16">
+      <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_260px] lg:gap-16">
+        <div class="order-2 min-w-0 lg:order-1">
+          <!--
+            Mobile: the TOC is rendered here, as the first thing in the article
+            column. In the two-column desktop grid the <aside> sits in column 2,
+            but when the grid collapses to one column that aside lands *after*
+            the whole article — so on a phone the table of contents appeared
+            below the text, where it is useless. Desktop gets it from the aside.
+          -->
+          {toc.length > 1 && (
+            <nav class="mb-8 rounded-2xl border border-line bg-cream/60 p-5 lg:hidden" aria-label="Daftar isi">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-muted">Daftar isi</p>
+              <ul class="mt-3 space-y-1.5 text-[13px]">
+                {toc.map((item) => (
+                  <li class:list={[item.level === 3 && 'pl-3']}>
+                    <a
+                      href={`#${item.id}`}
+                      class="block rounded-md px-2 py-1 leading-snug text-navy-800 transition-colors hover:bg-white hover:text-navy-900"
+                    >
+                      {item.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <div class="prose-eb" set:html={html} />
+
+          <!-- Tags -->
+          {post.tags.length > 0 && (
+            <div class="mt-12 flex flex-wrap items-center gap-2 border-t border-line pt-6">
+              <Icon name="tag" size={15} class="text-muted" />
+              {post.tags.map((tag) => (
+                <a
+                  href={`/blog?q=${encodeURIComponent(tag)}`}
+                  class="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-navy-800 transition-colors hover:bg-line"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )}
+
+          <!-- Share -->
+          <div class="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-cream/50 p-5">
+            <p class="mr-auto text-sm font-bold text-navy-900">Bagikan artikel ini</p>
+            <a
+              href={shareLinks.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#25D366] text-white transition-transform hover:-translate-y-0.5"
+              aria-label="Bagikan ke WhatsApp"
+            >
+              <Icon name="whatsapp" size={16} />
+            </a>
+            <a
+              href={shareLinks.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#1877F2] text-white transition-transform hover:-translate-y-0.5"
+              aria-label="Bagikan ke Facebook"
+            >
+              <Icon name="facebook" size={16} />
+            </a>
+            <a
+              href={shareLinks.x}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-navy-900 text-white transition-transform hover:-translate-y-0.5"
+              aria-label="Bagikan ke X"
+            >
+              <Icon name="x" size={16} />
+            </a>
+            <button
+              type="button"
+              id="copy-link"
+              data-url={pageUrl}
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-bold text-navy-900 transition-colors hover:bg-cream"
+            >
+              <Icon name="copy" size={14} />
+              Salin tautan
+            </button>
+          </div>
+
+          <!-- Author box -->
+          <div class="mt-8 flex items-start gap-4 rounded-2xl border border-line bg-white p-5">
+            <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-sm font-extrabold text-crimson-400">
+              {post.author.slice(0, 2).toUpperCase()}
+            </span>
+            <div>
+              <p class="text-sm font-bold text-navy-900">{post.author}</p>
+              <p class="mt-1 text-xs leading-relaxed text-muted">
+                Tim akademik English Booster — mengajar bahasa Inggris di Kampung Inggris Pare sejak {site.foundingYear}.
+              </p>
+              <a href={waLink()} target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:underline">
+                Konsultasi dengan tim kami
+                <Icon name="arrow-right" size={12} />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar. Hidden on mobile: the TOC has its own copy above the
+             article there, and the CTA is duplicated at the end of the page. -->
+        <aside class="order-1 hidden lg:sticky lg:top-28 lg:order-2 lg:block lg:self-start">
+          {toc.length > 1 && (
+            <nav class="rounded-2xl border border-line bg-white p-5" aria-label="Daftar isi">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-muted">Daftar isi</p>
+              <ul class="mt-3 space-y-1.5 text-[13px]">
+                {toc.map((item) => (
+                  <li class:list={[item.level === 3 && 'pl-3']}>
+                    <a
+                      href={`#${item.id}`}
+                      class="block rounded-md px-2 py-1 leading-snug text-muted transition-colors hover:bg-cream hover:text-navy-900"
+                    >
+                      {item.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <div class="mt-5 rounded-2xl border border-brand-200 bg-brand-50 p-5">
+            <p class="text-sm font-extrabold text-navy-900">Mau belajar langsung?</p>
+            <p class="mt-1.5 text-xs leading-relaxed text-navy-800/80">
+              Konsultasi gratis dengan tim akademik kami untuk menentukan program yang tepat.
+            </p>
+            <a href={waLink()} target="_blank" rel="noopener" class="btn btn-primary btn-sm mt-4 w-full">
+              <Icon name="whatsapp" size={15} />
+              Chat Admin
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <!-- Related -->
+  {related.length > 0 && (
+    <section class="border-t border-line bg-cream py-14">
+      <div class="container-x">
+        <div class="flex items-end justify-between gap-4">
+          <h2 class="text-xl font-extrabold text-navy-900 sm:text-2xl">Artikel terkait</h2>
+          <a href="/blog" class="inline-flex items-center gap-1 text-sm font-bold text-brand-600 hover:text-brand-700">
+            Semua artikel
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </div>
+        <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((p, i) => (
+            <PostCard post={p} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CTA />
+</BaseLayout>
+) : (
+  <BaseLayout
+    title="Artikel Tidak Ditemukan"
+    description="Artikel yang Anda cari tidak tersedia atau sudah dipindahkan."
+    path="/blog"
+    noindex={true}
+  >
+    <section class="container-x py-16 sm:py-24">
+      <div class="mx-auto max-w-lg text-center">
+        <span class="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-cream text-muted">
+          <Icon name="search" size={28} />
+        </span>
+        <h1 class="mt-5 text-2xl font-extrabold text-navy-900">Artikel tidak ditemukan</h1>
+        <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+          Tautan ini mungkin sudah berubah atau artikelnya belum tersedia. Lihat artikel lain di
+          bawah ini.
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-2">
+          <a href="/blog" class="btn btn-primary btn-sm">Lihat semua artikel</a>
+          <a href="/" class="btn btn-outline btn-sm">Kembali ke beranda</a>
+        </div>
+      </div>
+    </section>
+  </BaseLayout>
+)}
+
+<script>
+  // Reading progress
+  const bar = document.getElementById('reading-progress');
+  const onScroll = () => {
+    if (!bar) return;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
+    bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Copy link
+  const copyBtn = document.getElementById('copy-link');
+  copyBtn?.addEventListener('click', async () => {
+    const url = copyBtn.dataset.url || location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      const original = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<span>Tersalin!</span>';
+      setTimeout(() => (copyBtn.innerHTML = original), 1800);
+    } catch {
+      copyBtn.textContent = 'Gagal menyalin';
+    }
+  });
+</script>

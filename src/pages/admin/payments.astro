@@ -1,0 +1,215 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getDb, listPayments, getPaymentStats, type PaymentRow } from '../../lib/db';
+import { formatDateShort } from '../../lib/utils';
+import { formatRupiah } from '../../lib/midtrans';
+import { programs } from '../../data/programs';
+
+const status = Astro.url.searchParams.get('status') ?? 'all';
+const db = getDb(Astro.locals);
+
+const all = await listPayments(db, 300);
+const rows = status === 'all' ? all : all.filter((r) => r.status === status);
+
+const stats = await getPaymentStats(db);
+
+const tabs = [
+  { key: 'all', label: 'Semua', count: all.length },
+  { key: 'paid', label: 'Lunas', count: all.filter((r) => r.status === 'paid').length },
+  { key: 'pending', label: 'Menunggu', count: all.filter((r) => r.status === 'pending').length },
+  { key: 'failed', label: 'Gagal', count: all.filter((r) => r.status === 'failed').length },
+  { key: 'expired', label: 'Kedaluwarsa', count: all.filter((r) => r.status === 'expired').length },
+];
+
+const statusLabel: Record<PaymentRow['status'], string> = {
+  paid: 'Lunas',
+  pending: 'Menunggu',
+  failed: 'Gagal',
+  expired: 'Kedaluwarsa',
+  refunded: 'Dikembalikan',
+};
+
+// Red = money in, matching the Indonesian finance convention used elsewhere.
+const statusChip: Record<PaymentRow['status'], string> = {
+  paid: 'chip-teal',
+  pending: 'chip-blue',
+  failed: 'chip-crimson',
+  expired: 'bg-line text-muted',
+  refunded: 'chip-crimson',
+};
+
+const programName = (slug: string | null) =>
+  programs.find((p) => p.slug === slug)?.name ?? '—';
+
+const methodLabel: Record<string, string> = {
+  bank_transfer: 'Transfer bank',
+  echannel: 'Mandiri Bill',
+  bca_va: 'BCA VA',
+  bni_va: 'BNI VA',
+  bri_va: 'BRI VA',
+  permata_va: 'Permata VA',
+  cimb_va: 'CIMB VA',
+  echannel_bill: 'Mandiri Bill',
+  gopay: 'GoPay',
+  shopeepay: 'ShopeePay',
+  qris: 'QRIS',
+  credit_card: 'Kartu kredit',
+  akulaku: 'Akulaku',
+};
+---
+
+<AdminLayout
+  title="Pembayaran"
+  active="payments"
+  heading="Pembayaran"
+  description="Transaksi DP & pelunasan lewat Midtrans"
+>
+  <div class="space-y-4">
+    <!-- Summary -->
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex items-center gap-2">
+          <Icon name="wallet" size={15} class="text-brand-600" />
+          <p class="text-xs font-bold uppercase tracking-wide text-muted">Total diterima</p>
+        </div>
+        <p class="mt-2 text-2xl font-extrabold text-navy-900">{formatRupiah(stats.paidTotal)}</p>
+        <p class="mt-0.5 text-xs text-muted">dari {stats.paidCount} transaksi lunas</p>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex items-center gap-2">
+          <Icon name="clock" size={15} class="text-brand-600" />
+          <p class="text-xs font-bold uppercase tracking-wide text-muted">Menunggu</p>
+        </div>
+        <p class="mt-2 text-2xl font-extrabold text-navy-900">{stats.pendingCount}</p>
+        <p class="mt-0.5 text-xs text-muted">belum dibayar</p>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex items-center gap-2">
+          <Icon name="credit-card" size={15} class="text-brand-600" />
+          <p class="text-xs font-bold uppercase tracking-wide text-muted">Konversi</p>
+        </div>
+        <p class="mt-2 text-2xl font-extrabold text-navy-900">
+          {all.length ? Math.round((stats.paidCount / all.length) * 100) : 0}%
+        </p>
+        <p class="mt-0.5 text-xs text-muted">pembayaran selesai</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-1 rounded-2xl border border-line bg-white p-2">
+      {tabs.map((tab) => (
+        <a
+          href={tab.key === 'all' ? '/admin/payments' : `/admin/payments?status=${tab.key}`}
+          class:list={[
+            'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
+            status === tab.key ? 'bg-navy-900 text-white' : 'text-muted hover:bg-cream',
+          ]}
+        >
+          {tab.label}
+          <span
+            class:list={[
+              'rounded-full px-1.5 py-0.5 text-[10px]',
+              status === tab.key ? 'bg-white/20 text-white' : 'bg-cream text-navy-900',
+            ]}
+          >
+            {tab.count}
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <!-- List -->
+    <div class="overflow-hidden rounded-2xl border border-line bg-white">
+      {rows.length === 0 ? (
+        <div class="px-6 py-16 text-center">
+          <Icon name="inbox" size={34} class="mx-auto text-muted/40" />
+          <p class="mt-3 text-sm font-bold text-navy-900">Belum ada pembayaran</p>
+          <p class="mt-1 text-xs text-muted">
+            Transaksi muncul di sini setelah pendaftar menekan tombol bayar.
+          </p>
+        </div>
+      ) : (
+        <ul class="divide-y divide-line">
+          {rows.map((row) => (
+            <li class="p-4 sm:p-5">
+              <div class="flex flex-wrap items-start gap-3">
+                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-xs font-extrabold text-navy-900">
+                  {row.customer_name.slice(0, 1).toUpperCase()}
+                </span>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="text-sm font-bold text-navy-900">{row.customer_name}</p>
+                    <span class:list={['chip', statusChip[row.status]]}>
+                      {statusLabel[row.status]}
+                    </span>
+                    <span class="chip bg-cream text-muted">
+                      {row.kind === 'dp' ? 'DP' : 'Pelunasan'}
+                    </span>
+                    {row.payment_type && (
+                      <span class="chip bg-cream text-muted">
+                        {methodLabel[row.payment_type] ?? row.payment_type}
+                      </span>
+                    )}
+                  </div>
+
+                  <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                    <span class="inline-flex items-center gap-1 font-semibold text-navy-900">
+                      <Icon name="wallet" size={12} />
+                      {formatRupiah(row.gross_amount)}
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                      <Icon name="book-open" size={12} />
+                      {programName(row.program_slug)}
+                    </span>
+                    {row.customer_phone && (
+                      <a
+                        href={`https://wa.me/${row.customer_phone.replace(/[^\d]/g, '').replace(/^0/, '62')}`}
+                        target="_blank"
+                        rel="noopener"
+                        class="inline-flex items-center gap-1 hover:text-brand-600"
+                      >
+                        <Icon name="whatsapp" size={12} class="text-[#25D366]" />
+                        {row.customer_phone}
+                      </a>
+                    )}
+                    <span class="inline-flex items-center gap-1">
+                      <Icon name="clock" size={12} />
+                      {formatDateShort(row.created_at)}
+                    </span>
+                    <code class="rounded bg-cream px-1.5 py-0.5 text-[10px] font-semibold text-muted">
+                      {row.order_id}
+                    </code>
+                  </div>
+                </div>
+
+                {row.status === 'pending' && row.snap_redirect && (
+                  <a
+                    href={row.snap_redirect}
+                    target="_blank"
+                    rel="noopener"
+                    class="btn btn-outline btn-sm"
+                  >
+                    <Icon name="external-link" size={13} />
+                    Halaman bayar
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    <p class="px-1 text-[11px] leading-relaxed text-muted">
+      Status diperbarui otomatis lewat notifikasi Midtrans ke
+      <code class="font-semibold">/api/payments/notification</code>. Jangan mengubah status secara
+      manual — kalau ada transaksi yang terlihat tidak sinkron, periksa dulu di dashboard Midtrans.
+    </p>
+  </div>
+</AdminLayout>

@@ -1,0 +1,263 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getDb, getPaymentByOrderId, getSettings } from '../../lib/db';
+import { formatRupiah } from '../../lib/midtrans';
+import { programs } from '../../data/programs';
+import { formatDate, formatDateShort } from '../../lib/utils';
+import { waLink, site } from '../../lib/site';
+
+const { orderId = '' } = Astro.params;
+const db = getDb(Astro.locals);
+
+// Order ids are ours, but the path segment is user-supplied: constrain the
+// shape before it reaches the query rather than trusting it.
+const payment = /^[A-Za-z0-9._~-]{4,50}$/.test(orderId)
+  ? await getPaymentByOrderId(db, orderId)
+  : null;
+
+if (!payment) {
+  Astro.response.status = 404;
+}
+
+// `midtrans_dp_percent` is not needed here — the amounts are already stored on
+// the payment row, and re-deriving them from settings would disagree with what
+// Midtrans actually charged if the admin edits the percentage later.
+const program = payment
+  ? programs.find((p) => p.slug === payment.program_slug)
+  : undefined;
+
+const baseAmount = program?.priceAmount ?? payment?.gross_amount ?? 0;
+// Still owed at the counter: full price minus whatever was paid online now.
+const remaining =
+  payment && payment.kind === 'dp' ? Math.max(baseAmount - payment.gross_amount, 0) : 0;
+
+const views = {
+  paid: {
+    icon: 'check-circle',
+    tone: 'text-teal-600',
+    ring: 'bg-teal-500/10',
+    title: 'Pembayaran berhasil',
+    body: 'Kursimu sudah terkunci. Admin akan menghubungi kamu lewat WhatsApp untuk konfirmasi jadwal dan hal-hal yang perlu dibawa.',
+  },
+  pending: {
+    icon: 'clock',
+    tone: 'text-brand-600',
+    ring: 'bg-brand-500/10',
+    title: 'Menunggu pembayaran',
+    body: 'Transaksi sudah dibuat tetapi belum dibayar. Halaman ini berubah otomatis begitu pembayaran diterima.',
+  },
+  failed: {
+    icon: 'alert',
+    tone: 'text-crimson-600',
+    ring: 'bg-crimson-500/10',
+    title: 'Pembayaran gagal',
+    body: 'Bank atau penyedia pembayaran menolak transaksi ini. Kamu bisa mencoba lagi atau menghubungi admin.',
+  },
+  expired: {
+    icon: 'alert',
+    tone: 'text-muted',
+    ring: 'bg-line',
+    title: 'Transaksi kedaluwarsa',
+    body: 'Batas waktu pembayaran sudah lewat. Silakan buat pendaftaran baru atau hubungi admin untuk memperpanjang.',
+  },
+  refunded: {
+    icon: 'alert',
+    tone: 'text-crimson-600',
+    ring: 'bg-crimson-500/10',
+    title: 'Pembayaran dikembalikan',
+    body: 'Dana sudah dikembalikan. Hubungi admin kalau kamu butuh rincian pengembalian.',
+  },
+} as const;
+
+const methodLabel: Record<string, string> = {
+  bank_transfer: 'Transfer bank',
+  echannel: 'Mandiri Bill',
+  bca_va: 'BCA Virtual Account',
+  bni_va: 'BNI Virtual Account',
+  bri_va: 'BRI Virtual Account',
+  permata_va: 'Permata Virtual Account',
+  cimb_va: 'CIMB Virtual Account',
+  gopay: 'GoPay',
+  shopeepay: 'ShopeePay',
+  qris: 'QRIS',
+  credit_card: 'Kartu kredit/debit',
+  akulaku: 'Akulaku',
+};
+
+// The page shows a customer name and an amount, so keep it out of the index
+// even though the order id itself is unguessable.
+const view = payment ? views[payment.status] : null;
+const pageTitle = view
+  ? `${view.title} · ${payment!.order_id}`
+  : 'Pesanan tidak ditemukan';
+---
+
+<BaseLayout
+  title={pageTitle}
+  description="Status pembayaran pendaftaran kursus English Booster Kampung Inggris Pare."
+  path={payment ? `/pembayaran/${payment.order_id}` : '/pembayaran'}
+  noindex={true}
+>
+  <section class="container-x py-12 sm:py-16">
+    {!payment || !view ? (
+      <!-- Unknown order id: same shell so it does not look like a crash. -->
+      <div class="mx-auto max-w-xl rounded-2xl border border-line bg-white p-8 text-center shadow-soft">
+        <span class="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-line text-muted">
+          <Icon name="search" size={28} />
+        </span>
+        <h1 class="mt-5 text-xl font-extrabold text-navy-900">Pesanan tidak ditemukan</h1>
+        <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+          Nomor pesanan ini tidak ada di sistem kami. Periksa kembali tautan yang kamu terima, atau
+          minta admin mengirimkan ulang.
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-2">
+          <a href={waLink('Halo admin, saya tidak menemukan halaman status pembayaran saya.')} target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+            <Icon name="whatsapp" size={15} />
+            Chat admin
+          </a>
+          <a href="/pendaftaran" class="btn btn-outline btn-sm">Daftar lagi</a>
+        </div>
+      </div>
+    ) : (
+      <div class="mx-auto max-w-xl">
+        <!-- Status -->
+        <div class="rounded-2xl border border-line bg-white p-6 text-center shadow-soft sm:p-8">
+          <span
+            class:list={[
+              'mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full',
+              view.ring,
+              view.tone,
+            ]}
+          >
+            <Icon name={view.icon} size={30} />
+          </span>
+
+          <h1 class="mt-5 text-xl font-extrabold text-navy-900 sm:text-2xl">{view.title}</h1>
+          <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{view.body}</p>
+
+          <p class="mt-5 text-3xl font-extrabold tracking-tight text-navy-900">
+            {formatRupiah(payment.gross_amount)}
+          </p>
+          <p class="mt-1 text-xs text-muted">
+            {payment.kind === 'full' ? 'Pembayaran penuh' : 'Uang muka (DP)'}
+            {program ? ` · ${program.name}` : ''}
+          </p>
+
+          {payment.status === 'pending' && payment.snap_redirect && (
+            <a href={payment.snap_redirect} class="btn btn-primary mt-6 w-full">
+              <Icon name="credit-card" size={16} />
+              Lanjutkan pembayaran
+            </a>
+          )}
+
+          {payment.status === 'pending' && (
+            <p class="mt-3 text-[11px] leading-relaxed text-muted">
+              Halaman ini memeriksa sendiri setiap 15 detik. Kamu boleh menutupnya — konfirmasi juga
+              dikirim ke WhatsApp setelah pembayaran masuk.
+            </p>
+          )}
+        </div>
+
+        <!-- Detail -->
+        <div class="mt-5 rounded-2xl border border-line bg-white p-5">
+          <h2 class="text-sm font-extrabold text-navy-900">Rincian transaksi</h2>
+
+          <dl class="mt-4 divide-y divide-line rounded-xl border border-line">
+            <div class="flex items-start justify-between gap-4 p-3">
+              <dt class="text-xs font-semibold text-muted">Nomor pesanan</dt>
+              <dd class="text-right text-xs font-bold text-navy-900"><code>{payment.order_id}</code></dd>
+            </div>
+            <div class="flex items-start justify-between gap-4 p-3">
+              <dt class="text-xs font-semibold text-muted">Nama</dt>
+              <dd class="text-right text-sm font-bold text-navy-900">{payment.customer_name}</dd>
+            </div>
+            {program && (
+              <div class="flex items-start justify-between gap-4 p-3">
+                <dt class="text-xs font-semibold text-muted">Program</dt>
+                <dd class="text-right text-sm font-bold text-navy-900">{program.name}</dd>
+              </div>
+            )}
+            <div class="flex items-start justify-between gap-4 p-3">
+              <dt class="text-xs font-semibold text-muted">Dibuat</dt>
+              <dd class="text-right text-sm font-semibold text-navy-900">{formatDate(payment.created_at)}</dd>
+            </div>
+            {payment.paid_at && (
+              <div class="flex items-start justify-between gap-4 p-3">
+                <dt class="text-xs font-semibold text-muted">Dibayar</dt>
+                <dd class="text-right text-sm font-semibold text-teal-700">{formatDateShort(payment.paid_at)}</dd>
+              </div>
+            )}
+            {payment.payment_type && (
+              <div class="flex items-start justify-between gap-4 p-3">
+                <dt class="text-xs font-semibold text-muted">Metode</dt>
+                <dd class="text-right text-sm font-semibold text-navy-900">
+                  {methodLabel[payment.payment_type] ?? payment.payment_type}
+                </dd>
+              </div>
+            )}
+            {payment.status === 'paid' && remaining > 0 && (
+              <div class="flex items-start justify-between gap-4 bg-cream/60 p-3">
+                <dt class="text-xs font-semibold text-muted">Sisa dibayar saat datang</dt>
+                <dd class="text-right text-sm font-extrabold text-navy-900">{formatRupiah(remaining)}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+
+        <!-- Help -->
+        <div class="mt-5 rounded-2xl bg-navy-900 p-6 text-white">
+          <p class="text-sm font-extrabold">Ada kendala dengan pembayaran?</p>
+          <p class="mt-1.5 text-xs leading-relaxed text-white/60">
+            Kirim nomor pesanan di atas ke admin supaya pengecekan lebih cepat. Admin online setiap
+            hari 07.00–21.00 WIB.
+          </p>
+          <a
+            href={waLink(`Halo admin, saya ingin menanyakan pembayaran dengan nomor pesanan ${payment.order_id}.`)}
+            target="_blank"
+            rel="noopener"
+            class="btn btn-accent btn-sm mt-4 w-full"
+          >
+            <Icon name="whatsapp" size={15} />
+            Chat admin
+          </a>
+          <a
+            href={`tel:${site.phone}`}
+            class="mt-2 flex items-center justify-center gap-2 py-2 text-xs font-semibold text-white/60 hover:text-white"
+          >
+            <Icon name="phone" size={13} />
+            {site.phoneDisplay}
+          </a>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
+          <a href="/program" class="font-semibold text-brand-600 hover:underline">Lihat program lain</a>
+          <span class="text-line">·</span>
+          <a href="/" class="font-semibold text-brand-600 hover:underline">Kembali ke beranda</a>
+        </div>
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+{payment && payment.status === 'pending' && (
+  <script is:inline>
+    // The status page is server-rendered, so a payment settled a second ago
+    // stays "menunggu" until the visitor reloads by hand. Re-read the same URL
+    // and reload only when the paid marker appears — the webhook stays the only
+    // writer; this just re-reads what it wrote.
+    const POLL_MS = 15000;
+    setInterval(async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const res = await fetch(window.location.href, { cache: 'no-store' });
+        const html = await res.text();
+        if (html.includes('Pembayaran berhasil')) window.location.reload();
+      } catch {
+        /* offline — try again on the next tick */
+      }
+    }, POLL_MS);
+  </script>
+)}

@@ -1,0 +1,29 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostEditor from '../../../components/admin/PostEditor.astro';
+import Icon from '../../../components/Icon.astro';
+import { getDb, getPostById } from '../../../lib/db';
+
+const id = Number(Astro.params.id);
+const post = Number.isInteger(id) ? await getPostById(getDb(Astro.locals), id) : null;
+
+if (!post) {
+  return Astro.redirect('/admin/posts', 302);
+}
+---
+
+<AdminLayout
+  title={`Edit: ${post.title}`}
+  active="posts"
+  heading="Edit artikel"
+  description={post.title}
+>
+  <a slot="actions" href="/admin/posts" class="btn btn-outline btn-sm">
+    <Icon name="chevron-left" size={14} />
+    <span class="hidden sm:inline">Kembali</span>
+  </a>
+
+  <PostEditor post={post} />
+</AdminLayout>

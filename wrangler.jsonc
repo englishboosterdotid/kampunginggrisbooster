@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "english-booster",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "english-booster-db",
+      "database_id": "2188ac26-2206-438b-a70d-9bad3b3412c5"
+    }
+  ],
+  // Workers AI — powers the admin "AI post generator".
+  // Free tier included; no API key to rotate. If the account cannot bind AI,
+  // remove this block and set `gemini_api_key` in /admin/settings instead.
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "SITE_URL": "https://kampunginggrisbooster.com",
+    "IMAGEKIT_FOLDER": "/english-booster/blog"
+  }
+}

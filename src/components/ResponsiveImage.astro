@@ -1,0 +1,70 @@
+---
+/**
+ * ResponsiveImage — serves the smallest WebP that fits, with the original JPEG as
+ * fallback.
+ *
+ * Every photo on the site used to be one fixed file at one fixed size: a phone
+ * downloaded the same 182 KB hero as a desktop. `scripts/images-build.mjs` now
+ * pre-generates WebP variants, and this component wires them into a `<picture>`.
+ *
+ * `width`/`height` always come from the source image, never from the rendered box,
+ * so the browser reserves the right space before the bytes arrive and the layout
+ * does not shift (CLS).
+ */
+import { IMAGE_VARIANTS } from '../lib/image-manifest';
+
+export interface Props {
+  /** Source path, e.g. `/images/hero.jpg`. Must exist in the generated manifest. */
+  src: string;
+  alt: string;
+  /** Layout width hint. Be honest here or the browser picks the wrong variant. */
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'auto' | 'low';
+  decoding?: 'async' | 'sync' | 'auto';
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  sizes = '100vw',
+  loading = 'lazy',
+  fetchpriority = 'auto',
+  decoding = 'async',
+  class: className,
+} = Astro.props;
+
+const variants = IMAGE_VARIANTS[src];
+
+/* Without variants (a new photo that has not been through the build step) this
+ * degrades to the plain <img> it replaced — never to a broken image. */
+const srcset = variants
+  ? variants.widths.map((w) => `${variants.base}-${w}.webp ${w}w`).join(', ')
+  : undefined;
+---
+
+{variants ? (
+  <picture>
+    <source type="image/webp" srcset={srcset} sizes={sizes} />
+    <img
+      src={src}
+      alt={alt}
+      width={variants.width}
+      height={variants.height}
+      loading={loading}
+      fetchpriority={fetchpriority}
+      decoding={decoding}
+      class={className}
+    />
+  </picture>
+) : (
+  <img
+    src={src}
+    alt={alt}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding={decoding}
+    class={className}
+  />
+)}

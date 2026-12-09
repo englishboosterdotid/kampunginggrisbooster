@@ -1,0 +1,28 @@
+# ============================================================
+# Local development secrets — copy to `.dev.vars`
+#   cp .dev.vars.example .dev.vars
+# `.dev.vars` is git-ignored. Never commit real keys.
+# In production set these with:
+#   npx wrangler secret put SESSION_SECRET
+# ============================================================
+
+# Random 32+ char string used to sign admin session cookies
+# Generate: node -e "console.log(crypto.randomBytes(32).toString('hex'))"
+SESSION_SECRET="change-me-to-a-long-random-string-min-32-chars"
+
+# ------------------------------------------------------------
+# ImageKit  (https://imagekit.io/dashboard/developer/api-keys)
+# ------------------------------------------------------------
+IMAGEKIT_PUBLIC_KEY="public_xxxxxxxxxxxxxxxxxxxxxxxx"
+IMAGEKIT_PRIVATE_KEY="private_xxxxxxxxxxxxxxxxxxxxxxxx"
+# Your endpoint, e.g. https://ik.imagekit.io/your_imagekit_id
+IMAGEKIT_URL_ENDPOINT="https://ik.imagekit.io/your_imagekit_id"
+
+# Folder created inside ImageKit for blog uploads
+IMAGEKIT_FOLDER="/english-booster/blog"
+
+# ------------------------------------------------------------
+# One-time bootstrap token, used by /api/setup to create the
+# first admin account. Remove it after you have logged in.
+# ------------------------------------------------------------
+SETUP_TOKEN="change-me-setup-token"

@@ -1,0 +1,112 @@
+---
+import Icon from './Icon.astro';
+import type { Post } from '../lib/db';
+import { formatDate } from '../lib/utils';
+import { readingTime } from '../lib/markdown';
+import { ikTransform } from '../lib/imagekit';
+
+export interface Props {
+  post: Post;
+  index?: number;
+  featured?: boolean;
+}
+
+const { post, index = 0, featured = false } = Astro.props;
+const cover = ikTransform(post.cover_url, featured ? 900 : 640, featured ? 480 : 400);
+const date = formatDate(post.published_at ?? post.created_at);
+---
+
+<article
+  class:list={[
+    'card card-hover reveal group relative flex h-full flex-col overflow-hidden',
+    featured && 'md:flex-row',
+  ]}
+  style={`transition-delay:${Math.min(index * 80, 320)}ms`}
+>
+  <a
+    href={`/blog/${post.slug}`}
+    class:list={[
+      'relative block shrink-0 overflow-hidden bg-cream',
+      featured ? 'aspect-[16/10] md:aspect-auto md:w-1/2' : 'aspect-[16/10]',
+    ]}
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    {cover ? (
+      <img
+        src={cover}
+        alt={post.cover_alt || post.title}
+        width={featured ? 900 : 640}
+        height={featured ? 480 : 400}
+        loading={index < 3 ? 'eager' : 'lazy'}
+        decoding="async"
+        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+      />
+    ) : (
+      <div class="relative flex h-full w-full items-center justify-center overflow-hidden bg-navy-900">
+        <div class="pointer-events-none absolute inset-0 grid-pattern opacity-70" aria-hidden="true"></div>
+        <div
+          class="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-crimson-500/25 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="pointer-events-none absolute -bottom-14 -left-10 h-40 w-40 rounded-full bg-brand-500/25 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <img
+          src="/logo/eb-horizontal-white.png"
+          alt=""
+          width="720"
+          height="168"
+          loading="lazy"
+          decoding="async"
+          class="relative h-7 w-auto opacity-45 transition-opacity duration-500 group-hover:opacity-70"
+        />
+      </div>
+    )}
+    <span class="chip absolute left-4 top-4 bg-white/95 text-navy-900 shadow-sm backdrop-blur">
+      {post.category}
+    </span>
+  </a>
+
+  <div class:list={['flex flex-1 flex-col p-5 sm:p-6', featured && 'md:justify-center md:p-8']}>
+    <div class="flex items-center gap-3 text-xs text-muted">
+      <time datetime={post.published_at ?? post.created_at}>{date}</time>
+      <span class="h-1 w-1 rounded-full bg-line" aria-hidden="true"></span>
+      <span class="inline-flex items-center gap-1">
+        <Icon name="clock" size={12} />
+        {readingTime(post.content)} menit baca
+      </span>
+    </div>
+
+    <h3
+      class:list={[
+        'mt-3 font-extrabold leading-snug text-navy-900 transition-colors group-hover:text-brand-700',
+        featured ? 'text-xl sm:text-2xl' : 'text-base sm:text-[17px]',
+      ]}
+    >
+      <a href={`/blog/${post.slug}`} class="focus:outline-none">
+        <span class="absolute inset-0" aria-hidden="true"></span>
+        {post.title}
+      </a>
+    </h3>
+
+    <p class:list={['mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted', featured && 'line-clamp-3']}>
+      {post.excerpt}
+    </p>
+
+    <div
+      class:list={[
+        'flex items-center gap-1.5 text-xs font-bold text-brand-600',
+        featured ? 'mt-6' : 'mt-auto pt-5',
+      ]}
+    >
+      Baca artikel
+      <Icon
+        name="arrow-right"
+        size={14}
+        class="transition-transform duration-300 group-hover:translate-x-1"
+      />
+    </div>
+  </div>
+</article>

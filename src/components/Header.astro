@@ -1,0 +1,145 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { navigation, waLink, site } from '../lib/site';
+
+export interface Props {
+  /** Transparent header over a dark hero, becomes solid on scroll. */
+  overlay?: boolean;
+  /** Current pathname, passed by the layout so prerendered pages never touch the request. */
+  currentPath?: string;
+}
+
+const { overlay = false, currentPath = '/' } = Astro.props;
+const current = currentPath;
+
+const isActive = (href: string) =>
+  href === '/' ? current === '/' : current.startsWith(href);
+---
+
+<header
+  id="site-header"
+  class:list={[
+    'fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300',
+    overlay ? 'is-overlay theme-dark' : 'is-solid',
+  ]}
+>
+  <div class="container-x">
+    <div class="flex h-[72px] items-center justify-between gap-4">
+      <Logo size="md" />
+
+      <!-- Desktop nav -->
+      <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+        {navigation.map((item) => (
+          <a
+            href={item.href}
+            class:list={['eb-nav-link', isActive(item.href) && 'is-active']}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="hidden items-center gap-2.5 lg:flex">
+        <a href={waLink()} target="_blank" rel="noopener" class="eb-phone">
+          <Icon name="phone" size={15} />
+          <span>{site.phoneDisplay}</span>
+        </a>
+        <a href="/pendaftaran" class="btn btn-accent btn-sm">
+          Daftar Sekarang
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+
+      <!-- Mobile toggle -->
+      <button
+        id="menu-toggle"
+        type="button"
+        class="eb-menu-btn inline-flex h-11 w-11 items-center justify-center rounded-xl border transition-colors lg:hidden"
+        aria-label="Buka menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Icon name="menu" size={22} class="menu-open-icon" />
+        <Icon name="x" size={22} class="menu-close-icon hidden" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile panel -->
+  <div
+    id="mobile-menu"
+    class="eb-mobile-panel hidden border-t border-line bg-white lg:hidden"
+  >
+    <nav class="container-x flex flex-col gap-1 py-4" aria-label="Navigasi seluler">
+      {navigation.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'flex items-center justify-between rounded-xl px-4 py-3 text-[15px] font-semibold transition-colors',
+            isActive(item.href)
+              ? 'bg-brand-50 text-brand-700'
+              : 'text-navy-900 hover:bg-cream',
+          ]}
+        >
+          {item.label}
+          <Icon name="chevron-right" size={16} class="text-muted/60" />
+        </a>
+      ))}
+      <div class="mt-3 flex flex-col gap-2.5 border-t border-line pt-4">
+        <a href={waLink()} target="_blank" rel="noopener" class="btn btn-outline w-full">
+          <Icon name="whatsapp" size={17} class="text-[#25D366]" />
+          Chat WhatsApp
+        </a>
+        <a href="/pendaftaran" class="btn btn-accent w-full">
+          Daftar Sekarang
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggle = document.getElementById('menu-toggle');
+  const panel = document.getElementById('mobile-menu');
+  const openIcon = toggle?.querySelector<HTMLElement>('.menu-open-icon');
+  const closeIcon = toggle?.querySelector<HTMLElement>('.menu-close-icon');
+
+  const onScroll = () => {
+    if (!header) return;
+    const scrolled = window.scrollY > 12;
+    header.classList.toggle('is-scrolled', scrolled);
+    header.classList.toggle('theme-dark', header.classList.contains('is-overlay') && !scrolled);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setMenu = (open: boolean) => {
+    if (!toggle || !panel) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    panel.classList.toggle('hidden', !open);
+    openIcon?.classList.toggle('hidden', open);
+    closeIcon?.classList.toggle('hidden', !open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+
+  toggle?.addEventListener('click', () => {
+    setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  panel?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024) setMenu(false);
+  });
+</script>

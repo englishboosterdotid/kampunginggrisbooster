@@ -1,0 +1,573 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/Icon.astro';
+import PasswordCard from '../../components/admin/PasswordCard.astro';
+import { getDb, getSettings } from '../../lib/db';
+import { resolveImageKit } from '../../lib/integrations';
+import { midtransConfig } from '../../lib/midtrans';
+import { site, fullAddress } from '../../lib/site';
+
+const settings = await getSettings(getDb(Astro.locals));
+const imagekit = await resolveImageKit(Astro.locals);
+
+const midtrans = midtransConfig({
+  midtrans_server_key: settings.midtrans_server_key,
+  midtrans_client_key: settings.midtrans_client_key,
+  midtrans_is_production: settings.midtrans_is_production,
+});
+
+const isProduction = (settings.midtrans_is_production ?? '0') === '1';
+const dpPercent = settings.midtrans_dp_percent ?? '30';
+
+const imagekitFields = [
+  {
+    key: 'imagekit_public_key',
+    label: 'Public key',
+    hint: 'ImageKit Dashboard → Developer Options → API keys',
+    type: 'text',
+    placeholder: 'public_xxxxxxxxxxxxxxxx',
+    secret: false,
+  },
+  {
+    key: 'imagekit_private_key',
+    label: 'Private key',
+    hint: 'Biarkan kosong untuk mempertahankan kunci yang sudah tersimpan',
+    type: 'password',
+    placeholder: 'private_xxxxxxxxxxxxxxxx',
+    secret: true,
+  },
+  {
+    key: 'imagekit_url_endpoint',
+    label: 'URL endpoint',
+    hint: 'Contoh https://ik.imagekit.io/namasitus',
+    type: 'url',
+    placeholder: 'https://ik.imagekit.io/xxxxx',
+    secret: false,
+  },
+  {
+    key: 'imagekit_folder',
+    label: 'Folder upload',
+    hint: 'Folder tujuan di Media Library, contoh /english-booster/blog',
+    type: 'text',
+    placeholder: '/english-booster/blog',
+    secret: false,
+  },
+];
+
+const env = Astro.locals.runtime?.env ?? {};
+const integrations = [
+  {
+    name: 'Cloudflare D1',
+    ok: Boolean(env.DB),
+    detail: env.DB ? 'Binding DB aktif' : 'Binding DB tidak ditemukan',
+  },
+  {
+    name: 'ImageKit',
+    ok: imagekit.configured,
+    detail: imagekit.configured ? imagekit.urlEndpoint : 'Belum dikonfigurasi',
+  },
+  {
+    name: 'Generator AI',
+    ok: Boolean(env.AI) || Boolean(settings.gemini_api_key || env.GEMINI_API_KEY),
+    detail: env.AI
+      ? 'Workers AI binding aktif'
+      : settings.gemini_api_key || env.GEMINI_API_KEY
+        ? 'Gemini API key tersimpan'
+        : 'Belum aktif',
+  },
+  {
+    name: 'Midtrans',
+    ok: midtrans.configured,
+    detail: midtrans.configured
+      ? isProduction
+        ? 'Production aktif'
+        : 'Sandbox aktif'
+      : 'Belum dikonfigurasi',
+  },
+  {
+    name: 'Session secret',
+    ok: Boolean(env.SESSION_SECRET),
+    detail: env.SESSION_SECRET ? 'Terkonfigurasi' : 'Belum diset — login tidak akan bekerja',
+  },
+  {
+    name: 'Setup token',
+    ok: !env.SETUP_TOKEN,
+    detail: env.SETUP_TOKEN ? 'Masih aktif — hapus setelah admin dibuat' : 'Sudah dihapus (aman)',
+  },
+];
+---
+
+<AdminLayout title="Pengaturan" active="settings" heading="Pengaturan" description="Kontak, sosial media, dan status integrasi">
+  <form id="settings-form" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="space-y-5">
+      <!-- Info kontak (read-only) -->
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <Icon name="message" size={16} class="text-brand-600" />
+            <h2 class="text-sm font-extrabold text-navy-900">Kontak & informasi</h2>
+          </div>
+          <span class="chip chip-navy">Read-only</span>
+        </div>
+        <p class="mt-1 text-xs leading-relaxed text-muted">
+          Data ini dipakai di header, footer, halaman kontak, dan JSON-LD. Karena halaman publik
+          diprerender sebagai HTML statis (agar cepat dan ramah SEO), nilainya dibaca dari
+          <code class="rounded bg-cream px-1.5 py-0.5 text-[11px] font-semibold">src/lib/site.ts</code>
+          — bukan dari database.
+        </p>
+
+        <dl class="mt-4 divide-y divide-line rounded-xl border border-line">
+          <div class="flex items-start justify-between gap-4 p-3">
+            <dt class="text-xs font-semibold text-muted">WhatsApp</dt>
+            <dd class="text-right text-sm font-bold text-navy-900">{site.phoneDisplay}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 p-3">
+            <dt class="text-xs font-semibold text-muted">Email</dt>
+            <dd class="text-right text-sm font-bold text-navy-900">{site.email}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 p-3">
+            <dt class="text-xs font-semibold text-muted">Alamat</dt>
+            <dd class="max-w-[62%] text-right text-xs font-semibold leading-relaxed text-navy-900">{fullAddress}</dd>
+          </div>
+        </dl>
+
+        <p class="mt-3 text-[11px] leading-relaxed text-muted">
+          Untuk mengubahnya: edit <code class="font-semibold">src/lib/site.ts</code> lalu jalankan
+          <code class="font-semibold">npm run deploy</code>. Perubahan langsung berlaku di seluruh
+          halaman sekaligus.
+        </p>
+      </div>
+
+      <!-- ImageKit -->
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <Icon name="image" size={16} class="text-brand-600" />
+            <h2 class="text-sm font-extrabold text-navy-900">ImageKit — penyimpanan gambar</h2>
+          </div>
+          <span class:list={['chip', imagekit.configured ? 'chip-teal' : 'chip-crimson']}>
+            {imagekit.configured ? 'Terkonfigurasi' : 'Belum dikonfigurasi'}
+          </span>
+        </div>
+        <p class="mt-1 text-xs leading-relaxed text-muted">
+          Dipakai untuk upload cover artikel dan halaman Media. Nilai di sini menimpa environment
+          variable, jadi kredensial bisa diganti tanpa deploy ulang.
+        </p>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          {imagekitFields.map((field) => (
+            <div class={field.key === 'imagekit_url_endpoint' ? 'sm:col-span-2' : ''}>
+              <label for={`s-${field.key}`} class="mb-1.5 block text-xs font-bold text-navy-900">
+                {field.label}
+              </label>
+              <div class="relative">
+                <input
+                  id={`s-${field.key}`}
+                  name={field.key}
+                  type={field.type}
+                  value={field.secret ? '' : (settings[field.key] ?? '')}
+                  placeholder={
+                    field.secret && settings[field.key] ? '•••••••• (tersimpan)' : field.placeholder
+                  }
+                  autocomplete="off"
+                  class:list={[
+                    'w-full rounded-xl border border-line bg-white py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10',
+                    field.secret ? 'pl-3.5 pr-11' : 'px-3.5',
+                  ]}
+                />
+                {field.secret && (
+                  <button
+                    type="button"
+                    class="pw-toggle absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition-colors hover:bg-cream hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                    data-target={`s-${field.key}`}
+                    aria-label="Tampilkan private key"
+                    aria-pressed="false"
+                    title="Tampilkan private key"
+                  >
+                    <span class="pw-icon-show inline-flex"><Icon name="eye" size={16} /></span>
+                    <span class="pw-icon-hide hidden"><Icon name="eye-off" size={16} /></span>
+                  </button>
+                )}
+              </div>
+              <p class="mt-1 text-[11px] text-muted">{field.hint}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <button type="button" id="ik-test" class="btn btn-outline btn-sm">
+            <Icon name="zap" size={14} />
+            Tes koneksi
+          </button>
+          <p id="ik-status" class="text-xs text-muted" role="status">
+            Uji kredensial sebelum menyimpan.
+          </p>
+        </div>
+      </div>
+
+      <!-- AI generator -->
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <Icon name="sparkles" size={16} class="text-brand-600" />
+            <h2 class="text-sm font-extrabold text-navy-900">Generator artikel AI</h2>
+          </div>
+          <span class:list={['chip', env.AI || settings.gemini_api_key ? 'chip-teal' : 'chip-crimson']}>
+            {env.AI ? 'Workers AI' : settings.gemini_api_key ? 'Gemini' : 'Belum aktif'}
+          </span>
+        </div>
+        <p class="mt-1 text-xs leading-relaxed text-muted">
+          Dipakai tombol <strong>Buat draf artikel</strong> di editor. Kalau Workers AI binding
+          (<code class="rounded bg-cream px-1 text-[11px] font-semibold">AI</code>) aktif, kolom di
+          bawah boleh dikosongkan — binding dipakai lebih dulu.
+        </p>
+
+        <div class="mt-5">
+          <label for="s-gemini_api_key" class="mb-1.5 block text-xs font-bold text-navy-900">
+            Gemini API key <span class="font-normal text-muted">(opsional)</span>
+          </label>
+          <div class="relative">
+            <input
+              id="s-gemini_api_key"
+              name="gemini_api_key"
+              type="password"
+              value=""
+              placeholder={settings.gemini_api_key ? '•••••••• (tersimpan)' : 'AIza…'}
+              autocomplete="off"
+              class="w-full rounded-xl border border-line bg-white py-2.5 pl-3.5 pr-11 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+            />
+            <button
+              type="button"
+              class="pw-toggle absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition-colors hover:bg-cream hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+              data-target="s-gemini_api_key"
+              aria-label="Tampilkan API key"
+              aria-pressed="false"
+              title="Tampilkan API key"
+            >
+              <span class="pw-icon-show inline-flex"><Icon name="eye" size={16} /></span>
+              <span class="pw-icon-hide hidden"><Icon name="eye-off" size={16} /></span>
+            </button>
+          </div>
+          <p class="mt-1 text-[11px] text-muted">
+            Dari Google AI Studio. Biarkan kosong untuk mempertahankan kunci yang sudah tersimpan.
+          </p>
+        </div>
+      </div>
+
+      <!-- Midtrans -->
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <Icon name="wallet" size={16} class="text-brand-600" />
+            <h2 class="text-sm font-extrabold text-navy-900">Midtrans — pembayaran online</h2>
+          </div>
+          <span
+            class:list={[
+              'chip',
+              midtrans.configured ? (isProduction ? 'chip-teal' : 'chip-blue') : 'chip-crimson',
+            ]}
+          >
+            {midtrans.configured ? (isProduction ? 'Production' : 'Sandbox') : 'Belum aktif'}
+          </span>
+        </div>
+        <p class="mt-1 text-xs leading-relaxed text-muted">
+          Memakai <strong>Snap</strong> (halaman pembayaran Midtrans), jadi data kartu tidak pernah
+          masuk ke server ini. Kredensial diambil dari
+          <strong>Midtrans Dashboard → Settings → Access Keys</strong>.
+        </p>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="s-midtrans_server_key" class="mb-1.5 block text-xs font-bold text-navy-900">
+              Server key
+            </label>
+            <div class="relative">
+              <input
+                id="s-midtrans_server_key"
+                name="midtrans_server_key"
+                type="password"
+                value=""
+                placeholder={settings.midtrans_server_key ? '•••••••• (tersimpan)' : 'SB-Mid-server-…'}
+                autocomplete="off"
+                class="w-full rounded-xl border border-line bg-white py-2.5 pl-3.5 pr-11 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              />
+              <button
+                type="button"
+                class="pw-toggle absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition-colors hover:bg-cream hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                data-target="s-midtrans_server_key"
+                aria-label="Tampilkan server key"
+                aria-pressed="false"
+                title="Tampilkan server key"
+              >
+                <span class="pw-icon-show inline-flex"><Icon name="eye" size={16} /></span>
+                <span class="pw-icon-hide hidden"><Icon name="eye-off" size={16} /></span>
+              </button>
+            </div>
+            <p class="mt-1 text-[11px] text-muted">Rahasia — hanya dipakai di server.</p>
+          </div>
+
+          <div>
+            <label for="s-midtrans_client_key" class="mb-1.5 block text-xs font-bold text-navy-900">
+              Client key
+            </label>
+            <input
+              id="s-midtrans_client_key"
+              name="midtrans_client_key"
+              type="text"
+              value={settings.midtrans_client_key ?? ''}
+              placeholder="SB-Mid-client-…"
+              autocomplete="off"
+              class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+            />
+            <p class="mt-1 text-[11px] text-muted">Terbuka di browser, aman dipublikasikan.</p>
+          </div>
+
+          <div>
+            <label for="s-midtrans_is_production" class="mb-1.5 block text-xs font-bold text-navy-900">
+              Lingkungan
+            </label>
+            <select
+              id="s-midtrans_is_production"
+              name="midtrans_is_production"
+              class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+            >
+              <option value="0" selected={!isProduction}>Sandbox (uji coba)</option>
+              <option value="1" selected={isProduction}>Production (uang sungguhan)</option>
+            </select>
+            <p class="mt-1 text-[11px] text-muted">
+              Key sandbox dan production berbeda — pastikan cocok.
+            </p>
+          </div>
+
+          <div>
+            <label for="s-midtrans_dp_percent" class="mb-1.5 block text-xs font-bold text-navy-900">
+              Persentase DP
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                id="s-midtrans_dp_percent"
+                name="midtrans_dp_percent"
+                type="number"
+                min="1"
+                max="100"
+                value={dpPercent}
+                class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              />
+              <span class="text-sm font-bold text-muted">%</span>
+            </div>
+            <p class="mt-1 text-[11px] text-muted">Sisanya dibayar saat datang.</p>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-xl border border-line bg-cream/60 p-3">
+          <p class="text-[11px] font-bold text-navy-900">URL notifikasi KIB</p>
+          <code class="mt-1 block overflow-x-auto whitespace-nowrap rounded bg-white px-2 py-1.5 text-[11px] text-navy-800">
+            {Astro.url.origin}/api/payments/notification
+          </code>
+          <p class="mt-1.5 text-[11px] leading-relaxed text-muted">
+            Midtrans Dashboard → Settings → Configuration → Payment Notification URL. Jika akun Midtrans dipakai bareng Toeflynk, URL dashboard boleh diisi webhook Toeflynk — transaksi KIB sudah mengirim header <code>X-Override-Notification</code> ke URL di atas, jadi notifikasinya tetap sampai ke sini.
+          </p>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <button type="button" id="mt-test" class="btn btn-outline btn-sm">
+            <Icon name="zap" size={14} />
+            Tes kredensial
+          </button>
+          <p id="mt-status" class="text-xs text-muted" role="status">
+            Uji sebelum menyimpan.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <button type="submit" class="btn btn-primary w-full">
+          <Icon name="check" size={16} />
+          Simpan pengaturan
+        </button>
+        <div id="settings-status" class="mt-3 hidden rounded-lg p-2.5 text-xs" role="status"></div>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <h2 class="text-sm font-extrabold text-navy-900">Status integrasi</h2>
+        <ul class="mt-4 space-y-3">
+          {integrations.map((item) => (
+            <li class="flex items-start gap-2.5">
+              <span
+                class:list={[
+                  'mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
+                  item.ok ? 'bg-teal-500/15 text-teal-600' : 'bg-crimson-500/15 text-crimson-600',
+                ]}
+              >
+                <Icon name={item.ok ? 'check' : 'alert'} size={11} />
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-navy-900">{item.name}</p>
+                <p class="truncate text-[11px] text-muted" title={item.detail}>{item.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-cream/60 p-5">
+        <h2 class="text-xs font-extrabold uppercase tracking-wide text-muted">Pintasan</h2>
+        <ul class="mt-3 space-y-2 text-xs">
+          <li><a href="/sitemap.xml" target="_blank" class="font-semibold text-brand-600 hover:underline">sitemap.xml</a></li>
+          <li><a href="/rss.xml" target="_blank" class="font-semibold text-brand-600 hover:underline">rss.xml</a></li>
+          <li><a href="/robots.txt" target="_blank" class="font-semibold text-brand-600 hover:underline">robots.txt</a></li>
+          <li><a href="/admin/posts/new" class="font-semibold text-brand-600 hover:underline">Tulis artikel</a></li>
+        </ul>
+      </div>
+    </aside>
+  </form>
+
+  <!-- Password form lives outside the settings form: nested <form> elements are
+       invalid HTML and the browser silently drops the inner one. -->
+  <div class="mt-5">
+    <PasswordCard />
+  </div>
+</AdminLayout>
+
+<script is:inline>
+  const form = document.getElementById('settings-form');
+  const statusBox = document.getElementById('settings-status');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn = form.querySelector('button[type="submit"]');
+    const data = new FormData(form);
+    const payload: Record<string, string> = {};
+    data.forEach((value, key) => {
+      payload[key] = String(value);
+    });
+
+    if (btn) {
+      btn.disabled = true;
+      btn.dataset.original = btn.innerHTML;
+      btn.innerHTML = 'Menyimpan…';
+    }
+
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+
+      if (statusBox) {
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = res.ok ? `Tersimpan (${json.saved} pengaturan).` : (json.error ?? 'Gagal menyimpan.');
+        statusBox.className =
+          'mt-3 rounded-lg p-2.5 text-xs ' +
+          (res.ok ? 'bg-teal-500/10 text-teal-700' : 'bg-red-50 text-red-700');
+      }
+    } catch {
+      if (statusBox) {
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = 'Koneksi gagal.';
+        statusBox.className = 'mt-3 rounded-lg p-2.5 text-xs bg-red-50 text-red-700';
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        if (btn.dataset.original) btn.innerHTML = btn.dataset.original;
+      }
+    }
+  });
+
+  // --- ImageKit connection test ---------------------------------------
+  const ikBtn = document.getElementById('ik-test');
+  const ikStatus = document.getElementById('ik-status');
+
+  const read = (id) =>
+    (document.getElementById(id))?.value.trim() ?? '';
+
+  ikBtn?.addEventListener('click', async () => {
+    if (ikStatus) {
+      ikStatus.textContent = 'Menguji koneksi…';
+      ikStatus.className = 'text-xs text-muted';
+    }
+    ikBtn.disabled = true;
+
+    try {
+      const res = await fetch('/api/imagekit/test', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          publicKey: read('s-imagekit_public_key'),
+          privateKey: read('s-imagekit_private_key'),
+          urlEndpoint: read('s-imagekit_url_endpoint'),
+          folder: read('s-imagekit_folder'),
+        }),
+      });
+      const data = await res.json();
+
+      if (ikStatus) {
+        if (res.ok && data.ok) {
+          ikStatus.textContent = `Terhubung ke ${data.endpoint} · folder ${data.folder}`;
+          ikStatus.className = 'text-xs font-semibold text-teal-700';
+        } else {
+          ikStatus.textContent = data.error ?? 'Koneksi gagal.';
+          ikStatus.className = 'text-xs font-semibold text-red-600';
+        }
+      }
+    } catch {
+      if (ikStatus) {
+        ikStatus.textContent = 'Koneksi gagal.';
+        ikStatus.className = 'text-xs font-semibold text-red-600';
+      }
+    } finally {
+      ikBtn.disabled = false;
+    }
+  });
+
+  // --- Midtrans credential test ---------------------------------------
+  const mtBtn = document.getElementById('mt-test');
+  const mtStatus = document.getElementById('mt-status');
+
+  mtBtn?.addEventListener('click', async () => {
+    if (mtStatus) {
+      mtStatus.textContent = 'Menguji kredensial…';
+      mtStatus.className = 'text-xs text-muted';
+    }
+    mtBtn.disabled = true;
+
+    try {
+      const res = await fetch('/api/midtrans/test', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          midtrans_server_key: read('s-midtrans_server_key'),
+          midtrans_client_key: read('s-midtrans_client_key'),
+          midtrans_is_production: read('s-midtrans_is_production'),
+        }),
+      });
+      const data = await res.json();
+
+      if (mtStatus) {
+        if (res.ok && data.ok) {
+          mtStatus.textContent = `Terhubung · ${data.environment} (${data.message})`;
+          mtStatus.className = 'text-xs font-semibold text-teal-700';
+        } else {
+          mtStatus.textContent = data.error ?? 'Kredensial ditolak.';
+          mtStatus.className = 'text-xs font-semibold text-red-600';
+        }
+      }
+    } catch {
+      if (mtStatus) {
+        mtStatus.textContent = 'Koneksi gagal.';
+        mtStatus.className = 'text-xs font-semibold text-red-600';
+      }
+    } finally {
+      mtBtn.disabled = false;
+    }
+  });
+</script>

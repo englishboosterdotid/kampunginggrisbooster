@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+import { waLink } from '../lib/site';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  primaryLabel?: string;
+  primaryHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  /** Use the WhatsApp deep link for the primary CTA. */
+  whatsapp?: boolean;
+  message?: string;
+}
+
+const {
+  title = 'Siap mulai bicara bahasa Inggris dengan percaya diri?',
+  description = 'Konsultasi gratis dengan tim akademik kami. Kami bantu pilih program yang paling sesuai dengan target dan waktumu.',
+  primaryLabel = 'Konsultasi via WhatsApp',
+  primaryHref,
+  secondaryLabel = 'Lihat Semua Program',
+  secondaryHref = '/program',
+  whatsapp = true,
+  message,
+} = Astro.props;
+
+const href = whatsapp ? waLink(message) : (primaryHref ?? '/pendaftaran');
+---
+
+<section class="container-x py-16 sm:py-20">
+  <div class="relative overflow-hidden rounded-[2rem] bg-navy-900 px-6 py-14 text-center sm:px-12 sm:py-16">
+    <div class="pointer-events-none absolute inset-0 grid-pattern opacity-70" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl"
+      style="background: radial-gradient(circle, #FFB020, transparent 70%)"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full opacity-30 blur-3xl"
+      style="background: radial-gradient(circle, #2563EB, transparent 70%)"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative mx-auto max-w-2xl">
+      <span class="chip chip-navy">
+        <Icon name="sparkles" size={12} />
+        Kuota terbatas setiap periode
+      </span>
+
+      <h2 class="mt-5 text-2xl font-extrabold leading-tight text-white sm:text-4xl">{title}</h2>
+      <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">
+        {description}
+      </p>
+
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href={href} target={whatsapp ? '_blank' : undefined} rel={whatsapp ? 'noopener' : undefined} class="btn btn-accent w-full sm:w-auto">
+          <Icon name={whatsapp ? 'whatsapp' : 'arrow-right'} size={18} />
+          {primaryLabel}
+        </a>
+        {secondaryLabel && (
+          <a href={secondaryHref} class="btn btn-ghost w-full sm:w-auto">
+            {secondaryLabel}
+          </a>
+        )}
+      </div>
+
+      <p class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/50">
+        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Tanpa biaya konsultasi</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Placement test gratis</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Bisa cicil</span>
+      </p>
+    </div>
+  </div>
+</section>

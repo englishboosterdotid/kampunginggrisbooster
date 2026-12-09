@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CTA from '../components/CTA.astro';
+import ResponsiveImage from '../components/ResponsiveImage.astro';
+import { site, fullAddress, waLink } from '../lib/site';
+import { breadcrumbSchema } from '../lib/seo';
+
+const milestones = [
+  { year: '2015', title: 'Berdiri dengan satu kelas', body: 'Dimulai dari satu ruang kelas berisi 8 siswa di Tulungrejo, Pare.' },
+  { year: '2017', title: 'Menambah program IELTS & TOEFL', body: 'Merambah persiapan tes akademik untuk kebutuhan studi dan beasiswa.' },
+  { year: '2019', title: 'Asrama pertama dibuka', body: 'Menghadirkan lingkungan English area 24 jam bagi peserta luar kota.' },
+  { year: '2021', title: 'Kelas online nasional', body: 'Menjangkau peserta dari seluruh Indonesia saat pandemi.' },
+  { year: '2023', title: '3.000 alumni', body: 'Melewati tonggak 3.000 alumni dengan rating 4.9 di Google.' },
+  { year: '2025', title: 'Kampus kedua', body: 'Menambah kapasitas kelas dan ruang praktik public speaking.' },
+];
+
+const values = [
+  {
+    icon: 'mic',
+    title: 'Praktik di atas teori',
+    body: '70% waktu kelas dipakai untuk berbicara dan berlatih. Teori hanya pengantar singkat sebelum praktik.',
+  },
+  {
+    icon: 'users',
+    title: 'Manusia, bukan mesin',
+    body: 'Kelas kecil membuat tutor mengenal setiap peserta — kekuatan, kelemahan, dan ketakutannya.',
+  },
+  {
+    icon: 'shield',
+    title: 'Jujur soal progres',
+    body: 'Evaluasi mingguan yang transparan. Kalau kamu belum siap naik level, kami bilang apa adanya.',
+  },
+];
+
+const facilities = [
+  { icon: 'bed', title: 'Asrama ber-AC', body: 'Kamar 2–4 orang dengan kamar mandi dalam dan Wi-Fi.' },
+  { icon: 'book', title: 'Ruang kelas kecil', body: 'Kapasitas maksimal 10 kursi agar interaksi maksimal.' },
+  { icon: 'mic', title: 'Speaking lab', body: 'Ruang rekaman untuk latihan pronunciation dan public speaking.' },
+  { icon: 'globe', title: 'English area', body: 'Area bersama wajib berbahasa Inggris, 24 jam sehari.' },
+  { icon: 'sparkles', title: 'Perpustakaan', body: 'Koleksi buku graded reader dan materi IELTS/TOEFL.' },
+  { icon: 'map-pin', title: 'Lokasi strategis', body: '5 menit jalan kaki dari pusat Kampung Inggris Pare.' },
+];
+
+const team = [
+  { name: 'Muhammad Fauzi', role: 'Founder & Academic Director', initials: 'MF', focus: 'Speaking & Curriculum', color: 'bg-brand-500' },
+  { name: 'Sarah Amelia', role: 'Head of IELTS Program', initials: 'SA', focus: 'IELTS Band 8.0', color: 'bg-teal-500' },
+  { name: 'Dimas Aryo', role: 'Senior Speaking Coach', initials: 'DA', focus: 'Public Speaking', color: 'bg-navy-800' },
+  { name: 'Nur Hidayah', role: 'Kids Program Lead', initials: 'NH', focus: 'Young Learners', color: 'bg-crimson-500' },
+];
+---
+
+<BaseLayout
+  title="Tentang Kami — English Booster Kampung Inggris Pare"
+  description="Kenali English Booster: lembaga kursus bahasa Inggris di Kampung Inggris Pare sejak 2015. Metode praktik, kelas kecil, tutor berpengalaman, dan asrama English area 24 jam."
+  path="/tentang"
+  schema={[breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Tentang', path: '/tentang' }])]}
+  image="/images/og-default.jpg"
+>
+  <PageHero
+    eyebrow="Tentang Kami"
+    title="Lebih dari satu dekade membantu orang berani berbicara"
+    description={`English Booster berdiri di ${site.address.village}, Pare — jantung Kampung Inggris. Kami percaya bahasa Inggris bukan bakat, tapi hasil dari lingkungan dan latihan yang konsisten.`}
+    crumbs={[{ name: 'Tentang', path: '/tentang' }]}
+  />
+
+  <!-- Story -->
+  <section class="container-x py-16 sm:py-20">
+    <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <div class="relative">
+        <div class="overflow-hidden rounded-[1.75rem] border border-line shadow-soft">
+          <ResponsiveImage
+            src="/images/about.jpg"
+            alt="Tim pengajar dan peserta English Booster di Kampung Inggris Pare"
+            sizes="(max-width: 1024px) 100vw, 520px"
+            loading="lazy"
+            decoding="async"
+            class="aspect-[4/3] w-full object-cover"
+          />
+        </div>
+        <div class="absolute -bottom-6 -right-3 rounded-2xl border border-line bg-white p-4 shadow-lift sm:-right-6">
+          <p class="text-3xl font-extrabold text-navy-900">{new Date().getFullYear() - site.foundingYear}+</p>
+          <p class="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">Tahun pengalaman</p>
+        </div>
+      </div>
+
+      <div>
+        <span class="eyebrow">Cerita Kami</span>
+        <h2 class="section-title mt-4 text-navy-900">
+          Dimulai dari delapan siswa yang takut salah
+        </h2>
+        <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-muted">
+          <p>
+            Tahun 2015, kami membuka satu kelas kecil di Tulungrejo. Delapan siswa, satu papan tulis,
+            dan satu masalah yang sama: mereka paham grammar, tapi tidak berani membuka mulut.
+          </p>
+          <p>
+            Kami mengubah pendekatannya. Setiap sesi dimulai dengan berbicara — salah tidak apa-apa,
+            diam yang jadi masalah. Dalam dua minggu, kelas yang tadinya senyap berubah jadi riuh.
+          </p>
+          <p>
+            Lebih dari satu dekade kemudian, metode itu masih jadi fondasi English Booster. Lebih dari
+            <strong class="font-bold text-navy-900">3.200 peserta</strong> dari seluruh Indonesia telah
+            belajar bersama kami — mahasiswa, karyawan, guru, sampai anak sekolah.
+          </p>
+        </div>
+
+        <div class="mt-7 grid grid-cols-2 gap-4">
+          <div class="rounded-xl border border-line bg-cream/60 p-4">
+            <Icon name="map-pin" size={18} class="text-brand-600" />
+            <p class="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">Lokasi</p>
+            <p class="mt-0.5 text-sm font-bold text-navy-900">Pare, Kediri</p>
+          </div>
+          <div class="rounded-xl border border-line bg-cream/60 p-4">
+            <Icon name="clock" size={18} class="text-brand-600" />
+            <p class="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">Jam operasional</p>
+            <p class="mt-0.5 text-sm font-bold text-navy-900">07.00 – 21.00</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="bg-cream py-16 sm:py-20">
+    <div class="container-x">
+      <SectionHeading
+        eyebrow="Nilai yang Kami Pegang"
+        title="Tiga prinsip yang tidak bisa ditawar"
+        description="Setiap keputusan akademik di English Booster diuji dengan tiga prinsip ini."
+      />
+      <div class="mt-12 grid gap-5 md:grid-cols-3">
+        {values.map((v, i) => (
+          <div class="reveal card p-6" style={`transition-delay:${i * 80}ms`}>
+            <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-crimson-400">
+              <Icon name={v.icon} size={22} strokeWidth={1.9} />
+            </span>
+            <h3 class="mt-5 text-lg font-extrabold text-navy-900">{v.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{v.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section class="container-x py-16 sm:py-20">
+    <SectionHeading
+      eyebrow="Perjalanan"
+      title="Satu dekade, satu arah"
+      description="Dari satu ruang kelas sampai kampus dengan asrama dan speaking lab."
+    />
+
+    <ol class="relative mx-auto mt-12 max-w-3xl">
+      <span class="absolute left-[15px] top-2 bottom-2 w-px bg-line sm:left-[19px]" aria-hidden="true"></span>
+      {milestones.map((m, i) => (
+        <li class="reveal relative flex gap-5 pb-8 last:pb-0 sm:gap-7" style={`transition-delay:${i * 70}ms`}>
+          <span class="relative z-10 mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-navy-900 text-[10px] font-extrabold text-crimson-400 shadow-soft sm:h-10 sm:w-10 sm:text-xs">
+            {i + 1}
+          </span>
+          <div class="pb-1">
+            <span class="chip chip-blue">{m.year}</span>
+            <h3 class="mt-2 text-base font-bold text-navy-900">{m.title}</h3>
+            <p class="mt-1 text-sm leading-relaxed text-muted">{m.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Facilities -->
+  <section class="bg-navy-900 py-16 sm:py-20">
+    <div class="container-x">
+      <SectionHeading
+        eyebrow="Fasilitas"
+        title="Tempat belajar yang bikin betah"
+        description="Karena belajar bahasa butuh kenyamanan, bukan sekadar ruang kelas."
+        tone="dark"
+      />
+      <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {facilities.map((f, i) => (
+          <div
+            class="reveal rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-colors hover:border-crimson-400/30 hover:bg-white/[0.07]"
+            style={`transition-delay:${i * 60}ms`}
+          >
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-crimson-500/15 text-crimson-400">
+              <Icon name={f.icon} size={19} strokeWidth={1.9} />
+            </span>
+            <h3 class="mt-4 text-[15px] font-bold text-white">{f.title}</h3>
+            <p class="mt-1.5 text-[13px] leading-relaxed text-white/55">{f.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="container-x py-16 sm:py-20">
+    <SectionHeading
+      eyebrow="Tim Pengajar"
+      title="Orang-orang di balik kelas"
+      description="45+ tutor bersertifikat, dipimpin oleh tim akademik yang berpengalaman lebih dari 8 tahun."
+    />
+
+    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {team.map((t, i) => (
+        <div class="reveal card overflow-hidden" style={`transition-delay:${i * 70}ms`}>
+          <div class={`flex h-32 items-center justify-center ${t.color}`}>
+            <span class="text-3xl font-extrabold text-white/90">{t.initials}</span>
+          </div>
+          <div class="p-5">
+            <h3 class="text-[15px] font-bold text-navy-900">{t.name}</h3>
+            <p class="mt-0.5 text-xs text-muted">{t.role}</p>
+            <p class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-cream px-2 py-1 text-[11px] font-semibold text-navy-800">
+              <Icon name="award" size={12} class="text-crimson-600" />
+              {t.focus}
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-10 rounded-2xl border border-line bg-cream/60 p-6 text-center sm:p-8">
+      <h3 class="text-lg font-bold text-navy-900">Ingin melihat langsung?</h3>
+      <p class="mx-auto mt-2 max-w-xl text-sm text-muted">
+        Kami membuka kunjungan kampus setiap hari kerja. Lihat kelas, asrama, dan ngobrol langsung dengan tutor.
+      </p>
+      <div class="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href={waLink('Halo, saya ingin menjadwalkan kunjungan ke English Booster Pare.')} target="_blank" rel="noopener" class="btn btn-primary w-full sm:w-auto">
+          <Icon name="whatsapp" size={17} />
+          Jadwalkan Kunjungan
+        </a>
+        <a href="/kontak" class="btn btn-outline w-full sm:w-auto">
+          <Icon name="map-pin" size={16} />
+          Lihat Peta
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CTA />
+</BaseLayout>

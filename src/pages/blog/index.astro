@@ -1,0 +1,232 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import PostCard from '../../components/PostCard.astro';
+import Icon from '../../components/Icon.astro';
+import CTA from '../../components/CTA.astro';
+import { getDb, getPublishedPosts, countPublishedPosts, getCategories } from '../../lib/db';
+import { breadcrumbSchema } from '../../lib/seo';
+
+const PER_PAGE = 9;
+
+const url = Astro.url;
+const q = (url.searchParams.get('q') ?? '').trim();
+const category = (url.searchParams.get('category') ?? '').trim();
+const page = Math.max(1, Number(url.searchParams.get('page') ?? '1') || 1);
+
+let posts: Awaited<ReturnType<typeof getPublishedPosts>> = [];
+let categories: Awaited<ReturnType<typeof getCategories>> = [];
+let total = 0;
+let dbError = false;
+
+try {
+  const db = getDb(Astro.locals);
+  [posts, categories, total] = await Promise.all([
+    /*
+     * NOTE: a hard cap of 60 was wrong here.
+     *
+     * This page filters and paginates in memory, so the cap has to cover every
+     * post that filtering can surface — not just the first N. At 60 it silently
+     * dropped articles: with 70 published, `total` said 70 while `posts` held
+     * 60, so the last page rendered fewer cards than it claimed and the 10
+     * oldest articles became unreachable from the index.
+     *
+     * The cap stays as a safety valve against unbounded memory, but it is set
+     * high enough that it will not bite before the real fix (SQL-side filtering
+     * + LIMIT/OFFSET) is worth the extra complexity.
+     */
+    getPublishedPosts(db, 500, 0),
+    getCategories(db),
+    countPublishedPosts(db),
+  ]);
+} catch {
+  dbError = true;
+}
+
+// In-memory filtering keeps the query surface small and predictable.
+let filtered = posts;
+if (q) {
+  const needle = q.toLowerCase();
+  filtered = filtered.filter(
+    (p) =>
+      p.title.toLowerCase().includes(needle) ||
+      p.excerpt.toLowerCase().includes(needle) ||
+      p.tags.some((t) => t.toLowerCase().includes(needle)),
+  );
+}
+if (category) {
+  filtered = filtered.filter((p) => p.category === category);
+}
+
+const totalFiltered = filtered.length;
+const totalPages = Math.max(1, Math.ceil(totalFiltered / PER_PAGE));
+const currentPage = Math.min(page, totalPages);
+const pagePosts = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
+const buildHref = (overrides: Record<string, string | number | undefined>) => {
+  const params = new URLSearchParams();
+  const merged = { q, category, page: currentPage, ...overrides };
+  if (merged.q) params.set('q', String(merged.q));
+  if (merged.category) params.set('category', String(merged.category));
+  if (merged.page && Number(merged.page) > 1) params.set('page', String(merged.page));
+  const qs = params.toString();
+  return `/blog${qs ? `?${qs}` : ''}`;
+};
+
+const featured = !q && !category && currentPage === 1 ? pagePosts[0] : null;
+const rest = featured ? pagePosts.slice(1) : pagePosts;
+---
+
+<BaseLayout
+  title="Blog & Tips Belajar Bahasa Inggris"
+  description="Artikel, tips, dan strategi belajar bahasa Inggris dari tutor English Booster Kampung Inggris Pare. Info beasiswa, IELTS, TOEFL, dan pengalaman alumni."
+  path="/blog"
+  schema={[breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Blog', path: '/blog' }])]}
+  image="/images/og-default.jpg"
+  keywords={['tips belajar bahasa inggris', 'artikel ielts', 'blog kampung inggris']}
+>
+  <PageHero
+    eyebrow="Blog"
+    title="Tips belajar yang benar-benar bisa dipraktikkan"
+    description="Ditulis oleh tutor yang mengajar setiap hari di kelas — bukan teori hasil googling."
+    crumbs={[{ name: 'Blog', path: '/blog' }]}
+  >
+    <form action="/blog" method="get" class="mx-auto mt-7 flex max-w-md items-center gap-2" role="search">
+      <label for="blog-search" class="sr-only">Cari artikel</label>
+      <div class="relative flex-1">
+        <Icon name="search" size={17} class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+        <input
+          id="blog-search"
+          type="search"
+          name="q"
+          value={q}
+          placeholder="Cari artikel, misal: IELTS"
+          class="w-full rounded-xl border border-line bg-white py-3 pl-10 pr-4 text-sm text-navy-900 placeholder:text-muted/60 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+        />
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm py-3">Cari</button>
+    </form>
+  </PageHero>
+
+  <!-- Category chips -->
+  {categories.length > 0 && (
+    <div class="border-b border-line bg-white">
+      <div class="container-x flex gap-2 overflow-x-auto py-4 no-scrollbar">
+        <a
+          href={buildHref({ category: undefined, page: 1 })}
+          class:list={[
+            'shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-colors',
+            !category ? 'bg-navy-900 text-white' : 'bg-cream text-navy-800 hover:bg-line',
+          ]}
+        >
+          Semua ({total})
+        </a>
+        {categories.map((c) => (
+          <a
+            href={buildHref({ category: c.category, page: 1 })}
+            class:list={[
+              'shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-colors',
+              category === c.category ? 'bg-navy-900 text-white' : 'bg-cream text-navy-800 hover:bg-line',
+            ]}
+          >
+            {c.category} ({c.n})
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <section class="container-x py-12 sm:py-16">
+    {q && (
+      <p class="mb-8 text-sm text-muted">
+        {totalFiltered} hasil untuk <strong class="font-bold text-navy-900">“{q}”</strong>
+        <a href="/blog" class="ml-2 font-semibold text-brand-600 hover:underline">Hapus filter</a>
+      </p>
+    )}
+
+    {pagePosts.length === 0 ? (
+      <div class="mx-auto max-w-md rounded-2xl border border-dashed border-line bg-cream/40 p-12 text-center">
+        <Icon name="book-open" size={36} class="mx-auto text-muted/40" />
+        <h2 class="mt-4 text-lg font-bold text-navy-900">
+          {dbError ? 'Blog sedang disiapkan' : 'Belum ada artikel'}
+        </h2>
+        <p class="mt-2 text-sm text-muted">
+          {dbError
+            ? 'Database belum terhubung. Jalankan inisialisasi database lalu muat ulang halaman ini.'
+            : 'Coba kata kunci lain atau kembali ke semua artikel.'}
+        </p>
+        <a href="/blog" class="btn btn-outline mt-5">Lihat semua artikel</a>
+      </div>
+    ) : (
+      <>
+        {featured && (
+          <div class="mb-6">
+            <PostCard post={featured} featured index={0} />
+          </div>
+        )}
+
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {rest.map((post, i) => (
+            <PostCard post={post} index={i} />
+          ))}
+        </div>
+      </>
+    )}
+
+    <!-- Pagination -->
+    {totalPages > 1 && (
+      <nav class="mt-12 flex items-center justify-center gap-2" aria-label="Navigasi halaman">
+        {currentPage > 1 ? (
+          <a href={buildHref({ page: currentPage - 1 })} class="btn btn-outline btn-sm" rel="prev">
+            <Icon name="chevron-left" size={15} />
+            Sebelumnya
+          </a>
+        ) : (
+          <span class="btn btn-outline btn-sm pointer-events-none opacity-40">
+            <Icon name="chevron-left" size={15} />
+            Sebelumnya
+          </span>
+        )}
+
+        <div class="flex items-center gap-1">
+          {Array.from({ length: totalPages }).map((_, i) => (
+            <a
+              href={buildHref({ page: i + 1 })}
+              class:list={[
+                'inline-flex h-9 w-9 items-center justify-center rounded-lg text-xs font-bold transition-colors',
+                currentPage === i + 1
+                  ? 'bg-navy-900 text-white'
+                  : 'bg-white text-navy-800 border border-line hover:bg-cream',
+              ]}
+              aria-current={currentPage === i + 1 ? 'page' : undefined}
+            >
+              {i + 1}
+            </a>
+          ))}
+        </div>
+
+        {currentPage < totalPages ? (
+          <a href={buildHref({ page: currentPage + 1 })} class="btn btn-outline btn-sm" rel="next">
+            Berikutnya
+            <Icon name="chevron-right" size={15} />
+          </a>
+        ) : (
+          <span class="btn btn-outline btn-sm pointer-events-none opacity-40">
+            Berikutnya
+            <Icon name="chevron-right" size={15} />
+          </span>
+        )}
+      </nav>
+    )}
+  </section>
+
+  <CTA
+    title="Artikel saja tidak cukup — butuh praktik"
+    description="Baca tipsnya, lalu praktikkan langsung di kelas bersama tutor kami di Kampung Inggris Pare."
+    primaryLabel="Konsultasi Gratis"
+    secondaryLabel="Lihat Program"
+    secondaryHref="/program"
+  />
+</BaseLayout>

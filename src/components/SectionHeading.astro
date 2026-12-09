@@ -1,0 +1,41 @@
+---
+export interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  align?: 'left' | 'center';
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const { eyebrow, title, description, align = 'center', tone = 'light', class: cls = '' } = Astro.props;
+const centered = align === 'center';
+const isDark = tone === 'dark';
+---
+
+<div class:list={[centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl', cls]}>
+  {eyebrow && (
+    <span class:list={['eyebrow reveal', isDark && 'text-crimson-400']}>{eyebrow}</span>
+  )}
+  <h2
+    class:list={[
+      'section-title reveal mt-4',
+      isDark ? 'text-white' : 'text-navy-900',
+    ]}
+    style="transition-delay:60ms"
+  >
+    <slot name="title">{title}</slot>
+  </h2>
+  {description && (
+    <p
+      class:list={[
+        'reveal mt-4 text-[15px] leading-relaxed sm:text-base',
+        isDark ? 'text-white/65' : 'text-muted',
+      ]}
+      style="transition-delay:120ms"
+    >
+      {description}
+    </p>
+  )}
+  <slot />
+</div>

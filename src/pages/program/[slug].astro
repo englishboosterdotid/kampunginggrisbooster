@@ -1,0 +1,281 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import CTA from '../../components/CTA.astro';
+import ProgramCard from '../../components/ProgramCard.astro';
+import { programs, programBySlug, type Program } from '../../data/programs';
+import { courseSchema, breadcrumbSchema } from '../../lib/seo';
+import { waLink, site } from '../../lib/site';
+
+export function getStaticPaths() {
+  return programs.map((program) => ({ params: { slug: program.slug }, props: { program } }));
+}
+
+interface Props {
+  program: Program;
+}
+
+const { program } = Astro.props;
+
+const iconMap: Record<Program['icon'], string> = {
+  speak: 'mic',
+  grammar: 'book',
+  ielts: 'award',
+  toefl: 'graduation-cap',
+  kids: 'sparkles',
+  business: 'trending-up',
+};
+
+const related = programs.filter((p) => p.slug !== program.slug).slice(0, 3);
+
+// Open Graph image per program — reuse the gallery photography so every
+// program shares a real photo instead of a generic placeholder.
+const heroImage: Record<string, string> = {
+  'speaking-intensive': '/images/gallery-1.jpg',
+  'grammar-fundamental': '/images/gallery-2.jpg',
+  'ielts-preparation': '/images/gallery-4.jpg',
+  'toefl-preparation': '/images/gallery-3.jpg',
+  'english-for-kids': '/images/gallery-2.jpg',
+  'business-english': '/images/gallery-1.jpg',
+};
+
+const image = heroImage[program.slug] ?? '/images/og-default.jpg';
+const waMessage = `Halo English Booster, saya tertarik dengan program ${program.name}. Bisa minta info jadwal dan biayanya?`;
+
+const crumbs = [
+  { name: 'Beranda', path: '/' },
+  { name: 'Program', path: '/program' },
+  { name: program.name, path: `/program/${program.slug}` },
+];
+
+const schema = [
+  courseSchema({
+    name: program.name,
+    description: program.description,
+    price: program.price,
+    duration: program.duration,
+    level: program.level,
+  }),
+  breadcrumbSchema(crumbs),
+];
+---
+
+<BaseLayout
+  title={`${program.name} — Kursus di Kampung Inggris Pare`}
+  description={`${program.tagline} ${program.description.slice(0, 120)}… Durasi ${program.duration}, level ${program.level}, mulai ${program.price}.`}
+  path={`/program/${program.slug}`}
+  schema={schema}
+  image={image}
+  keywords={[program.name, `kursus ${program.short.toLowerCase()} pare`, program.level]}
+>
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-navy-900 pb-16 pt-[104px]">
+    <div class="pointer-events-none absolute inset-0 grid-pattern opacity-70" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full opacity-25 blur-3xl"
+      style="background: radial-gradient(circle, #2563EB, transparent 70%)"
+      aria-hidden="true"
+    ></div>
+
+    <div class="container-x relative">
+      <Breadcrumbs items={crumbs.slice(1)} tone="dark" />
+
+      <div class="grid items-center gap-10 pb-4 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="chip chip-navy">{program.level}</span>
+            <span class="chip chip-navy">{program.duration}</span>
+            {program.popular && (
+              <span class="chip bg-crimson-500 text-white">
+                <Icon name="star" size={11} />
+                Terpopuler
+              </span>
+            )}
+          </div>
+
+          <h1 class="mt-5 text-[2rem] font-extrabold leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-[3rem]">
+            {program.name}
+          </h1>
+          <p class="mt-3 text-lg font-semibold text-crimson-400">{program.tagline}</p>
+          <p class="mt-5 max-w-xl text-[15px] leading-relaxed text-white/65">
+            {program.description}
+          </p>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn btn-accent">
+              <Icon name="whatsapp" size={18} />
+              Tanya Jadwal & Biaya
+            </a>
+            <a href="/pendaftaran" class="btn btn-ghost">
+              Daftar Sekarang
+              <Icon name="arrow-right" size={16} />
+            </a>
+          </div>
+        </div>
+
+        <!-- Price card -->
+        <div class="rounded-2xl border border-white/12 bg-white/[0.05] p-6 backdrop-blur-sm">
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-crimson-400">Investasi program</p>
+          <p class="mt-2 flex items-baseline gap-1.5">
+            <span class="text-3xl font-extrabold text-white">{program.price}</span>
+            <span class="text-sm text-white/50">/ {program.priceNote.replace('per ', '')}</span>
+          </p>
+
+          <dl class="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm">
+            <div class="flex items-center justify-between gap-4">
+              <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="calendar" size={15} /> Durasi</dt>
+              <dd class="font-semibold text-white">{program.duration}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="book-open" size={15} /> Jumlah sesi</dt>
+              <dd class="font-semibold text-white">{program.sessions}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="users" size={15} /> Rasio kelas</dt>
+              <dd class="font-semibold text-white">{program.ratio}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="map-pin" size={15} /> Lokasi</dt>
+              <dd class="font-semibold text-white">Pare, Kediri</dd>
+            </div>
+          </dl>
+
+          <p class="mt-5 flex items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] text-white/60">
+            <Icon name="shield" size={14} class="shrink-0 text-teal-400" />
+            Garansi bisa ulang jika target belum tercapai
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Body -->
+  <section class="container-x py-16 sm:py-20">
+    <div class="grid gap-12 lg:grid-cols-[1fr_320px] lg:gap-14">
+      <div>
+        <!-- Highlights -->
+        <h2 class="text-xl font-extrabold text-navy-900 sm:text-2xl">Yang akan kamu pelajari</h2>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {program.highlights.map((h) => (
+            <li class="flex items-start gap-3 rounded-xl border border-line bg-cream/50 p-4 text-sm">
+              <Icon name="check-circle" size={18} class="mt-0.5 shrink-0 text-teal-500" />
+              <span class="font-medium leading-relaxed text-navy-800">{h}</span>
+            </li>
+          ))}
+        </ul>
+
+        <!-- Curriculum -->
+        <h2 class="mt-14 text-xl font-extrabold text-navy-900 sm:text-2xl">Rincian kurikulum</h2>
+        <p class="mt-2 text-sm text-muted">
+          Struktur materi disusun bertahap — setiap pekan punya fokus yang jelas.
+        </p>
+
+        <ol class="relative mt-8">
+          <span class="absolute left-[19px] top-3 bottom-3 w-px bg-line" aria-hidden="true"></span>
+          {program.curriculum.map((c, i) => (
+            <li class="relative flex gap-5 pb-8 last:pb-0">
+              <span class="relative z-10 mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-xs font-extrabold text-brand-600 shadow-soft">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div class="pt-1">
+                <span class="chip chip-blue">{c.week}</span>
+                <h3 class="mt-2 text-base font-bold text-navy-900">{c.focus}</h3>
+                <p class="mt-1 text-sm leading-relaxed text-muted">{c.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <!-- Outcome -->
+        <div class="mt-12 rounded-2xl border border-teal-500/25 bg-teal-500/[0.06] p-6">
+          <div class="flex items-start gap-4">
+            <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-500 text-white">
+              <Icon name="award" size={21} />
+            </span>
+            <div>
+              <h2 class="text-base font-extrabold text-navy-900">Target capaian</h2>
+              <p class="mt-1.5 text-sm leading-relaxed text-navy-800">{program.outcome}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="lg:sticky lg:top-28 lg:self-start">
+        <div class="rounded-2xl border border-line bg-white p-6 shadow-soft">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <Icon name={iconMap[program.icon]} size={21} strokeWidth={1.9} />
+            </span>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-muted">Program</p>
+              <p class="text-sm font-bold text-navy-900">{program.name}</p>
+            </div>
+          </div>
+
+          <div class="mt-5 space-y-3 border-t border-line pt-5 text-sm">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-muted">Biaya</span>
+              <span class="font-extrabold text-navy-900">{program.price}</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-muted">Durasi</span>
+              <span class="font-semibold text-navy-900">{program.duration}</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-muted">Level</span>
+              <span class="text-right font-semibold text-navy-900">{program.level}</span>
+            </div>
+          </div>
+
+          <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn btn-primary mt-6 w-full">
+            <Icon name="whatsapp" size={17} />
+            Tanya Admin
+          </a>
+          <a href="/pendaftaran" class="btn btn-outline mt-2.5 w-full">
+            Formulir Pendaftaran
+          </a>
+
+          <div class="mt-5 border-t border-line pt-5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-muted">Butuh saran?</p>
+            <a href={`tel:${site.phone}`} class="mt-2 flex items-center gap-2 text-sm font-bold text-navy-900 hover:text-brand-600">
+              <Icon name="phone" size={15} class="text-brand-600" />
+              {site.phoneDisplay}
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Related -->
+  <section class="bg-cream py-16 sm:py-20">
+    <div class="container-x">
+      <div class="flex items-end justify-between gap-6">
+        <div>
+          <span class="eyebrow">Program Lain</span>
+          <h2 class="mt-3 text-2xl font-extrabold text-navy-900 sm:text-3xl">Mungkin ini juga cocok</h2>
+        </div>
+        <a href="/program" class="hidden shrink-0 text-sm font-bold text-brand-600 hover:text-brand-700 sm:inline-flex sm:items-center sm:gap-1">
+          Semua program
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((p, i) => (
+          <ProgramCard program={p} index={i} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTA
+    title={`Siap mulai ${program.name}?`}
+    description="Kursi kelas dibuka setiap dua minggu. Amankan tempatmu lebih dulu, bayar DP 30%."
+    primaryLabel="Konsultasi via WhatsApp"
+    message={waMessage}
+    secondaryLabel="Lihat Program Lain"
+  />
+</BaseLayout>

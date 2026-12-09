@@ -1,0 +1,40 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+
+export interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  crumbs?: { name: string; path: string }[];
+  align?: 'left' | 'center';
+}
+
+const { eyebrow, title, description, crumbs = [], align = 'center' } = Astro.props;
+const centered = align === 'center';
+---
+
+<section class="relative overflow-hidden border-b border-line bg-cream pb-14 pt-[104px]">
+  <div class="pointer-events-none absolute inset-0 dot-pattern opacity-40" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl"
+    style="background: radial-gradient(circle, #FFB020, transparent 70%)"
+    aria-hidden="true"
+  ></div>
+
+  <div class="container-x relative">
+    {crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
+
+    <div class:list={['pt-2', centered && 'mx-auto max-w-3xl text-center']}>
+      {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+      <h1 class="mt-4 text-[2rem] font-extrabold leading-[1.1] tracking-tight text-navy-900 sm:text-4xl lg:text-5xl">
+        {title}
+      </h1>
+      {description && (
+        <p class:list={['mt-4 text-[15px] leading-relaxed text-muted sm:text-base', centered && 'mx-auto max-w-2xl']}>
+          {description}
+        </p>
+      )}
+      <slot />
+    </div>
+  </div>
+</section>

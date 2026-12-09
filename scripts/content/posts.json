@@ -1,0 +1,59 @@
+{
+  "posts": [
+    {
+      "slug": "cara-meningkatkan-speaking-tanpa-partner",
+      "title": "7 Cara Meningkatkan Speaking Tanpa Punya Partner Bicara",
+      "category": "Speaking",
+      "tags": "speaking, latihan mandiri, tips",
+      "excerpt": "Tidak punya teman untuk latihan bahasa Inggris bukan alasan untuk berhenti. Tujuh latihan ini bisa kamu lakukan sendirian, 20 menit sehari.",
+      "daysAgo": 2,
+      "file": "speaking-tanpa-partner.md",
+      "cover": "/images/gallery-1.jpg",
+      "coverAlt": "Kelas speaking English Booster di Kampung Inggris Pare"
+    },
+    {
+      "slug": "panduan-ielts-untuk-pemula",
+      "title": "Panduan IELTS untuk Pemula: Dari Nol sampai Siap Tes",
+      "category": "IELTS",
+      "tags": "ielts, persiapan tes, beasiswa",
+      "excerpt": "Apa itu IELTS, band score-nya dihitung bagaimana, dan berapa lama waktu persiapan yang realistis? Panduan ringkas untuk kamu yang baru mulai.",
+      "daysAgo": 6,
+      "file": "panduan-ielts.md",
+      "cover": "/images/gallery-2.jpg",
+      "coverAlt": "Peserta berdiskusi kelompok mempersiapkan tes IELTS"
+    },
+    {
+      "slug": "memahami-16-tenses-tanpa-menghafal",
+      "title": "Memahami 16 Tenses Tanpa Menghafal: Satu Peta, Semua Pola",
+      "category": "Grammar",
+      "tags": "grammar, tenses, struktur",
+      "excerpt": "Berhenti menghafal 16 rumus terpisah. Tenses sebenarnya hanya kombinasi dari dua dimensi: waktu dan aspek. Ini petanya.",
+      "daysAgo": 11,
+      "file": "peta-tenses.md",
+      "cover": "/images/gallery-3.jpg",
+      "coverAlt": "Area belajar English Booster Kampung Inggris Pare"
+    },
+    {
+      "slug": "berapa-lama-kursus-di-kampung-inggris",
+      "title": "Berapa Lama Idealnya Kursus di Kampung Inggris?",
+      "category": "Info Kampung Inggris",
+      "tags": "kampung inggris, durasi, biaya",
+      "excerpt": "Dua minggu, satu bulan, atau tiga bulan? Ini pertimbangan realistis untuk menentukan durasi kursus sesuai target dan anggaranmu.",
+      "daysAgo": 18,
+      "file": "durasi-kursus.md",
+      "cover": "/images/gallery-1.jpg",
+      "coverAlt": "Suasana kelas intensif English Booster"
+    },
+    {
+      "slug": "kesalahan-umum-orang-indonesia-berbicara-bahasa-inggris",
+      "title": "7 Kesalahan Umum Orang Indonesia Saat Berbicara Bahasa Inggris",
+      "category": "Tips Belajar",
+      "tags": "speaking, pronunciation, kesalahan umum",
+      "excerpt": "Bukan soal kosakata kurang. Tujuh pola kesalahan ini muncul hampir di setiap kelas — dan semuanya bisa diperbaiki.",
+      "daysAgo": 25,
+      "file": "kesalahan-umum.md",
+      "cover": "/images/gallery-2.jpg",
+      "coverAlt": "Peserta berlatih speaking bersama tutor English Booster"
+    }
+  ]
+}

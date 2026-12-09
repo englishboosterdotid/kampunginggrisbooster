@@ -1,0 +1,459 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Stats from '../components/Stats.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProgramCard from '../components/ProgramCard.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import PostCard from '../components/PostCard.astro';
+import FAQ from '../components/FAQ.astro';
+import CTA from '../components/CTA.astro';
+import ResponsiveImage from '../components/ResponsiveImage.astro';
+import { programs } from '../data/programs';
+import { testimonials, features, steps, faqs } from '../data/content';
+import { site, waLink, fullAddress } from '../lib/site';
+import { getDb, getPublishedPosts } from '../lib/db';
+import { faqSchema, courseSchema, breadcrumbSchema } from '../lib/seo';
+
+// Latest articles — degrade gracefully when D1 is not initialised yet.
+let latestPosts: Awaited<ReturnType<typeof getPublishedPosts>> = [];
+try {
+  latestPosts = await getPublishedPosts(getDb(Astro.locals), 3);
+} catch {
+  latestPosts = [];
+}
+
+const featureIcons: Record<string, string> = {
+  users: 'users',
+  globe: 'globe',
+  mic: 'mic',
+  shield: 'shield',
+  bed: 'bed',
+  award: 'award',
+};
+
+const galleryImages = [
+  { src: '/images/gallery-1.jpg', alt: 'Suasana kelas speaking English Booster di Kampung Inggris Pare' },
+  { src: '/images/gallery-2.jpg', alt: 'Peserta berdiskusi kelompok dalam kelas bahasa Inggris' },
+  { src: '/images/gallery-3.jpg', alt: 'Gedung dan area belajar English Booster Pare' },
+];
+
+const schema = [
+  faqSchema(faqs),
+  breadcrumbSchema([{ name: 'Beranda', path: '/' }]),
+  ...programs.map((p) =>
+    courseSchema({
+      name: p.name,
+      description: p.description,
+      price: p.price,
+      duration: p.duration,
+      level: p.level,
+    }),
+  ),
+];
+---
+
+<BaseLayout
+  title="Kursus Bahasa Inggris Intensif di Kampung Inggris Pare"
+  description="English Booster — lembaga kursus bahasa Inggris intensif di Kampung Inggris Pare, Kediri. Program speaking, grammar, IELTS, dan TOEFL dengan tutor berpengalaman, kelas kecil, dan asrama. Konsultasi gratis."
+  path="/"
+  schema={schema}
+  image="/images/og-default.jpg"
+  headerOverlay
+>
+  <!-- ============================== HERO ============================== -->
+  <section class="relative overflow-hidden bg-navy-900 pb-32 pt-[104px]">
+    <div class="pointer-events-none absolute inset-0 grid-pattern opacity-80" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute -right-32 -top-32 h-[34rem] w-[34rem] rounded-full opacity-25 blur-3xl"
+      style="background: radial-gradient(circle, #2563EB 0%, transparent 68%)"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute -bottom-40 -left-32 h-[30rem] w-[30rem] rounded-full opacity-20 blur-3xl"
+      style="background: radial-gradient(circle, #FFB020 0%, transparent 70%)"
+      aria-hidden="true"
+    ></div>
+
+    <div class="container-x relative">
+      <div class="grid items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
+        <!-- Copy -->
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-semibold text-white/80 backdrop-blur">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-crimson-400 opacity-75"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-crimson-400"></span>
+            </span>
+            Kampung Inggris Pare · Sejak {site.foundingYear}
+          </span>
+
+          <h1 class="mt-6 text-[2.1rem] font-extrabold leading-[1.06] tracking-tight text-white sm:text-[2.75rem] lg:text-[3.4rem]">
+            Bicara Bahasa Inggris
+            <span class="text-gradient whitespace-nowrap">Percaya Diri</span>
+            dalam 30 Hari
+          </h1>
+
+          <p class="mt-6 max-w-xl text-[15px] leading-relaxed text-white/65 sm:text-lg">
+            Bukan sekadar hafal rumus. Di English Booster kamu berlatih berbicara setiap hari
+            dengan tutor berpengalaman, kelas kecil, dan lingkungan <em class="not-italic font-semibold text-white/85">English area</em> 24 jam di Kampung Inggris Pare.
+          </p>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a href={waLink()} target="_blank" rel="noopener" class="btn btn-accent sm:px-6">
+              <Icon name="whatsapp" size={18} />
+              Konsultasi Gratis
+            </a>
+            <a href="/program" class="btn btn-ghost sm:px-6">
+              Lihat Program
+              <Icon name="arrow-right" size={17} />
+            </a>
+          </div>
+
+          <!-- Social proof -->
+          <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <div class="flex items-center gap-3">
+              <div class="flex -space-x-2.5" aria-hidden="true">
+                {['RA', 'BP', 'NS', 'HW'].map((i, idx) => (
+                  <span
+                    class:list={[
+                      'inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-navy-900 text-[10px] font-extrabold text-white',
+                      ['bg-brand-500', 'bg-teal-500', 'bg-crimson-500 text-white', 'bg-navy-600'][idx],
+                    ]}
+                  >
+                    {i}
+                  </span>
+                ))}
+              </div>
+              <div class="text-xs leading-tight text-white/60">
+                <strong class="block text-sm font-bold text-white">3.200+ alumni</strong>
+                sejak {site.foundingYear}
+              </div>
+            </div>
+
+            <div class="h-9 w-px bg-white/12" aria-hidden="true"></div>
+
+            <div class="text-xs leading-tight text-white/60">
+              <div class="flex items-center gap-1" aria-hidden="true">
+                {Array.from({ length: 5 }).map(() => (
+                  <Icon name="star" size={13} class="text-crimson-400" />
+                ))}
+                <span class="ml-1 text-sm font-bold text-white">4,9</span>
+              </div>
+              <span class="mt-0.5 block">dari 312 ulasan Google</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual -->
+        <div class="relative mx-auto w-full max-w-md lg:max-w-none">
+          <div class="relative">
+            <div
+              class="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-tr from-brand-500/25 via-transparent to-crimson-400/25 blur-2xl"
+              aria-hidden="true"
+            ></div>
+
+            <div class="relative overflow-hidden rounded-[2rem] border border-white/12 shadow-2xl">
+              <ResponsiveImage
+                src="/images/hero.jpg"
+                alt="Peserta English Booster berlatih speaking bersama tutor di Kampung Inggris Pare"
+                sizes="(max-width: 1024px) 100vw, 480px"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="aspect-[5/6] w-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent"></div>
+
+              <!-- In-image stat -->
+              <div class="absolute inset-x-4 bottom-4 rounded-2xl border border-white/15 bg-navy-950/70 p-4 backdrop-blur-md">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-crimson-400">Kelas hari ini</p>
+                    <p class="mt-1 text-sm font-bold text-white">Speaking Intensive · Level 2</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                    Live
+                  </span>
+                </div>
+                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
+                  <div class="h-full w-[72%] rounded-full bg-gradient-to-r from-crimson-400 to-crimson-500"></div>
+                </div>
+                <p class="mt-2 text-[10px] text-white/50">6 dari 8 kursi terisi</p>
+              </div>
+            </div>
+
+            <!-- Floating badge -->
+            <div class="absolute -left-3 top-8 rounded-2xl border border-white/12 bg-white p-3 shadow-xl sm:-left-6">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                  <Icon name="graduation-cap" size={18} />
+                </span>
+                <div>
+                  <p class="text-[10px] font-semibold uppercase tracking-wide text-muted">Tutor aktif</p>
+                  <p class="text-sm font-extrabold text-navy-900">45+ pengajar</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="absolute -right-3 top-[44%] rounded-2xl border border-white/12 bg-white p-3 shadow-xl sm:-right-5">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-crimson-500/15 text-crimson-600">
+                  <Icon name="trending-up" size={18} />
+                </span>
+                <div>
+                  <p class="text-[10px] font-semibold uppercase tracking-wide text-muted">Speaking score</p>
+                  <p class="text-sm font-extrabold text-navy-900">+42% rata-rata</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== STATS ============================== -->
+  <div class="container-x relative z-10 -mt-20">
+    <div class="rounded-3xl bg-white p-2 shadow-[0_20px_60px_-20px_rgba(10,26,51,0.25)]">
+      <Stats />
+    </div>
+  </div>
+
+  <!-- ============================== TRUST STRIP ============================== -->
+  <div class="container-x pt-10">
+    <ul class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-semibold text-muted">
+      {site.trustBadges.map((badge) => (
+        <li class="inline-flex items-center gap-2">
+          <Icon name="check-circle" size={15} class="text-teal-500" />
+          {badge}
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- ============================== PROGRAMS ============================== -->
+  <section id="program" class="container-x py-20 sm:py-24">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+      <SectionHeading
+        eyebrow="Program Kami"
+        title="Pilih program sesuai targetmu"
+        description="Enam program unggulan yang dirancang untuk kebutuhan berbeda — dari percakapan sehari-hari sampai skor IELTS untuk studi ke luar negeri."
+        align="left"
+      />
+      <a href="/program" class="btn btn-outline shrink-0">
+        Semua program
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+
+    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {programs.map((program, i) => (
+        <ProgramCard program={program} index={i} />
+      ))}
+    </div>
+  </section>
+
+  <!-- ============================== WHY US ============================== -->
+  <section class="relative overflow-hidden bg-cream py-20 sm:py-24">
+    <div class="pointer-events-none absolute inset-0 dot-pattern opacity-40" aria-hidden="true"></div>
+    <div class="container-x relative">
+      <div class="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div class="lg:sticky lg:top-28 lg:self-start">
+          <SectionHeading
+            eyebrow="Kenapa English Booster"
+            title="Belajar bahasa bukan soal bakat — soal lingkungan yang tepat"
+            description="Kami membangun ekosistem belajar yang membuat kamu terpaksa, terbiasa, lalu jatuh cinta pada bahasa Inggris."
+            align="left"
+          />
+
+          <div class="mt-8 rounded-2xl border border-line bg-white p-5">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-navy-900 text-crimson-400">
+                <Icon name="map-pin" size={19} />
+              </span>
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-muted">Lokasi kami</p>
+                <p class="text-sm font-bold text-navy-900">Kampung Inggris, Pare — Kediri</p>
+              </div>
+            </div>
+            <p class="mt-3 text-xs leading-relaxed text-muted">{fullAddress}</p>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          {features.map((feature, i) => (
+            <div
+              class="reveal rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-soft"
+              style={`transition-delay:${Math.min(i * 70, 350)}ms`}
+            >
+              <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <Icon name={featureIcons[feature.icon] ?? 'check'} size={21} strokeWidth={1.9} />
+              </span>
+              <h3 class="mt-4 text-[15px] font-bold text-navy-900">{feature.title}</h3>
+              <p class="mt-2 text-[13px] leading-relaxed text-muted">{feature.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== METHOD ============================== -->
+  <section class="container-x py-20 sm:py-24">
+    <SectionHeading
+      eyebrow="Cara Kami Mengajar"
+      title="Empat langkah menuju percaya diri"
+      description="Proses yang jelas dan terukur — kamu selalu tahu di mana posisimu dan apa langkah berikutnya."
+    />
+
+    <div class="relative mt-14">
+      <div
+        class="absolute left-0 right-0 top-[38px] hidden h-px bg-gradient-to-r from-crimson-500/40 via-line to-transparent lg:block"
+        aria-hidden="true"
+      ></div>
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        {steps.map((step, i) => (
+          <div class="reveal group relative" style={`transition-delay:${i * 90}ms`}>
+            <div class="flex items-center gap-3 lg:block">
+              <span class="relative z-10 inline-flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-2xl border border-line bg-white text-xl font-extrabold text-navy-900 shadow-soft transition-colors duration-300 group-hover:border-crimson-500/40 group-hover:text-crimson-600">
+                {step.step}
+              </span>
+              <h3 class="text-base font-bold text-navy-900 lg:mt-5">{step.title}</h3>
+            </div>
+            <p class="mt-3 pl-[5.5rem] text-sm leading-relaxed text-muted lg:pl-0">{step.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== TESTIMONIALS ============================== -->
+  <section class="relative overflow-hidden bg-navy-900 py-20 sm:py-24">
+    <div class="pointer-events-none absolute inset-0 grid-pattern opacity-50" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full opacity-20 blur-3xl"
+      style="background: radial-gradient(circle, #FFB020, transparent 70%)"
+      aria-hidden="true"
+    ></div>
+
+    <div class="container-x relative">
+      <SectionHeading
+        eyebrow="Kata Alumni"
+        title="Mereka sudah membuktikannya"
+        description="Cerita nyata dari peserta yang dulu juga ragu — sama seperti kamu."
+        tone="dark"
+      />
+
+      <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {testimonials.slice(0, 6).map((t, i) => (
+          <TestimonialCard {...t} index={i} />
+        ))}
+      </div>
+
+      <div class="mt-10 text-center">
+        <a href="/galeri" class="btn btn-ghost">
+          Lihat galeri kegiatan
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== GALLERY ============================== -->
+  <section class="container-x py-20 sm:py-24">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+      <SectionHeading
+        eyebrow="Suasana Belajar"
+        title="Bukan cuma kelas — ini komunitas"
+        description="Kelas kecil, diskusi hangat, dan aktivitas di luar kelas yang bikin bahasa Inggris terasa natural."
+        align="left"
+      />
+      <a href="/galeri" class="btn btn-outline shrink-0">
+        Semua foto
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+      {galleryImages.map((img, i) => (
+        <figure
+          class:list={[
+            'reveal group relative overflow-hidden rounded-2xl bg-cream',
+            i === 0 && 'sm:col-span-2',
+          ]}
+          style={`transition-delay:${i * 80}ms`}
+        >
+          <ResponsiveImage
+            src={img.src}
+            alt={img.alt}
+            sizes={i === 0 ? '(max-width: 640px) 100vw, 60vw' : '(max-width: 640px) 100vw, 30vw'}
+            loading="lazy"
+            decoding="async"
+            class:list={[
+              'w-full object-cover transition-transform duration-500 group-hover:scale-105',
+              i === 0 ? 'aspect-[16/10] lg:aspect-[21/9]' : 'aspect-[4/3]',
+            ]}
+          />
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- ============================== BLOG ============================== -->
+  <section class="bg-cream py-20 sm:py-24">
+    <div class="container-x">
+      <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+        <SectionHeading
+          eyebrow="Artikel & Tips"
+          title="Belajar gratis dari blog kami"
+          description="Tips belajar bahasa Inggris, info beasiswa, dan strategi menghadapi IELTS — ditulis oleh tutor English Booster."
+          align="left"
+        />
+        <a href="/blog" class="btn btn-outline shrink-0">
+          Semua artikel
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+
+      {latestPosts.length > 0 ? (
+        <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {latestPosts.map((post, i) => (
+            <PostCard post={post} index={i} />
+          ))}
+        </div>
+      ) : (
+        <div class="mt-10 rounded-2xl border border-dashed border-line bg-white/60 p-10 text-center">
+          <Icon name="book-open" size={32} class="mx-auto text-muted/40" />
+          <p class="mt-3 text-sm font-semibold text-navy-900">Artikel segera hadir</p>
+          <p class="mt-1 text-xs text-muted">
+            Tim kami sedang menyiapkan konten bermanfaat untukmu.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- ============================== FAQ ============================== -->
+  <section class="container-x py-20 sm:py-24">
+    <div class="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <SectionHeading
+          eyebrow="Pertanyaan Umum"
+          title="Masih ragu? Ini jawabannya"
+          description="Belum menemukan jawaban yang kamu cari? Chat tim kami — biasanya balas dalam hitungan menit."
+          align="left"
+        />
+        <a href={waLink('Halo English Booster, saya punya pertanyaan tentang kursus.')} target="_blank" rel="noopener" class="btn btn-primary mt-7">
+          <Icon name="whatsapp" size={17} />
+          Tanya Admin
+        </a>
+      </div>
+      <FAQ items={faqs} />
+    </div>
+  </section>
+
+  <CTA />
+</BaseLayout>

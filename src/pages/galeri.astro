@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CTA from '../components/CTA.astro';
+import ResponsiveImage from '../components/ResponsiveImage.astro';
+import { breadcrumbSchema } from '../lib/seo';
+
+const photos = [
+  { src: '/images/gallery-1.jpg', alt: 'Kelas speaking English Booster dengan peserta duduk melingkar', tag: 'Kelas', span: 'col-span-2 row-span-2' },
+  { src: '/images/gallery-2.jpg', alt: 'Peserta berdiskusi kelompok dalam kelas bahasa Inggris', tag: 'Kelas', span: '' },
+  { src: '/images/gallery-4.jpg', alt: 'Tutor mendampingi peserta berlatih berbicara bahasa Inggris', tag: 'Aktivitas', span: '' },
+  { src: '/images/gallery-3.jpg', alt: 'Gedung dan area belajar English Booster di Kampung Inggris Pare', tag: 'Fasilitas', span: 'col-span-2' },
+];
+
+const tags = ['Semua', 'Kelas', 'Aktivitas', 'Fasilitas'];
+---
+
+<BaseLayout
+  title="Galeri Kegiatan — English Booster Kampung Inggris"
+  description="Lihat suasana belajar di English Booster Kampung Inggris Pare: kelas speaking, aktivitas peserta, dan fasilitas asrama."
+  path="/galeri"
+  schema={[breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Galeri', path: '/galeri' }])]}
+  image="/images/gallery-1.jpg"
+>
+  <PageHero
+    eyebrow="Galeri"
+    title="Lihat sendiri suasana belajarnya"
+    description="Tidak ada yang bisa menggantikan melihat langsung. Tapi foto-foto ini setidaknya memberi gambaran bagaimana kelas kami berjalan."
+    crumbs={[{ name: 'Galeri', path: '/galeri' }]}
+  />
+
+  <section class="container-x py-12 sm:py-16">
+    <!-- Filter -->
+    <div class="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Filter galeri">
+      {tags.map((tag, i) => (
+        <button
+          type="button"
+          class:list={[
+            'gal-filter rounded-full px-4 py-2 text-xs font-bold transition-colors',
+            i === 0 ? 'bg-navy-900 text-white' : 'bg-cream text-navy-800 hover:bg-line',
+          ]}
+          data-filter={tag}
+          role="tab"
+          aria-selected={i === 0 ? 'true' : 'false'}
+        >
+          {tag}
+        </button>
+      ))}
+    </div>
+
+    <!-- Grid -->
+    <div class="mt-8 grid auto-rows-[190px] grid-cols-2 gap-3 sm:auto-rows-[220px] sm:gap-4 lg:grid-cols-4">
+      {photos.map((photo, i) => (
+        <button
+          type="button"
+          class:list={[
+            'gal-item group relative overflow-hidden rounded-2xl bg-cream text-left',
+            photo.span,
+          ]}
+          data-tag={photo.tag}
+          data-src={photo.src}
+          data-alt={photo.alt}
+          aria-label={`Perbesar foto: ${photo.alt}`}
+        >
+          <ResponsiveImage
+            src={photo.src}
+            alt={photo.alt}
+            sizes={photo.span ? '(max-width: 640px) 100vw, 55vw' : '(max-width: 640px) 100vw, 30vw'}
+            loading={i < 4 ? 'eager' : 'lazy'}
+            decoding="async"
+            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <span class="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span>
+          <span class="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-navy-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            <Icon name="search" size={11} />
+            {photo.tag}
+          </span>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <dialog id="lightbox" class="max-h-[92vh] max-w-5xl overflow-hidden rounded-2xl bg-transparent p-0 backdrop:bg-navy-950/85">
+    <div class="relative">
+      <img id="lightbox-img" src="" alt="" class="max-h-[86vh] w-auto rounded-2xl object-contain" />
+      <button
+        type="button"
+        id="lightbox-close"
+        class="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-navy-900 shadow-lg transition-transform hover:scale-105"
+        aria-label="Tutup"
+      >
+        <Icon name="x" size={20} />
+      </button>
+      <p id="lightbox-caption" class="absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-navy-950/90 to-transparent px-5 pb-4 pt-10 text-sm text-white/90"></p>
+    </div>
+  </dialog>
+
+  <CTA
+    title="Lebih yakin setelah melihat?"
+    description="Kunjungi kampus kami langsung di Pare, atau mulai dengan konsultasi gratis lewat WhatsApp."
+    primaryLabel="Jadwalkan Kunjungan"
+    message="Halo English Booster, saya ingin menjadwalkan kunjungan ke Pare."
+    secondaryLabel="Lihat Program"
+    secondaryHref="/program"
+  />
+</BaseLayout>
+
+<script>
+  // Filter
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.gal-filter');
+  const items = document.querySelectorAll<HTMLButtonElement>('.gal-item');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter || 'Semua';
+      buttons.forEach((b) => {
+        b.classList.toggle('bg-navy-900', b === btn);
+        b.classList.toggle('text-white', b === btn);
+        b.classList.toggle('bg-cream', b !== btn);
+        b.classList.toggle('text-navy-800', b !== btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
+      items.forEach((item) => {
+        const show = filter === 'Semua' || item.dataset.tag === filter;
+        item.classList.toggle('hidden', !show);
+      });
+    });
+  });
+
+  // Lightbox
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const img = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const caption = document.getElementById('lightbox-caption');
+
+  items.forEach((item) => {
+    item.addEventListener('click', () => {
+      if (!dialog || !img) return;
+      img.src = item.dataset.src || '';
+      img.alt = item.dataset.alt || '';
+      if (caption) caption.textContent = item.dataset.alt || '';
+      dialog.showModal();
+    });
+  });
+
+  document.getElementById('lightbox-close')?.addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>

@@ -1,0 +1,220 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getDb } from '../../lib/db';
+import { formatDateShort } from '../../lib/utils';
+
+const db = getDb(Astro.locals);
+
+const [postStats, leadStats, recentPosts, recentLeads] = await Promise.all([
+  db
+    .prepare(
+      `SELECT
+         COUNT(*) AS total,
+         SUM(CASE WHEN (status = 'published' OR (status = 'scheduled' AND scheduled_at IS NOT NULL AND scheduled_at <= datetime('now'))) AND length(trim(content)) > 0 THEN 1 ELSE 0 END) AS published,
+         SUM(CASE WHEN status = 'published' AND length(trim(content)) = 0 THEN 1 ELSE 0 END) AS redirected,
+         SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) AS drafts,
+         SUM(CASE WHEN status = 'scheduled' AND (scheduled_at IS NULL OR scheduled_at > datetime('now')) THEN 1 ELSE 0 END) AS scheduled,
+         COALESCE(SUM(views), 0) AS views
+       FROM posts`,
+    )
+    .first<{ total: number; published: number; redirected: number; drafts: number; scheduled: number; views: number }>(),
+  db
+    .prepare(
+      `SELECT
+         COUNT(*) AS total,
+         SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS fresh,
+         SUM(CASE WHEN created_at >= datetime('now', '-7 days') THEN 1 ELSE 0 END) AS week
+       FROM leads`,
+    )
+    .first<{ total: number; fresh: number; week: number }>(),
+  db
+    .prepare(
+      `SELECT id, title, slug, status, category, updated_at, views
+       FROM posts
+       WHERE length(trim(content)) > 0
+       ORDER BY updated_at DESC LIMIT 5`,
+    )
+    .all<{ id: number; title: string; slug: string; status: string; category: string; updated_at: string; views: number }>(),
+  db
+    .prepare(
+      `SELECT id, name, phone, program, status, created_at
+       FROM leads ORDER BY created_at DESC LIMIT 5`,
+    )
+    .all<{ id: number; name: string; phone: string; program: string | null; status: string; created_at: string }>(),
+]);
+
+/*
+ * `status = 'published'` alone is a misleading number: 145 of those rows were
+ * emptied when duplicate articles were merged and now exist only as 301 targets.
+ * Counting them as "published articles" made the editor team report that the
+ * sitemap was missing 145 articles — it is not. Show the two groups separately.
+ */
+const cards = [
+  { label: 'Artikel aktif', value: postStats?.published ?? 0, icon: 'file-text', accent: 'bg-brand-50 text-brand-600' },
+  { label: 'Dialihkan (301)', value: postStats?.redirected ?? 0, icon: 'check-circle', accent: 'bg-teal-500/10 text-teal-600' },
+  { label: 'Draf', value: postStats?.drafts ?? 0, icon: 'edit', accent: 'bg-crimson-500/12 text-crimson-600' },
+  { label: 'Dijadwalkan', value: postStats?.scheduled ?? 0, icon: 'clock', accent: 'bg-navy-900/8 text-navy-800' },
+  { label: 'Pendaftar baru', value: leadStats?.fresh ?? 0, icon: 'inbox', accent: 'bg-navy-900/8 text-navy-800' },
+];
+
+const statusChip: Record<string, string> = {
+  published: 'chip-teal',
+  draft: 'chip-crimson',
+  new: 'chip-blue',
+  contacted: 'chip-crimson',
+  enrolled: 'chip-teal',
+  archived: 'bg-line text-muted',
+};
+---
+
+<AdminLayout title="Dashboard" active="dashboard" heading="Dashboard" description="Ringkasan konten dan pendaftar">
+  <div class="space-y-5">
+    <!-- Stats -->
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      {cards.map((card) => (
+        <div class="rounded-2xl border border-line bg-white p-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-muted">{card.label}</p>
+              <p class="mt-2 text-3xl font-extrabold text-navy-900">{card.value}</p>
+            </div>
+            <span class:list={['inline-flex h-10 w-10 items-center justify-center rounded-xl', card.accent]}>
+              <Icon name={card.icon} size={19} />
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <p class="px-1 text-[11px] leading-relaxed text-muted">
+      <strong>Artikel aktif</strong> adalah artikel yang bisa dibaca pengunjung dan masuk sitemap.
+      <strong>Dialihkan (301)</strong> adalah sisa artikel duplikat yang sudah digabung: isinya dikosongkan
+      dan URL-nya dialihkan ke versi kanonik, jadi sengaja <em>tidak</em> dimasukkan ke sitemap.
+      Total baris di database: {postStats?.total ?? 0}. <strong>Dijadwalkan</strong> menghitung yang masih
+      menunggu waktunya; setelah waktunya lewat artikel otomatis tampil dan dihitung sebagai artikel aktif.
+    </p>
+
+    <!-- Quick actions -->
+    <div class="grid gap-3 sm:grid-cols-3">
+      <a href="/admin/posts/new" class="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white">
+          <Icon name="plus" size={19} />
+        </span>
+        <div>
+          <p class="text-sm font-bold text-navy-900">Tulis artikel baru</p>
+          <p class="text-[11px] text-muted">Mulai dari draf kosong</p>
+        </div>
+      </a>
+      <a href="/admin/media" class="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cream text-navy-800">
+          <Icon name="image" size={19} />
+        </span>
+        <div>
+          <p class="text-sm font-bold text-navy-900">Kelola media</p>
+          <p class="text-[11px] text-muted">Gambar di ImageKit</p>
+        </div>
+      </a>
+      <a href="/admin/leads" class="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cream text-navy-800">
+          <Icon name="inbox" size={19} />
+        </span>
+        <div>
+          <p class="text-sm font-bold text-navy-900">Pendaftar</p>
+          <p class="text-[11px] text-muted">{leadStats?.week ?? 0} masuk minggu ini</p>
+        </div>
+      </a>
+    </div>
+
+    <div class="grid gap-5 lg:grid-cols-2">
+      <!-- Recent posts -->
+      <div class="rounded-2xl border border-line bg-white">
+        <div class="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 class="text-sm font-extrabold text-navy-900">Artikel terbaru</h2>
+          <a href="/admin/posts" class="text-xs font-bold text-brand-600 hover:underline">Lihat semua</a>
+        </div>
+
+        {recentPosts.results.length === 0 ? (
+          <div class="px-5 py-10 text-center">
+            <Icon name="file-text" size={28} class="mx-auto text-muted/40" />
+            <p class="mt-2 text-xs text-muted">Belum ada artikel.</p>
+            <a href="/admin/posts/new" class="btn btn-primary btn-sm mt-3">Tulis artikel</a>
+          </div>
+        ) : (
+          <ul class="divide-y divide-line">
+            {recentPosts.results.map((post) => (
+              <li>
+                <a href={`/admin/posts/${post.id}`} class="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-cream/50">
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-semibold text-navy-900">{post.title}</p>
+                    <p class="mt-0.5 text-[11px] text-muted">
+                      {post.category} · diperbarui {formatDateShort(post.updated_at)}
+                    </p>
+                  </div>
+                  <span class:list={['chip shrink-0', statusChip[post.status] ?? 'chip-blue']}>
+                    {post.status === 'published' ? 'Terbit' : 'Draf'}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <!-- Recent leads -->
+      <div class="rounded-2xl border border-line bg-white">
+        <div class="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 class="text-sm font-extrabold text-navy-900">Pendaftar terbaru</h2>
+          <a href="/admin/leads" class="text-xs font-bold text-brand-600 hover:underline">Lihat semua</a>
+        </div>
+
+        {recentLeads.results.length === 0 ? (
+          <div class="px-5 py-10 text-center">
+            <Icon name="inbox" size={28} class="mx-auto text-muted/40" />
+            <p class="mt-2 text-xs text-muted">Belum ada pendaftar.</p>
+          </div>
+        ) : (
+          <ul class="divide-y divide-line">
+            {recentLeads.results.map((lead) => (
+              <li class="flex items-center gap-3 px-5 py-3.5">
+                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream text-xs font-extrabold text-navy-900">
+                  {lead.name.slice(0, 1).toUpperCase()}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-semibold text-navy-900">{lead.name}</p>
+                  <p class="truncate text-[11px] text-muted">
+                    {lead.phone}{lead.program ? ` · ${lead.program}` : ''}
+                  </p>
+                </div>
+                <a
+                  href={`https://wa.me/${lead.phone.replace(/[^\d]/g, '').replace(/^0/, '62')}`}
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#25D366]/10 text-[#128C4A] transition-colors hover:bg-[#25D366] hover:text-white"
+                  aria-label={`Chat ${lead.name}`}
+                >
+                  <Icon name="whatsapp" size={14} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+
+    <!-- Views -->
+    <div class="rounded-2xl border border-line bg-white p-5">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+          <Icon name="trending-up" size={19} />
+        </span>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-muted">Pembaca unik artikel</p>
+          <p class="text-xl font-extrabold text-navy-900">{(postStats?.views ?? 0).toLocaleString('id-ID')} pembaca sejak 6 Des 2026</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>

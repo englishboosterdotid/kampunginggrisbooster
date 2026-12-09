@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProgramCard from '../../components/ProgramCard.astro';
+import Icon from '../../components/Icon.astro';
+import CTA from '../../components/CTA.astro';
+import FAQ from '../../components/FAQ.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import { programs } from '../../data/programs';
+import { breadcrumbSchema } from '../../lib/seo';
+import { waLink } from '../../lib/site';
+
+const comparison = programs.map((p) => ({
+  name: p.name,
+  slug: p.slug,
+  duration: p.duration,
+  level: p.level,
+  ratio: p.ratio,
+  sessions: p.sessions,
+  price: p.price,
+}));
+
+const faqs = [
+  {
+    q: 'Bagaimana cara memilih program yang tepat?',
+    a: 'Ikuti placement test gratis terlebih dahulu. Dari hasilnya, tim akademik akan merekomendasikan program yang paling sesuai dengan level dan targetmu — tanpa paksaan untuk mengambil paket yang lebih mahal.',
+  },
+  {
+    q: 'Bisakah menggabungkan dua program?',
+    a: 'Bisa. Banyak peserta menggabungkan Speaking Intensive pagi dengan Grammar Fundamental sore. Kami memberikan potongan biaya untuk paket kombinasi.',
+  },
+  {
+    q: 'Apakah kelas tersedia setiap bulan?',
+    a: 'Ya. Pembukaan kelas baru dilakukan setiap dua minggu. Untuk periode liburan sekolah dan menjelang tes beasiswa, kursi cepat penuh sehingga disarankan mendaftar lebih awal.',
+  },
+];
+---
+
+<BaseLayout
+  title="Program Kursus Bahasa Inggris — Speaking, IELTS, TOEFL"
+  description="Enam program kursus bahasa Inggris di Kampung Inggris Pare: Speaking Intensive, Grammar, IELTS, TOEFL ITP, English for Kids, dan Business English. Bandingkan durasi, level, dan biaya."
+  path="/program"
+  schema={[breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Program', path: '/program' }])]}
+  image="/images/og-default.jpg"
+>
+  <PageHero
+    eyebrow="Program Kursus"
+    title="Enam program, satu tujuan: kamu bisa"
+    description="Setiap program punya target capaian yang jelas. Pilih yang paling dekat dengan kebutuhanmu — atau konsultasikan dulu, gratis."
+    crumbs={[{ name: 'Program', path: '/program' }]}
+  >
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <a href={waLink('Halo, saya ingin konsultasi memilih program kursus.')} target="_blank" rel="noopener" class="btn btn-primary">
+        <Icon name="whatsapp" size={17} />
+        Konsultasi Program
+      </a>
+      <a href="#bandingkan" class="btn btn-outline">
+        Bandingkan program
+        <Icon name="chevron-down" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="container-x py-16 sm:py-20">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {programs.map((program, i) => (
+        <ProgramCard program={program} index={i} />
+      ))}
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section id="bandingkan" class="bg-cream py-16 sm:py-20">
+    <div class="container-x">
+      <SectionHeading
+        eyebrow="Perbandingan"
+        title="Bandingkan semua program"
+        description="Durasi, level, rasio kelas, dan biaya dalam satu tampilan."
+      />
+
+      <div class="mt-10 overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[720px] text-left text-sm">
+            <caption class="sr-only">Perbandingan program kursus English Booster</caption>
+            <thead>
+              <tr class="border-b border-line bg-cream/70 text-xs uppercase tracking-wide text-muted">
+                <th scope="col" class="px-5 py-4 font-bold">Program</th>
+                <th scope="col" class="px-5 py-4 font-bold">Durasi</th>
+                <th scope="col" class="px-5 py-4 font-bold">Level</th>
+                <th scope="col" class="px-5 py-4 font-bold">Rasio</th>
+                <th scope="col" class="px-5 py-4 font-bold">Sesi</th>
+                <th scope="col" class="px-5 py-4 font-bold">Biaya</th>
+                <th scope="col" class="px-5 py-4 font-bold"><span class="sr-only">Aksi</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              {comparison.map((row) => (
+                <tr class="transition-colors hover:bg-cream/50">
+                  <th scope="row" class="px-5 py-4 font-bold text-navy-900">{row.name}</th>
+                  <td class="px-5 py-4 text-muted">{row.duration}</td>
+                  <td class="px-5 py-4 text-muted">{row.level}</td>
+                  <td class="px-5 py-4 text-muted">{row.ratio}</td>
+                  <td class="px-5 py-4 text-muted">{row.sessions}</td>
+                  <td class="px-5 py-4 font-bold text-navy-900">{row.price}</td>
+                  <td class="px-5 py-4">
+                    <a
+                      href={`/program/${row.slug}`}
+                      class="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold text-brand-600 hover:text-brand-700"
+                    >
+                      Detail
+                      <Icon name="arrow-right" size={13} />
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="mt-4 text-center text-xs text-muted">
+        * Biaya belum termasuk akomodasi asrama. Tersedia paket kombinasi dengan potongan hingga 15%.
+      </p>
+    </div>
+  </section>
+
+  <!-- Included -->
+  <section class="container-x py-16 sm:py-20">
+    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <div>
+        <SectionHeading
+          eyebrow="Sudah Termasuk"
+          title="Yang kamu dapat di setiap program"
+          align="left"
+          description="Tidak ada biaya tersembunyi. Semua ini sudah termasuk dalam biaya program."
+        />
+      </div>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {[
+          'Placement test & konsultasi awal',
+          'Modul belajar cetak',
+          'Sertifikat kompetensi',
+          'Evaluasi progres mingguan',
+          'Akses English area 24 jam',
+          'Grup WhatsApp alumni',
+          'Rekaman sesi speaking',
+          'Konsultasi rencana belajar lanjutan',
+        ].map((item) => (
+          <li class="flex items-start gap-3 rounded-xl border border-line bg-white p-4 text-sm">
+            <Icon name="check-circle" size={18} class="mt-0.5 shrink-0 text-teal-500" />
+            <span class="font-medium text-navy-800">{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container-x pb-16 sm:pb-20">
+    <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <SectionHeading
+          eyebrow="FAQ Program"
+          title="Pertanyaan seputar program"
+          align="left"
+        />
+      </div>
+      <FAQ items={faqs} />
+    </div>
+  </section>
+
+  <CTA
+    title="Belum yakin pilih program yang mana?"
+    description="Ceritakan targetmu — 5 menit konsultasi bisa menghemat berminggu-minggu belajar yang salah arah."
+    primaryLabel="Konsultasi Gratis"
+    secondaryLabel="Lihat Jadwal Kelas"
+    secondaryHref="/kontak"
+  />
+</BaseLayout>

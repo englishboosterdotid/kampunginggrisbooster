@@ -1,0 +1,180 @@
+---
+export const prerender = false;
+
+import Logo from '../../components/Logo.astro';
+import Icon from '../../components/Icon.astro';
+import PasswordField from '../../components/admin/PasswordField.astro';
+import { site } from '../../lib/site';
+import { SITE_CSS } from '../../lib/css-manifest';
+
+/**
+ * Sanitise the post-login target.
+ * - must be a local absolute path (blocks open redirects like //evil.com)
+ * - must not point back at the login page (that is what caused the redirect loop)
+ */
+function safeNext(raw: string | null): string {
+  if (!raw) return '/admin';
+  const value = raw.trim();
+  if (!value.startsWith('/') || value.startsWith('//')) return '/admin';
+  const pathOnly = value.split('?')[0].replace(/\/+$/, '');
+  if (pathOnly === '/admin/login') return '/admin';
+  return value;
+}
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+const setupMode = Astro.url.searchParams.get('setup') === '1';
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Masuk · Admin {site.name}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="stylesheet" href={SITE_CSS} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="min-h-screen bg-navy-900">
+    <div class="pointer-events-none fixed inset-0 grid-pattern opacity-60" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none fixed -right-32 -top-32 h-[30rem] w-[30rem] rounded-full opacity-25 blur-3xl"
+      style="background: radial-gradient(circle, #2563EB, transparent 70%)"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none fixed -bottom-40 -left-24 h-[26rem] w-[26rem] rounded-full opacity-20 blur-3xl"
+      style="background: radial-gradient(circle, #FFB020, transparent 70%)"
+      aria-hidden="true"
+    ></div>
+
+    <main class="relative flex min-h-screen items-center justify-center px-5 py-12">
+      <div class="w-full max-w-[420px]">
+        <div class="mb-8 text-center">
+          <div class="inline-flex">
+            <Logo size="lg" height={56} />
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white p-7 shadow-2xl sm:p-8">
+          <h1 class="text-xl font-extrabold text-navy-900">Masuk ke Panel Admin</h1>
+          <p class="mt-1.5 text-sm text-muted">
+            Kelola artikel blog, media, dan pendaftar English Booster.
+          </p>
+
+          <form id="login-form" class="mt-6 space-y-4" data-next={next}>
+            <div>
+              <label for="email" class="mb-1.5 block text-xs font-bold text-navy-900">Email</label>
+              <div class="relative">
+                <Icon name="mail" size={16} class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="username"
+                  placeholder="admin@kampunginggrisbooster.com"
+                  class="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-3.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                />
+              </div>
+            </div>
+
+            <PasswordField
+              id="password"
+              label="Kata sandi"
+              icon="shield"
+              autocomplete="current-password"
+              required={true}
+            />
+
+            <div id="login-error" class="hidden rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary w-full">
+              Masuk
+              <Icon name="arrow-right" size={16} />
+            </button>
+          </form>
+
+          <div class="mt-6 border-t border-line pt-5">
+            <details class="text-xs text-muted">
+              <summary class="cursor-pointer font-semibold text-navy-800 hover:text-brand-600">
+                Belum punya akun admin?
+              </summary>
+              <div class="mt-3 space-y-2 leading-relaxed">
+                <p>
+                  Buat admin pertama melalui endpoint setup (hanya sekali, saat tabel user masih kosong):
+                </p>
+                <pre class="overflow-x-auto rounded-lg bg-navy-900 p-3 text-[11px] text-white/80"><code>curl -X POST {Astro.url.origin}/api/setup \
+  -H "content-type: application/json" \
+  -d '&#123;"token":"SETUP_TOKEN","email":"admin@domain.com","password":"minimal10karakter"&#125;'</code></pre>
+                <p>Atau jalankan <code class="rounded bg-cream px-1 py-0.5 font-semibold text-navy-900">npm run db:seed</code> secara lokal.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <p class="mt-6 text-center text-xs text-white/40">
+          <a href="/" class="transition-colors hover:text-white/70">← Kembali ke website</a>
+        </p>
+      </div>
+    </main>
+
+    <script is:inline>
+      const form = document.getElementById('login-form');
+      const errorBox = document.getElementById('login-error');
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox?.classList.add('hidden');
+
+        const btn = form.querySelector('button[type="submit"]');
+        const data = new FormData(form);
+
+        if (btn) {
+          btn.disabled = true;
+          btn.dataset.original = btn.innerHTML;
+          btn.innerHTML = 'Memeriksa…';
+        }
+
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              email: data.get('email'),
+              password: data.get('password'),
+            }),
+          });
+          const json = await res.json();
+
+          if (!res.ok) {
+            if (errorBox) {
+              errorBox.textContent = json.error ?? 'Gagal masuk.';
+              errorBox.classList.remove('hidden');
+            }
+            return;
+          }
+
+          window.location.href = form.dataset.next || '/admin';
+        } catch {
+          if (errorBox) {
+            errorBox.textContent = 'Koneksi gagal. Coba lagi.';
+            errorBox.classList.remove('hidden');
+          }
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            if (btn.dataset.original) btn.innerHTML = btn.dataset.original;
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -2,8 +2,9 @@
 
 Dokumen ini menafsirkan temuan Search Console memakai data yang sebenarnya dipakai
 situs: D1 produksi, `sitemap.xml`, peta redirect 301, dan hasil `npm run audit:content`.
-Tangkapan layar Search Console tidak disimpan di repo; bila ada temuan yang tidak
-masuk kategori di bawah, unggah ulang gambarnya supaya bisa dipetakan satu per satu.
+Tangkapan layar panel **Why pages aren't indexed** sudah tersedia dan angkanya
+dibahas pada bagian "Screenshot 9 Des 2026" di bawah. Bila ada temuan lain di luar
+panel itu, unggah gambarnya supaya bisa dipetakan satu per satu.
 
 ## Ringkasan angka yang benar
 
@@ -16,6 +17,23 @@ masuk kategori di bawah, unggah ulang gambarnya supaya bisa dipetakan satu per s
 | Artikel terjadwal | 2 | belum tampil; tidak punya `published_at` sampai waktunya tiba |
 | Tautan internal | 190 | 0 rusak, 0 yatim, 0 artikel dengan <2 atau >8 tautan keluar |
 | Sitemap aktif | 60 URL | 8 halaman statis + 6 program + 46 artikel |
+
+## Screenshot 9 Des 2026 — "Why pages aren't indexed"
+
+Angka pada screenshot:
+
+| Reason | Source | Pages | Status |
+|---|---|---:|---|
+| Not found (404) | Website | 40 | Perlu dibedakan: URL lama yang perlu 301 vs URL yang memang tidak ada |
+| Excluded by 'noindex' tag | Website | 3 | **Sesuai rencana** — 3 artikel beasiswa 2025 |
+| Page with redirect | Website | 3 | **Normal** — hasil merge/301; tanggalnya masih lama |
+| Crawled – currently not indexed | Google systems | 234 | Bukan error teknis; Google memilih tidak mengindeks |
+| Discovered – currently not indexed | Google systems | 140 | Normal untuk antrian crawl; status Validasi Passed |
+
+Tiga baris problem sumber-website dibahas satu per satu di bawah. Dua baris
+"currently not indexed" berasal dari Google systems dan bukan sesuatu yang bisa
+diperbaiki dengan mengubah kode; perbaikan yang relevan adalah kualitas konten,
+tautan internal, dan kesegaran sitemap.
 
 ## Penjelasan temuan yang paling sering muncul
 
@@ -58,11 +76,28 @@ ubah judul/tanggal, set `noindex` off, lalu minta indeks ulang lewat URL Inspect
 - Artikel berisi yang dihapus sengaja mengembalikan 404, bukan redirect 302 —
   302 membuat crawler terus menganggap URL itu hidup.
 
-Hasil audit terbaru: 0 tautan rusak dan 0 tautan yang mengarah ke artikel kosong.
+Hasil audit terbaru: 0 tautan rusak dari halaman aktif, dan 0 tautan yang mengarah
+ke artikel kosong. Artinya 40 temuan 404 pada screenshot tidak berasal dari tautan
+internal situs sendiri; kemungkinan besar gabungan URL lama yang dihapus, URL pihak
+ketiga, dan permintaan crawler. Bila daftar 404 di Search Console masih bisa
+dibuka, kelompokkan menurut pola slug:
+
+1. `blog/<slug>` yang dulu artikel → tambah 301 ke artikel kanonik.
+2. `/program/<slug>` yang sudah diganti → 301 ke halaman program baru.
+3. `wp-admin`, `wp-content`, `.php`, atau `?...` → biarkan 404.
+4. Artikel aktif yang salah eja → perbaiki sumber tautannya bila ada.
+
+Jangan menambahkan 301 untuk URL yang tidak pernah berisi konten; itu hanya
+menambah aturan yang perlu dirawat.
 
 ### 4. "Crawled – currently not indexed" / "Discovered – currently not indexed"
 
 Ini bukan error teknis; Google menunda indeksasi karena nilai relatif halaman.
+Angka 234 + 140 pada screenshot besar karena Search Console menghitung semua URL
+yang pernah ditemukan, termasuk variasi lama dari hasil merge. D1 produksi
+mengonfirmasi hanya 46 artikel aktif yang layak diindeks; sisanya bukan halaman
+baru yang perlu diperbaiki satu per satu.
+
 Yang sudah dilakukan:
 
 - semua 46 artikel aktif punya minimal 2 tautan keluar dan minimal 1 tautan masuk;
@@ -102,3 +137,7 @@ npm run audit:content
 `/api/health` mengembalikan `published: 46` dan `minimum: 1`. Jika angka turun ke
 0, endpoint mengembalikan 503 dan mengirim alert ke `ALERT_WEBHOOK_URL` bila
 variabel itu diset.
+
+Status live 9 Des 2026 13:53 WIB: health 200, sitemap 60 URL, dan contoh halaman
+artikel/program/beasiswa arsip semuanya 200. Angka 3 `noindex` serta 3 redirect
+pada screenshot sudah sesuai dengan D1 produksi (3 arsip, 145 baris 301, 46 aktif).

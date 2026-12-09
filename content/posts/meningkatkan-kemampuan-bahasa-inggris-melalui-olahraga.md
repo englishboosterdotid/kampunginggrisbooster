@@ -74,3 +74,7 @@ Banyak siswa di Pare mencapai kemajuan besar di kelas tetapi kembali ke kebiasaa
 Kalau Anda ingin memperkuat bagian berbicara secara lebih terarah, ada [menguasai speaking di Kampung Inggris Pare](/blog/menguasai-speaking-di-kampung-inggris-pare-strategi-efektif-untuk-meningkatkan-k) dan [tips berbicara tanpa partner](/blog/cara-meningkatkan-speaking-tanpa-partner).
 
 Dan kalau Anda ingin melihat aktivitas lain yang bisa dilakukan di Pare selain belajar, ada [apa yang bisa Anda lakukan selain belajar di Kampung Inggris Pare](/blog/berkunjung-ke-kampung-inggris-pare-apa-yang-bisa-anda-lakukan-selain-belajar-bah).
+
+## Bacaan lanjutan
+
+Supaya kosakatanya langsung pakai, baca juga [istilah olahraga dalam bahasa Inggris untuk percakapan](/blog/istilah-olahraga-dalam-bahasa-inggris-untuk-percakapan).

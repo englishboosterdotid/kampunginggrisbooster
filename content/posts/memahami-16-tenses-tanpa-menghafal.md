@@ -105,3 +105,7 @@ Dengan latihan terarah 20–30 menit sehari, Anda bisa memakai simple dan contin
 Yang tidak realistis adalah mengharapkan penguasaan sempurna. Penutur asli pun sesekali keliru. Target yang berguna bukan "tidak pernah salah", melainkan "bisa menyampaikan maksud dengan tepat".
 
 Untuk melatih penggunaan tense dalam percakapan nyata, ada [menguasai speaking di Kampung Inggris Pare](/blog/menguasai-speaking-di-kampung-inggris-pare-strategi-efektif-untuk-meningkatkan-k) dan [contoh schedule kegiatan sehari-hari dalam bahasa Inggris](/blog/contoh-schedule-kegiatan-sehari-hari-dalam-bahasa-inggris) yang memakai present simple secara konsisten.
+
+## Bacaan lanjutan
+
+Setelah peta ini mudah dibaca, [Grammar Fundamental](/program/grammar-fundamental) membantu melatih pola yang sama sampai otomatis dalam kalimat.

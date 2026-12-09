@@ -90,3 +90,7 @@ Kalau Anda baru mulai dan belum tahu harus mulai dari kata apa, ada [panduan len
 Dan kalau Anda ingin kosakata yang langsung terpakai dalam percakapan, lihat [kosakata bahasa Inggris yang sering digunakan dalam percakapan](/blog/kosakata-bahasa-inggris-yang-sering-digunakan-dalam-percakapan).
 
 Bagi yang belajar di Pare, lingkungannya adalah alat bantu terbaik: kata yang Anda pelajari pagi bisa langsung Anda pakai sore harinya di asrama. Itu pengulangan berjarak yang terjadi secara alami—gratis, dan lebih efektif daripada jadwal mana pun.
+
+## Bacaan lanjutan
+
+Kesalahan yang paling sering muncul setelah itu ada di [kesalahan umum penggunaan kosakata](/blog/kesalahan-umum-dalam-menggunakan-kosakata-bahasa-inggris-dan-cara-menghindarinya).

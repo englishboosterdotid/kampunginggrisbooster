@@ -89,3 +89,9 @@ Jawaban atas empat pertanyaan ini lebih menentukan hasil Anda daripada nama prog
 Program di Pare pada dasarnya ada empat jenis: percakapan, grammar, persiapan tes, dan program khusus—dengan "intensif" sebagai penanda jumlah jam, bukan materi. Salah memilih jenis adalah pemborosan terbesar, lebih besar daripada selisih biaya antarprogram.
 
 Tentukan dulu bukti keberhasilan yang Anda kejar, lalu pilih jenis program yang mengukur hal itu. Kalau masih ragu soal tempatnya, ada [panduan lengkap mengenal Kampung Inggris Pare](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).
+
+## Bacaan lanjutan
+
+Sebelum memilih kelas, pahami dulu nilai [sertifikat resmi dari Kampung Inggris Pare](/blog/dapatkan-sertifikat-resmi-dari-kampung-inggris-pare-dan-tingkatkan-kualifikasi-a) jika dokumen menjadi bagian dari tujuanmu.
+
+Kalau fokus utamamu berbicara, [Speaking Intensive](/program/speaking-intensive) adalah kelas yang paling langsung menjawab kebutuhan itu.

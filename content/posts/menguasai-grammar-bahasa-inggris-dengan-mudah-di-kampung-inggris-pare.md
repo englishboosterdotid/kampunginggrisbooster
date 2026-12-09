@@ -72,3 +72,7 @@ Yang tidak realistis adalah mengharapkan grammar sempurna dalam dua minggu. Gram
 Untuk melihat bagaimana grammar dikaitkan dengan kemampuan berbicara secara keseluruhan, ada [mengenal sistem belajar di Kampung Inggris Pare](/blog/mengenal-sistem-belajar-di-kampung-inggris-pare-yang-membuat-anda-cepat-fasih).
 
 Dan kalau Anda mempertimbangkan program yang tepat untuk memperbaiki grammar, [mengenal program kursus yang ditawarkan di Kampung Inggris Pare](/blog/mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare) menjelaskan perbedaan program grammar murni dan program yang menggabungkannya dengan speaking.
+
+## Bacaan lanjutan
+
+Untuk memperkuat fondasi ini dengan latihan terarah, lihat [Grammar Fundamental](/program/grammar-fundamental).

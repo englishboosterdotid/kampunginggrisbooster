@@ -79,3 +79,9 @@ IELTS menuntut kombinasi kemampuan bahasa dan strategi ujian, dan keduanya lebih
 Untuk gambaran program persiapan ujian, ada [persiapkan diri Anda untuk IELTS atau TOEFL dengan kursus di Kampung Inggris Pare](/blog/persiapkan-diri-anda-untuk-ielts-atau-toefl-dengan-kursus-di-kampung-inggris-par). Pastikan lembaga yang Anda pilih memang menyiapkan ujian ini—tidak semua program di Pare melakukannya.
 
 Dan kalau kemampuan berbicara Anda yang paling perlu diperkuat, ada [menguasai speaking di Kampung Inggris Pare](/blog/menguasai-speaking-di-kampung-inggris-pare-strategi-efektif-untuk-meningkatkan-k).
+
+## Bacaan lanjutan
+
+Saat mulai berlatih, [IELTS Preparation](/program/ielts-preparation) bisa membantu menyusun target band score dan jadwal latihan yang terukur.
+
+Kalau kamu juga menyiapkan TOEFL, [strategi listening TOEFL ITP untuk pemula](/blog/strategi-listening-toefl-itp-untuk-pemula) menjelaskan teknik yang berbeda dari IELTS.

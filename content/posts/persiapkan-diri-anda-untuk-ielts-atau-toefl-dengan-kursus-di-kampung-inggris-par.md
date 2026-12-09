@@ -79,3 +79,9 @@ Ini penting karena banyak orang membuang uang untuk program persiapan tes padaha
 Persiapan IELTS dan TOEFL bukan soal belajar bahasa Inggris secara umum, tapi menguasai format dan strategi tes tertentu. Langkah pertamanya adalah memastikan tes mana yang benar-benar dibutuhkan, lalu berlatih keempat komponen—terutama writing dan speaking, yang paling sering diabaikan karena paling sulit dinilai sendiri.
 
 Kalau Anda mempertimbangkan program di Pare, pastikan materinya sesuai jenis tes Anda dan ada umpan balik untuk tulisan. Untuk gambaran biaya, lihat [berapa biaya belajar di Kampung Inggris Pare](/blog/berapa-biaya-belajar-di-kampung-inggris-pare-simak-rinciannya-di-sini).
+
+## Bacaan lanjutan
+
+Sebelum masuk kelas, baca dulu [strategi listening TOEFL ITP untuk pemula](/blog/strategi-listening-toefl-itp-untuk-pemula) agar kamu tahu bagian mana yang paling sering menyulitkan.
+
+Untuk jalur IELTS, lihat [IELTS Preparation](/program/ielts-preparation) jika kamu ingin target band score yang terukur.

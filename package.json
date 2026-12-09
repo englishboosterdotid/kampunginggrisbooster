@@ -8,6 +8,8 @@
     "css:build": "node scripts/css-build.mjs",
     "images:build": "node scripts/images-build.mjs",
     "links:suggest": "node scripts/suggest-links.mjs",
+    "links:apply": "node scripts/apply-priority-links.mjs",
+    "content:sync:files": "node scripts/sync-files-from-d1.mjs",
     "build": "node scripts/images-build.mjs && node scripts/css-build.mjs && node scripts/clean-vite-cache.mjs && astro build && node scripts/check-css.mjs",
     "css:check": "node scripts/check-css.mjs",
     "clean:cache": "node scripts/clean-vite-cache.mjs",

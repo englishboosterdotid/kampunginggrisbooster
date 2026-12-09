@@ -104,6 +104,10 @@ export function validatePostInput(
    */
   let scheduledAt: string | null = null;
   if (status === 'scheduled') {
+    /* Ignore any published_at the editor form may still carry. A scheduled article
+     * owns its date in `scheduled_at` only; published_at is written by
+     * settleScheduled() when the article actually goes live. */
+    publishedAt = null;
     const rawScheduled = str(raw.scheduled_at, 40);
     const d = rawScheduled ? new Date(rawScheduled) : new Date(NaN);
     if (Number.isNaN(d.getTime())) {

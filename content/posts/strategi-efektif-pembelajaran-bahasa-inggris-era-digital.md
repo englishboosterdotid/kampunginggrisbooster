@@ -90,3 +90,9 @@ Dan untuk sisi produksi yang sering terlewat, [menguasai speaking di Kampung Ing
 Era digital membuat **input** menjadi sangat mudah dan murah. Itu keuntungan nyata, dan Anda sebaiknya memanfaatkannya sebaik mungkin.
 
 Tetapi era digital tidak membuat **produksi** menjadi mudah. Berbicara masih menuntut keberanian, kesalahan, dan orang sungguhan yang menunggu jawaban Anda. Tidak ada aplikasi yang bisa menggantikan itu, karena bagian tersulit dari berbicara bukanlah pengetahuan—melainkan keberanian.
+
+## Bacaan lanjutan
+
+Versi yang lebih spesifik untuk lensa kampung Inggris ada di [keuntungan kursus bahasa Inggris di era digital](/blog/keuntungan-mengikuti-kursus-bahasa-inggris-di-kampung-inggris-pare-di-era-digita).
+
+Ingin membandingkan kelasnya? Lihat [daftar program English Booster](/program).

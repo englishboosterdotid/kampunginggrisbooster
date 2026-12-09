@@ -92,3 +92,7 @@ Beberapa cara yang praktis:
 Untuk memilih program yang tepat sebelum memikirkan harga, ada [cara memilih kursus di Kampung Inggris Pare yang tepat sesuai kebutuhan Anda](/blog/cara-memilih-kursus-di-kampung-inggris-pare-yang-tepat-sesuai-kebutuhan-anda) dan [mengenal program kursus yang ditawarkan di Kampung Inggris Pare](/blog/mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare).
 
 Dan kalau Anda perlu memastikan apa saja yang harus dibawa agar tidak perlu membeli tambahan di Pare, ada [panduan mendaftar kursus di Kampung Inggris Pare langkah demi langkah](/blog/panduan-mendaftar-kursus-di-kampung-inggris-pare-langkah-demi-langkah).
+
+## Bacaan lanjutan
+
+Harga lebih mudah dinilai setelah kamu melihat [daftar program English Booster](/program) dan menyesuaikannya dengan targetmu.

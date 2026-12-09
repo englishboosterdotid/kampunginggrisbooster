@@ -75,3 +75,7 @@ Untuk tujuan itu, membaca nyaring sangat efektif, karena masalah utamanya biasan
 Kalau Anda ingin memperbaiki pengucapan secara lebih terarah di lingkungan yang memaksa latihan setiap hari, ada [tempat yang tepat untuk memperbaiki pronunciation bahasa Inggris](/blog/kampung-inggris-pare-tempat-yang-tepat-untuk-memperbaiki-pronunciation-bahasa-in).
 
 Untuk sisi kelancaran berbicara secara keseluruhan, ada [menguasai speaking di Kampung Inggris Pare](/blog/menguasai-speaking-di-kampung-inggris-pare-strategi-efektif-untuk-meningkatkan-k).
+
+## Bacaan lanjutan
+
+Membaca nyaring lebih terasa manfaatnya ketika digabung dengan latihan berbicara rutin; [Speaking Intensive](/program/speaking-intensive) menyediakan ruang praktik itu dari hari pertama.

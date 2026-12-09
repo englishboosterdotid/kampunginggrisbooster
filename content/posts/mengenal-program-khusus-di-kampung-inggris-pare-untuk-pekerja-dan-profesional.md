@@ -70,3 +70,7 @@ Untuk memahami kapan datang ke Pare masuk akal, lihat [kenapa Pare jadi pilihan 
 Program untuk pekerja dan profesional berbeda dari program umum dalam empat hal: konteks materi diambil dari situasi kerja, formatnya padat karena waktu terbatas, menulis diajarkan secara spesifik, dan penekanannya pada kejelasan bukan kesempurnaan.
 
 Sebelum mendaftar, pastikan materinya benar-benar dari konteks kerja dan ada latihan menulis serta simulasi rapat. Tanpa keduanya, Anda hanya akan mengulang program umum dengan nama yang berbeda.
+
+## Bacaan lanjutan
+
+Kalau kebutuhanmu adalah email, rapat, dan presentasi kerja, [Business English](/program/business-english) membahas konteks profesional itu secara khusus.

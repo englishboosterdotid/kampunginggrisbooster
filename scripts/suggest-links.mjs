@@ -37,7 +37,7 @@ const d1Args = [
   '--command',
   `SELECT slug, title, category, tags, excerpt, published_at, views, content
      FROM posts
-    WHERE status = 'published' AND length(trim(content)) > 0`,
+    WHERE status = 'published' AND noindex = 0 AND length(trim(content)) > 0`,
 ];
 
 const out = execFileSync(process.execPath, d1Args, {

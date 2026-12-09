@@ -84,3 +84,9 @@ Kalau Anda datang ke Pare, waktu Anda mahal. Tiga hal yang layak diprioritaskan:
 Menguasai speaking bukan soal menambah kosakata atau menghafal lebih banyak aturan. Ia soal **frekuensi produksi**: berapa kali Anda benar-benar membuka mulut dan menyusun kalimat, setiap hari, selama berbulan-bulan.
 
 Empat latihan di atas—rekaman mingguan, satu struktur sampai otomatis, shadowing, dan bicara bersuara—bisa Anda mulai hari ini tanpa biaya. Yang ditawarkan Pare adalah lingkungan yang membuat keempatnya terjadi lebih sering. Untuk memahami sistemnya secara utuh, baca [sistem belajar di Kampung Inggris Pare](/blog/mengenal-sistem-belajar-di-kampung-inggris-pare-yang-membuat-anda-cepat-fasih).
+
+## Bacaan lanjutan
+
+Strategi ini paling cepat berubah hasilnya saat praktik dibimbing; lihat [Speaking Intensive](/program/speaking-intensive) untuk latihan dengan koreksi langsung.
+
+Perhatikan juga [tempat yang tepat untuk memperbaiki pronunciation](/blog/kampung-inggris-pare-tempat-yang-tepat-untuk-memperbaiki-pronunciation-bahasa-in) agar kejelasan ucapan ikut naik.

@@ -96,3 +96,9 @@ Satu hal yang jarang disarankan tapi penting: **pada hari pertama, langsung bica
 Mendaftar kursus di Pare mengikuti urutan yang masuk akal: tentukan target, tentukan durasi, pilih lembaga dengan empat pertanyaan, konfirmasi kursi, amankan tempat tinggal, siapkan dokumen, atur perjalanan, lalu datang lebih awal di hari pertama.
 
 Yang paling menentukan hasil bukan langkah 4 sampai 8, melainkan langkah 1 dan 2. Target yang jelas dan durasi yang realistis akan menghemat lebih banyak waktu dan uang daripada trik apa pun saat mendaftar. Untuk gambaran menyeluruh, baca [panduan lengkap mengenal Kampung Inggris Pare untuk pemula](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).
+
+## Bacaan lanjutan
+
+Sebelum mendaftar, samakan dulu tujuanmu dengan [rencana belajar yang tepat](/blog/rencana-belajar-bahasa-inggris-yang-tepat-di-kampung-inggris-pare-untuk-anda).
+
+Pilihan kelasnya bisa dibandingkan di [daftar program English Booster](/program).

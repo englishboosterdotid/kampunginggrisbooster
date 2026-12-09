@@ -64,3 +64,7 @@ Panduan lengkapnya ada di [cara memilih kursus di Kampung Inggris Pare](/blog/ca
 Kampung Inggris Pare jadi pilihan utama bukan karena satu keajaiban, tapi karena kombinasi yang sulit ditiru: ekosistem ratusan lembaga, lingkungan yang memaksa praktik, program intensif, dan biaya hidup murah. Kalau Anda bisa memanfaatkan keempatnya sekaligus, hasilnya sulit disaingi tempat lain.
 
 Tapi kalau waktu Anda terbatas atau kebutuhan Anda sangat spesifik, jujurlah pada diri sendiri—tempat lain mungkin lebih tepat. Untuk gambaran menyeluruh sebelum memutuskan, ada [panduan lengkap mengenal Kampung Inggris Pare untuk pemula](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).
+
+## Bacaan lanjutan
+
+Untuk gambaran hasil yang bisa kamu capai, baca [menguasai bahasa Inggris dengan cepat di Kampung Inggris](/blog/menguasai-bahasa-inggris-dengan-cepat-di-kampung-inggris).

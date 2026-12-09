@@ -805,6 +805,9 @@ dan disembunyikan dari keyboard (`tabindex="-1"`) saat tidak terlihat. Menghorma
 | `npm run og:test` | Uji buat 5 kartu saja, untuk cek tampilan sebelum semua |
 | `npm run import:live` | Pratinjau impor CSV (tanpa menulis) |
 | `npm run import:live:write` | Tulis manifest CSV ke `scripts/content/live-contents.json` |
+| `npm run links:suggest` | Buat peta tautan internal dari 46 artikel yang bisa diindeks |
+| `npm run links:apply -- --dry` | Pratinjau penerapan tautan prioritas (tanpa `--dry` = tulis ke D1) |
+| `npm run content:sync:files` | Samakan `content/posts/*.md` dengan isi D1 setelah edit di admin |
 | `npm run seo:audit` | Audit SEO semua halaman (butuh situs berjalan) |
 | `npm run cf-typegen` | Generate tipe binding Cloudflare |
 
@@ -829,5 +832,26 @@ npm run setup:domain:check            # status domain harus "active"
 ```
 
 ---
+
+### Monitoring & alert
+
+Satu endpoint untuk dipantau: `https://kampunginggrisbooster.com/api/health`.
+Balas `200` bila Worker hidup, D1 bisa dibaca, dan jumlah artikel publik tidak
+kosong. Balas `503` bila database mati atau jumlah artikel turun di bawah
+`HEALTH_MIN_PUBLISHED`.
+
+Untuk mengirim notifikasi ke Slack/Discord (opsional):
+
+```bash
+npx wrangler pages secret put ALERT_WEBHOOK_URL --project-name english-booster
+```
+
+Variabel ini dipakai dua tempat:
+
+- `src/middleware.ts` — exception dan respons 5xx;
+- `src/pages/api/health.ts` — D1 mati atau jumlah artikel di bawah batas.
+
+Webhook menerima JSON `{ text, event, path, ...detail }`. Kosongkan variabel
+bila cukup mengandalkan log Worker.
 
 © English Booster. Dibangun dengan Astro + Cloudflare.

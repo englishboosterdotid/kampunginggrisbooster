@@ -100,3 +100,9 @@ Satu hal yang perlu ditegaskan: TOEFL tidak lulus hanya dengan kosakata. Reading
 Kosakata adalah bahan bakar, bukan mesin. Kalau Anda ingin gambaran menyeluruh tentang ujian ini dan cara mempersiapkannya, lihat [persiapkan diri Anda untuk IELTS atau TOEFL dengan kursus di Kampung Inggris Pare](/blog/persiapkan-diri-anda-untuk-ielts-atau-toefl-dengan-kursus-di-kampung-inggris-par).
 
 Dan kalau Anda sedang mempertimbangkan belajar intensif untuk persiapan ujian, [mengenal program kursus yang ditawarkan di Kampung Inggris Pare](/blog/mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare) menjelaskan program mana yang dirancang untuk tujuan ini—karena tidak semua program di Pare menyiapkan ujian, dan memilih yang salah akan membuang waktu Anda.
+
+## Bacaan lanjutan
+
+Kosakata saja tidak cukup tanpa teknik menjawab; lanjutkan dengan [strategi listening TOEFL ITP untuk pemula](/blog/strategi-listening-toefl-itp-untuk-pemula).
+
+Untuk latihan skor yang terstruktur, lihat [TOEFL ITP Preparation](/program/toefl-preparation).

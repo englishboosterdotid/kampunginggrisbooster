@@ -56,3 +56,7 @@ Belajar cepat di Kampung Inggris bukan karena ada metode rahasia. Ia cepat karen
 Kalau Anda mempertimbangkan datang, mulailah dengan jujur soal target Anda sendiri. Bukan "ingin lancar", tapi "dalam dua bulan bisa presentasi produk dalam bahasa Inggris". Target yang spesifik akan menunjukkan program mana yang benar—dan itu menghemat lebih banyak waktu daripada trik belajar apa pun.
 
 Target yang spesifik akan memudahkan Anda memilih dari [daftar program English Booster](/program) yang tersedia.
+
+## Bacaan lanjutan
+
+Cara belajarnya lebih mudah dipahami kalau kamu mengenal [visi dan misi Kampung Inggris Pare](/blog/mengenal-visi-dan-misi-kampung-inggris-pare-dalam-membentuk-pembelajar-bahasa-in).

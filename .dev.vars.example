@@ -26,3 +26,13 @@ IMAGEKIT_FOLDER="/english-booster/blog"
 # first admin account. Remove it after you have logged in.
 # ------------------------------------------------------------
 SETUP_TOKEN="change-me-setup-token"
+
+# ------------------------------------------------------------
+# Monitoring (optional)
+# ------------------------------------------------------------
+# POST JSON alerts here on 5xx or health failures. In production use
+#   wrangler pages secret put ALERT_WEBHOOK_URL
+ALERT_WEBHOOK_URL=""
+
+# /api/health returns 503 if indexable articles fall below this number.
+HEALTH_MIN_PUBLISHED="1"

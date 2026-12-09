@@ -77,8 +77,10 @@ const out = wrangler([
   'english-booster-db',
   local ? '--local' : '--remote',
   '--command',
+  /* `noindex` archives are intentionally excluded: discovery surfaces must not
+   * point crawlers at them. A link that does point at one is reported below. */
   `SELECT id, slug, title, category, content, status, published_at, created_at
-   FROM posts WHERE status = 'published'`,
+   FROM posts WHERE status = 'published' AND noindex = 0`,
   '--json',
 ]);
 const rows = JSON.parse(out.slice(out.indexOf('[')))[0].results ?? [];

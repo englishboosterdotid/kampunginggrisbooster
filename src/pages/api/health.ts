@@ -1,6 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
+import { alertFailure } from '../../lib/alert';
 import { getDb } from '../../lib/db';
 
 /**
@@ -12,10 +13,11 @@ import { getDb } from '../../lib/db';
  *
  * This answers two questions a monitor cares about:
  *   1. is the Worker alive and responding
- *   2. is D1 reachable (a broken binding otherwise looks like "slow page")
+ *   2. is D1 reachable and still serving the public article set
  *
- * Returns 200 when both hold, 503 when the database is unreachable — so a monitor
- * can alert on status code alone, without parsing the body.
+ * Returns 200 when both hold, 503 when the database is unreachable or the public
+ * article count collapses — so a monitor can alert on status code alone, without
+ * parsing the body. `HEALTH_MIN_PUBLISHED` (default 1) sets the floor.
  */
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -29,6 +31,15 @@ const json = (data: unknown, status = 200) =>
 
 export const GET: APIRoute = async ({ locals }) => {
   const started = Date.now();
+  const env = (locals as { runtime?: { env?: Record<string, unknown> } })?.runtime?.env;
+  const waitUntil = (locals as { runtime?: { ctx?: { waitUntil?: (p: Promise<unknown>) => void } } })
+    ?.runtime?.ctx?.waitUntil;
+
+  const fail = (payload: Record<string, unknown>, status = 503) => {
+    console.error(JSON.stringify({ level: 'error', event: 'health_check_failed', ...payload }));
+    alertFailure(env, waitUntil, { event: 'health_check_failed', path: '/api/health', ...payload });
+    return json({ ok: false, ...payload, latency_ms: Date.now() - started, time: new Date().toISOString() }, status);
+  };
 
   try {
     const db = getDb(locals);
@@ -37,41 +48,46 @@ export const GET: APIRoute = async ({ locals }) => {
      * a bare `SELECT 1` would pass even with a missing table.
      *
      * The count uses the same predicate as `getPublishedPosts`, so it reports what
-     * visitors can actually reach (48) rather than every published row (193, most
-     * of them emptied by the duplicate merge). A monitor watching this number
-     * should see it match the blog, not the database. */
+     * visitors and crawlers can actually reach rather than every published row.
+     * `noindex` archive articles stay reachable by direct URL, but are excluded
+     * from the discovery set on purpose. */
     const row = await db
       .prepare(
-        `SELECT COUNT(*) AS n FROM posts WHERE status = 'published' AND length(trim(content)) > 0`,
+        `SELECT COUNT(*) AS n FROM posts
+          WHERE (status = 'published'
+                 OR (status = 'scheduled' AND scheduled_at IS NOT NULL AND scheduled_at <= datetime('now')))
+            AND noindex = 0
+            AND length(trim(content)) > 0`,
       )
       .first<{ n: number }>();
+
+    const published = row?.n ?? 0;
+    const configuredMin = Number(env?.HEALTH_MIN_PUBLISHED ?? 1);
+    const minimum = Number.isFinite(configuredMin) && configuredMin >= 0 ? configuredMin : 1;
+
+    if (published < minimum) {
+      return fail({
+        db: 'ok',
+        reason: 'too_few_published',
+        message: `Artikel publik hanya ${published}; batas minimum ${minimum}.`,
+        published,
+        minimum,
+      });
+    }
 
     return json({
       ok: true,
       db: 'ok',
-      published: row?.n ?? 0,
+      published,
+      minimum,
       latency_ms: Date.now() - started,
       time: new Date().toISOString(),
     });
   } catch (err) {
-    console.error(
-      JSON.stringify({
-        level: 'error',
-        event: 'health_check_failed',
-        message: err instanceof Error ? err.message : String(err),
-        latency_ms: Date.now() - started,
-      }),
-    );
-
-    return json(
-      {
-        ok: false,
-        db: 'error',
-        message: 'Database tidak dapat dihubungi.',
-        latency_ms: Date.now() - started,
-        time: new Date().toISOString(),
-      },
-      503,
-    );
+    return fail({
+      db: 'error',
+      reason: 'database_unreachable',
+      message: err instanceof Error ? err.message : String(err),
+    });
   }
 };

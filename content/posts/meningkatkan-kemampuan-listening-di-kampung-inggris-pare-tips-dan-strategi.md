@@ -90,3 +90,7 @@ Perubahan besar biasanya datang di bulan kedua atau ketiga. Ini penting diketahu
 Listening bukan bakat. Ia terlatih lewat dictation untuk ketepatan, shadowing untuk ritme, variasi aksen untuk kesiapan dunia nyata, dan latihan tanpa menerjemahkan untuk efisiensi pemrosesan.
 
 Empat latihan ini bisa Anda mulai hari ini tanpa biaya. Yang ditawarkan Pare adalah lingkungan yang membuat Anda mendengar bahasa Inggris sepanjang hari—dan itu mempercepat semuanya. Untuk gambaran sistem belajarnya, baca [sistem belajar di Kampung Inggris Pare](/blog/mengenal-sistem-belajar-di-kampung-inggris-pare-yang-membuat-anda-cepat-fasih).
+
+## Bacaan lanjutan
+
+Kalau target spesifikmu adalah TOEFL ITP, lanjutkan dengan [strategi listening TOEFL ITP untuk pemula](/blog/strategi-listening-toefl-itp-untuk-pemula) untuk latihan yang lebih terarah.

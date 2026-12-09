@@ -97,3 +97,7 @@ Kalau Anda ingin memperkaya kalimat dengan kata kerja yang lebih bervariasi, ada
 Dan untuk memahami pola kalimat lebih dalam—termasuk mengapa present simple berbentuk begitu—lihat [menguasai grammar bahasa Inggris dengan mudah di Kampung Inggris Pare](/blog/menguasai-grammar-bahasa-inggris-dengan-mudah-di-kampung-inggris-pare).
 
 Di Pare, latihan ini punya keunggulan: jadwal Anda memang padat dan berulang, jadi ada banyak hal nyata untuk diceritakan. Peserta yang menulis jadwal hariannya pada minggu pertama biasanya menyadari bahwa rutinitas mereka jauh lebih terstruktur daripada yang mereka bayangkan—dan itu sendiri sudah jadi bahan cerita yang bagus.
+
+## Bacaan lanjutan
+
+Agar jadwal ini lebih mudah dipraktikkan, pasangkan dengan [kosakata bahasa Inggris sehari-hari dan artinya](/blog/kosakata-bahasa-inggris-sehari-hari-dan-artinya).

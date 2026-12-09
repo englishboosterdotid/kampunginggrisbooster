@@ -104,3 +104,9 @@ Latihan mandiri sangat efektif untuk mekanik—kelancaran, pengucapan, otomatisa
 Karena itu, latihan mandiri sebaiknya dipandang sebagai persiapan—bukan pengganti. Untuk sisi sosialnya, lihat [bergabung dengan komunitas Kampung Inggris Pare](/blog/bergabung-dengan-komunitas-kampung-inggris-pare-praktik-bahasa-inggris-setiap-ha).
 
 Dan untuk strategi berbicara yang lebih menyeluruh, ada [menguasai speaking di Kampung Inggris Pare](/blog/menguasai-speaking-di-kampung-inggris-pare-strategi-efektif-untuk-meningkatkan-k).
+
+## Bacaan lanjutan
+
+Latihan mandiri punya batas; bila ingin umpan balik langsung, [Speaking Intensive](/program/speaking-intensive) memberi partner bicara dan koreksi dari pengajar.
+
+Teknik [membaca nyaring](/blog/manfaat-latihan-membaca-nyaring-untuk-kemampuan-berbicara-bahasa-inggris) bisa dipakai sebagai pemanasan sebelum sesi itu.

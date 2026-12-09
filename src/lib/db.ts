@@ -81,6 +81,15 @@ export const DUE_SCHEDULED =
 
 export const PUBLIC_POST = `(status = 'published' OR ${DUE_SCHEDULED})`;
 
+/*
+ * A `noindex` article is deliberately still reachable by direct URL — it carries
+ * an archive notice for readers who already have the link — but it must not be
+ * handed to crawlers through blog listings, related posts, RSS, or the sitemap.
+ * Keeping this separate from PUBLIC_POST is what makes that possible: direct
+ * lookups use PUBLIC_POST; discovery surfaces use INDEXABLE_POST.
+ */
+export const INDEXABLE_POST = `${PUBLIC_POST} AND noindex = 0`;
+
 /**
  * Settles a due scheduled post into a normal published one.
  *
@@ -108,7 +117,7 @@ export async function getPublishedPosts(db: D1Database, limit = 20, offset = 0):
       // date before the AI fill step has run, and an empty article page is thin
       // content — it should be invisible until it has a body.
       `SELECT * FROM posts
-       WHERE ${PUBLIC_POST} AND length(trim(content)) > 0
+       WHERE ${INDEXABLE_POST} AND length(trim(content)) > 0
        ORDER BY COALESCE(published_at, created_at) DESC
        LIMIT ? OFFSET ?`,
     )
@@ -123,7 +132,7 @@ export async function countPublishedPosts(db: D1Database): Promise<number> {
       // Must match getPublishedPosts, or the blog index would paginate against a
       // larger number than it can actually render (empty pages at the end).
       `SELECT COUNT(*) AS n FROM posts
-       WHERE ${PUBLIC_POST} AND length(trim(content)) > 0`,
+       WHERE ${INDEXABLE_POST} AND length(trim(content)) > 0`,
     )
     .first<{ n: number }>();
   return row?.n ?? 0;
@@ -178,7 +187,7 @@ export async function getRelatedPosts(
       // "Artikel terkait" block would render internal links straight at a 404 —
       // the worst kind of internal link, since it also wastes crawl budget.
       `SELECT * FROM posts
-       WHERE ${PUBLIC_POST}
+       WHERE ${INDEXABLE_POST}
          AND length(trim(content)) > 0
          AND id != ?
        ORDER BY (category = ?) DESC, COALESCE(published_at, created_at) DESC
@@ -186,7 +195,7 @@ export async function getRelatedPosts(
        OFFSET (
          ? % MAX(1, (
            SELECT COUNT(*) FROM posts
-           WHERE ${PUBLIC_POST}
+           WHERE ${INDEXABLE_POST}
              AND length(trim(content)) > 0
              AND category = ?
          ) - ?)
@@ -274,7 +283,7 @@ export async function getCategories(db: D1Database): Promise<{ category: string;
   const { results } = await db
     .prepare(
       `SELECT category, COUNT(*) AS n FROM posts
-       WHERE ${PUBLIC_POST}
+       WHERE ${INDEXABLE_POST} AND length(trim(content)) > 0
        GROUP BY category ORDER BY n DESC`,
     )
     .all<{ category: string; n: number }>();

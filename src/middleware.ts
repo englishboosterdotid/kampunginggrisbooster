@@ -1,4 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
+import { alertFailure } from './lib/alert';
 import { sessionCookie, verifySessionToken } from './lib/auth';
 import { getDb } from './lib/db';
 import { resolveRedirect } from './lib/redirects';
@@ -16,41 +17,6 @@ const PUBLIC_API = new Set([
   // Checkout must work for visitors who are not logged in.
   '/api/payments/create',
 ]);
-
-/**
- * Reports a failure somewhere a human will actually see it.
- *
- * Console output alone is not monitoring: Cloudflare keeps Worker logs, but nobody
- * reads them on a Sunday. If `ALERT_WEBHOOK_URL` is set, a compact JSON payload is
- * POSTed there (Slack/Discord/anything that accepts a webhook) so a broken deploy
- * announces itself.
- *
- * Deliberately fire-and-forget: alerting must never slow down or fail the response
- * it is reporting on.
- */
-function alertFailure(
-  env: Record<string, unknown> | undefined,
-  waitUntil: ((p: Promise<unknown>) => void) | undefined,
-  payload: Record<string, unknown>,
-) {
-  const url = typeof env?.ALERT_WEBHOOK_URL === 'string' ? env.ALERT_WEBHOOK_URL : '';
-  if (!url) return;
-
-  const body = JSON.stringify({
-    text: `[English Booster] ${payload.event} — ${payload.path}`,
-    ...payload,
-  });
-
-  const send = fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body,
-  }).catch(() => {
-    /* An alert that fails to send must not become a second error. */
-  });
-
-  if (waitUntil) waitUntil(send);
-}
 
 /**
  * Cloudflare Pages appends a trailing slash to directory-style URLs

@@ -13,7 +13,7 @@ export const site = {
   geo: { lat: -7.7509228, lng: 112.1815257 },
   mapsUrl: 'https://maps.app.goo.gl/8vt8AffmfYqNmScX6',
   openingHours: 'Hubungi WhatsApp untuk jadwal layanan',
-  priceRange: 'Rp750.000 – Rp2.990.000',
+  priceRange: 'Rp399.000 – Rp3.000.000',
   permit: '421.9/7987/418.20/2024',
   permitValidity: '30 Desember 2024–29 Desember 2027',
   social: {
@@ -40,7 +40,7 @@ export function sailWaLink(message = '[SAIL-PESERTA] Halo SAIL Academy Pare, say
 export const navigation = [
   { label: 'Beranda', href: '/' },
   { label: 'Program', href: '/program', children: [
-    { label: 'Speaking for Work & Interview', href: '/program/speaking-kerja-interview', description: 'Program utama 4 minggu, maks. 8 peserta' },
+    { label: 'Speaking for Work & Interview', href: '/program/speaking-kerja-interview', description: 'Reguler maks. 8 peserta, online/offline' },
     { label: 'WHV-Ready', href: '/program/whv-ready', description: 'Skor, speaking kerja, audit kelayakan' },
     { label: 'Skor Karier TOEIC/TOEFL', href: '/program/skor-karier-toeic-toefl', description: 'Sprint skor + interview' },
     { label: 'Foundation Speaking', href: '/program/foundation-speaking', description: 'Persiapan dasar sebelum program utama' },

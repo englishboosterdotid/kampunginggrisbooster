@@ -1,0 +1,135 @@
+---
+import { formatPrice, perSessionPrice, type Program } from '../data/programs';
+
+export interface Props {
+  program: Program;
+  /** Sembunyikan judul program bila halaman sudah menampilkannya. */
+  hideTitle?: boolean;
+}
+
+const { program, hideTitle = false } = Astro.props;
+const reguler = program.variants.filter((v) => v.format === 'Reguler');
+const privates = program.variants.filter((v) => v.format === 'Private');
+const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
+const modes = ['Online', 'Offline'] as const;
+---
+
+<div class="space-y-8">
+  {!hideTitle && <h3 class="text-lg font-extrabold text-navy-900">{program.name}</h3>}
+
+  {reguler.length > 0 && (
+    <div>
+      <h4 class="text-sm font-extrabold uppercase tracking-wide text-navy-900">
+        Kelas reguler · 90 menit/pertemuan · maks. 8 peserta
+      </h4>
+      <div class="mt-3 overflow-x-auto rounded-2xl border border-line">
+        <table class="w-full min-w-[560px] text-left text-sm">
+          <thead class="bg-cream text-xs uppercase tracking-wide text-muted">
+            <tr>
+              <th class="px-4 py-3">Mode</th>
+              <th class="px-4 py-3">Pertemuan</th>
+              <th class="px-4 py-3">Harga per peserta</th>
+              <th class="px-4 py-3">Per pertemuan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line bg-white">
+            {modes.map((mode) =>
+              reguler
+                .filter((v) => v.mode === mode)
+                .map((v) => (
+                  <tr>
+                    <td class="px-4 py-3 font-bold text-navy-900">{v.mode}</td>
+                    <td class="px-4 py-3 text-muted">{v.sessions} pertemuan × 90 menit</td>
+                    <td class="px-4 py-3 font-extrabold text-navy-900">{formatPrice(v.price)}</td>
+                    <td class="px-4 py-3 text-muted">{formatPrice(perSessionPrice(v) ?? 0)}/pertemuan</td>
+                  </tr>
+                )),
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )}
+
+  {privates.length > 0 && (
+    <div>
+      <h4 class="text-sm font-extrabold uppercase tracking-wide text-navy-900">
+        Private · 60 menit/sesi · 1 peserta · jadwal fleksibel
+      </h4>
+      <p class="mt-1 text-xs leading-relaxed text-muted">
+        Jadwal private disepakati bersama admin dan tutor. Private adalah persiapan terarah dan
+        tidak menjanjikan skor, kelulusan interview, visa/WHV, atau pekerjaan.
+      </p>
+      <div class="mt-3 overflow-x-auto rounded-2xl border border-line">
+        <table class="w-full min-w-[560px] text-left text-sm">
+          <thead class="bg-cream text-xs uppercase tracking-wide text-muted">
+            <tr>
+              <th class="px-4 py-3">Mode</th>
+              <th class="px-4 py-3">Sesi</th>
+              <th class="px-4 py-3">Harga per peserta</th>
+              <th class="px-4 py-3">Per sesi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line bg-white">
+            {modes.map((mode) =>
+              privates
+                .filter((v) => v.mode === mode)
+                .map((v) => (
+                  <tr>
+                    <td class="px-4 py-3 font-bold text-navy-900">{v.mode}</td>
+                    <td class="px-4 py-3 text-muted">{v.sessions} sesi × 60 menit</td>
+                    <td class="px-4 py-3 font-extrabold text-navy-900">{formatPrice(v.price)}</td>
+                    <td class="px-4 py-3 text-muted">{formatPrice(perSessionPrice(v) ?? 0)}/sesi</td>
+                  </tr>
+                )),
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )}
+
+  {rombongan.length > 0 && (
+    <div>
+      <h4 class="text-sm font-extrabold uppercase tracking-wide text-navy-900">
+        Rombongan · harga mulai, final melalui proposal
+      </h4>
+      <div class="mt-3 overflow-x-auto rounded-2xl border border-line">
+        <table class="w-full min-w-[560px] text-left text-sm">
+          <thead class="bg-cream text-xs uppercase tracking-wide text-muted">
+            <tr>
+              <th class="px-4 py-3">Paket</th>
+              <th class="px-4 py-3">Minimum</th>
+              <th class="px-4 py-3">Harga mulai</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line bg-white">
+            {rombongan.map((v) => (
+              <tr>
+                <td class="px-4 py-3 font-bold text-navy-900">{v.label}</td>
+                <td class="px-4 py-3 text-muted">{v.participants}</td>
+                <td class="px-4 py-3 font-extrabold text-navy-900">
+                  Mulai {formatPrice(v.price)} {v.unit}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs leading-relaxed text-muted">
+        Harga final rombongan berubah menurut durasi dan jumlah sesi, camp/asrama dan makan,
+        transport, jumlah dan kualifikasi tutor/fasilitator, dokumentasi, serta jumlah peserta dan
+        kebutuhan khusus sekolah/institusi. Rincian termasuk dan belum termasuk wajib tertulis di
+        proposal; harga mulai bukan harga all-in.
+      </p>
+    </div>
+  )}
+
+  {(reguler.length > 0 || privates.length > 0) && (
+    <p class="text-xs leading-relaxed text-muted">
+      Harga per pertemuan/sesi adalah harga paket dibagi jumlah pertemuan/sesi, dibulatkan ke
+      rupiah terdekat. Kelas online termasuk modul dan rekaman sesuai ketentuan program. Kelas
+      offline adalah harga kelas saja, belum termasuk camp/asrama, makan, dan transport.
+    </p>
+  )}
+</div>

@@ -6,7 +6,7 @@ import Icon from '../../components/Icon.astro';
 import { getDb, listPayments, getPaymentStats, type PaymentRow } from '../../lib/db';
 import { formatDateShort } from '../../lib/utils';
 import { formatRupiah } from '../../lib/midtrans';
-import { programs } from '../../data/programs';
+import { programs, variantById } from '../../data/programs';
 
 const status = Astro.url.searchParams.get('status') ?? 'all';
 const db = getDb(Astro.locals);
@@ -41,8 +41,12 @@ const statusChip: Record<PaymentRow['status'], string> = {
   refunded: 'chip-crimson',
 };
 
-const programName = (slug: string | null) =>
-  programs.find((p) => p.slug === slug)?.name ?? '—';
+const programName = (slug: string | null) => {
+  if (!slug) return '—';
+  const found = variantById(slug);
+  if (found) return `${found.program.name} — ${found.variant.label}`;
+  return programs.find((p) => p.slug === slug)?.name ?? slug;
+};
 
 const methodLabel: Record<string, string> = {
   bank_transfer: 'Transfer bank',

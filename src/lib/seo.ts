@@ -125,12 +125,11 @@ export function organizationSchema() {
       '@type': 'OfferCatalog',
       name: 'Program Kursus Bahasa Inggris',
       itemListElement: [
-        'Speaking Intensive',
-        'Grammar Fundamental',
-        'IELTS Preparation',
-        'TOEFL ITP Preparation',
-        'English for Kids & Teens',
-        'Business English',
+        'Speaking for Work & Interview',
+        'WHV-Ready',
+        'Skor Karier TOEIC/TOEFL + Interview',
+        'Foundation Speaking',
+        'Rombongan Sekolah & Institusi',
       ].map((name) => ({
         '@type': 'Offer',
         itemOffered: { '@type': 'Course', name, provider: { '@id': `${site.url}/#organization` } },
@@ -203,11 +202,21 @@ export function faqSchema(faqs: { q: string; a: string }[]) {
 export function courseSchema(program: {
   name: string;
   description: string;
-  price: string;
   duration: string;
   level: string;
+  /** One offer per purchasable/proposal variant, each with its own single price. */
+  offers: { name: string; price: number; priceFrom?: boolean }[];
 }) {
-  const numeric = Number(program.price.replace(/[^\d]/g, '')) || 0;
+  const offers = program.offers
+    .filter((o) => Number.isFinite(o.price) && o.price > 0)
+    .map((o) => ({
+      '@type': 'Offer',
+      name: o.priceFrom ? `${o.name} (harga mulai)` : o.name,
+      price: o.price,
+      priceCurrency: 'IDR',
+      availability: 'https://schema.org/InStock',
+      category: 'Paid',
+    }));
   return {
     '@context': 'https://schema.org',
     '@type': 'Course',
@@ -216,18 +225,19 @@ export function courseSchema(program: {
     provider: { '@id': `${site.url}/#organization` },
     educationalLevel: program.level,
     inLanguage: 'id-ID',
-    hasCourseInstance: {
-      '@type': 'CourseInstance',
-      courseMode: 'onsite',
-      courseWorkload: program.duration,
-      location: { '@type': 'Place', name: site.name, address: fullAddress },
-    },
-    offers: {
-      '@type': 'Offer',
-      price: numeric,
-      priceCurrency: 'IDR',
-      availability: 'https://schema.org/InStock',
-      category: 'Paid',
-    },
+    hasCourseInstance: [
+      {
+        '@type': 'CourseInstance',
+        courseMode: 'online',
+        courseWorkload: program.duration,
+      },
+      {
+        '@type': 'CourseInstance',
+        courseMode: 'onsite',
+        courseWorkload: program.duration,
+        location: { '@type': 'Place', name: site.name, address: fullAddress },
+      },
+    ],
+    ...(offers.length ? { offers } : {}),
   };
 }

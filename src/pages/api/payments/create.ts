@@ -1,7 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { programs } from '../../../data/programs';
+import { variantById } from '../../../data/programs';
 import { createPayment, getDb, getSettings, updatePaymentSnap } from '../../../lib/db';
 import {
   createSnapTransaction,
@@ -36,7 +36,7 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
   const name = str(body.name, 120);
   const email = str(body.email, 160);
   const phone = str(body.phone, 32);
-  const programSlug = str(body.program, 80);
+  const variantId = str(body.variant, 80) || str(body.program, 80);
   const kind = body.kind === 'full' ? 'full' : 'dp';
   const leadId = typeof body.leadId === 'number' ? body.leadId : null;
 
@@ -45,8 +45,15 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
   if (!/^[+()\d\s-]{8,20}$/.test(phone)) errors.phone = 'Nomor WhatsApp tidak valid.';
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = 'Format email tidak valid.';
 
-  const program = programs.find((p) => p.slug === programSlug);
-  if (!program) errors.program = 'Program tidak ditemukan.';
+  // Price always comes from the exact variant (mode + sessions). A bare
+  // program slug is ambiguous now that online/offline packages differ, and
+  // rombongan/proposal packages are not checkoutable at any price.
+  const found = variantById(variantId);
+  const program = found?.program;
+  const variant = found?.variant;
+  if (!found || !variant?.checkout || !(variant.price > 0)) {
+    errors.program = 'Pilih paket program (mode dan jumlah pertemuan) yang tersedia.';
+  }
 
   if (Object.keys(errors).length > 0) {
     return json({ error: 'Periksa kembali data Anda.', fields: errors }, 422);
@@ -68,7 +75,7 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
   }
 
   const percent = dpPercent(settings.midtrans_dp_percent);
-  const baseAmount = (program as { priceAmount: number }).priceAmount;
+  const baseAmount = variant!.price;
   const grossAmount =
     kind === 'full' ? baseAmount : Math.round((baseAmount * percent) / 100);
 
@@ -76,8 +83,8 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
 
   const items: SnapItem[] = [
     {
-      id: `${program!.slug}-${kind}`,
-      name: `${program!.name} — ${kind === 'full' ? 'pelunasan' : `DP ${percent}%`}`.slice(0, 50),
+      id: `${variant!.id}-${kind}`.slice(0, 50),
+      name: `${program!.short} ${variant!.label} — ${kind === 'full' ? 'pelunasan' : `DP ${percent}%`}`.slice(0, 50),
       price: grossAmount,
       quantity: 1,
     },
@@ -104,7 +111,8 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
     await createPayment(db, {
       orderId,
       leadId,
-      programSlug: program!.slug,
+      // Stored in program_slug: the variant id encodes program+mode+sessions.
+      programSlug: variant!.id,
       customerName: name,
       customerEmail: email || null,
       customerPhone: phone || null,

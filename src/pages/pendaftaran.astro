@@ -6,7 +6,7 @@ import PageHero from '../components/PageHero.astro';
 import ContactForm from '../components/ContactForm.astro';
 import PaymentCheckout from '../components/PaymentCheckout.astro';
 import Icon from '../components/Icon.astro';
-import { programs } from '../data/programs';
+import { programs, priceSummary } from '../data/programs';
 import { waLink, site } from '../lib/site';
 import { breadcrumbSchema } from '../lib/seo';
 import { getDb, getSettings } from '../lib/db';
@@ -155,7 +155,7 @@ const included = [
           >
             <div>
               <p class="text-sm font-bold text-navy-900">{p.name}</p>
-              <p class="mt-0.5 text-xs text-muted">{p.duration} · {p.price}</p>
+              <p class="mt-0.5 text-xs text-muted">{p.duration} · {priceSummary(p)}</p>
             </div>
             <Icon name="arrow-right" size={16} class="shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-brand-600" />
           </a>

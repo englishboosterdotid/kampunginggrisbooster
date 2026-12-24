@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { programs } from '../data/programs';
+import { checkoutVariants, programs } from '../data/programs';
 import { formatRupiah } from '../lib/midtrans';
 
 export interface Props {
@@ -13,11 +13,22 @@ export interface Props {
 }
 
 const { program = '', dpPercent = 30, enabled = false } = Astro.props;
-const preselected = programs.find((p) => p.slug === program)?.slug ?? '';
-
-// Cheapest first: a visitor comparing options should see the lowest commitment
-// at the top of the list rather than whichever program happens to be listed first.
-const sorted = [...programs].sort((a, b) => a.priceAmount - b.priceAmount);
+// `program` may be a program slug (preselect its first reguler online package)
+// or an exact variant id. Rombongan/proposal packages are never in checkout,
+// so no Rp0 option can appear.
+const preselected =
+  checkoutVariants.find(({ variant }) => variant.id === program)?.variant.id ??
+  checkoutVariants.find(
+    ({ program: p, variant }) =>
+      p.slug === program && variant.format === 'Reguler' && variant.mode === 'Online',
+  )?.variant.id ??
+  '';
+const grouped = programs
+  .map((p) => ({
+    program: p,
+    variants: checkoutVariants.filter(({ program: owner }) => owner.slug === p.slug),
+  }))
+  .filter((g) => g.variants.length > 0);
 ---
 
 {
@@ -38,7 +49,7 @@ const sorted = [...programs].sort((a, b) => a.priceAmount - b.priceAmount);
       <form id="pay-form" class="mt-6 space-y-4" novalidate data-dp={dpPercent}>
         <div>
           <label for="pf-program" class="mb-1.5 block text-xs font-bold text-navy-900">
-            Program <span class="text-red-500">*</span>
+            Paket program <span class="text-red-500">*</span>
           </label>
           <select
             id="pf-program"
@@ -46,11 +57,15 @@ const sorted = [...programs].sort((a, b) => a.priceAmount - b.priceAmount);
             required
             class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
           >
-            <option value="">Pilih program…</option>
-            {sorted.map((p) => (
-              <option value={p.slug} data-price={p.priceAmount} selected={p.slug === preselected}>
-                {p.name} — {formatRupiah(p.priceAmount)}
-              </option>
+            <option value="">Pilih paket (mode & jumlah pertemuan)…</option>
+            {grouped.map(({ program: p, variants }) => (
+              <optgroup label={p.name}>
+                {variants.map(({ variant: v }) => (
+                  <option value={v.id} data-price={v.price} selected={v.id === preselected}>
+                    {p.short} — {v.label} ({v.minutes} menit) — {formatRupiah(v.price)}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
           <p class="mt-1 hidden text-xs text-red-600" data-error="program"></p>
@@ -205,6 +220,7 @@ const sorted = [...programs].sort((a, b) => a.priceAmount - b.priceAmount);
       const data = new FormData(form);
       const payload = {
         program: String(data.get('program') ?? ''),
+        variant: String(data.get('program') ?? ''),
         name: String(data.get('name') ?? '').trim(),
         phone: String(data.get('phone') ?? '').trim(),
         email: String(data.get('email') ?? '').trim(),
@@ -214,7 +230,7 @@ const sorted = [...programs].sort((a, b) => a.priceAmount - b.priceAmount);
       // Mirror the server rules so obvious mistakes are caught without a round
       // trip; the API re-validates everything regardless.
       let bad = false;
-      if (!payload.program) { setError('program', 'Pilih program dulu.'); bad = true; }
+      if (!payload.program) { setError('program', 'Pilih paket program dulu.'); bad = true; }
       if (payload.name.length < 2) { setError('name', 'Nama minimal 2 karakter.'); bad = true; }
       if (!/^[+()\d\s-]{8,20}$/.test(payload.phone)) {
         setError('phone', 'Nomor WhatsApp tidak valid.');

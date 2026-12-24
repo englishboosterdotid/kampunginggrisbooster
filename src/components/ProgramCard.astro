@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import type { Program } from '../data/programs';
+import { formatPrice, perSessionPrice, startingReguler, type Program } from '../data/programs';
 
 export interface Props {
   program: Program;
@@ -26,6 +26,9 @@ const tone: Record<Program['color'], { bg: string; text: string; ring: string }>
 };
 
 const c = tone[program.color];
+const online = startingReguler(program, 'Online');
+const offline = startingReguler(program, 'Offline');
+const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
 ---
 
 <a
@@ -61,17 +64,38 @@ const c = tone[program.color];
     </div>
   </dl>
 
-  <div class="mt-5 flex items-end justify-between gap-3 border-t border-line pt-5">
-    <div>
-      <span class="block text-[11px] font-semibold uppercase tracking-wide text-muted/70">Biaya program</span>
-      <span class="text-lg font-extrabold text-navy-900">{program.price}</span>
-      <span class="block text-[11px] text-muted">{program.priceNote}</span>
-    </div>
-    <span
-      class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-white transition-all duration-300 group-hover:bg-crimson-500 group-hover:text-navy-900"
-      aria-hidden="true"
-    >
-      <Icon name="arrow-right" size={16} />
-    </span>
+  <div class="mt-5 border-t border-line pt-5">
+    <span class="block text-[11px] font-semibold uppercase tracking-wide text-muted/70">Biaya program</span>
+    {online && offline ? (
+      <dl class="mt-2 space-y-1.5 text-sm">
+        <div class="flex items-baseline justify-between gap-3">
+          <dt class="font-semibold text-muted">Online {online.sessions}×90 mnt</dt>
+          <dd class="text-right font-extrabold text-navy-900">
+            {formatPrice(online.price)}
+            <span class="block text-[11px] font-medium text-muted">{formatPrice(perSessionPrice(online) ?? 0)}/pertemuan</span>
+          </dd>
+        </div>
+        <div class="flex items-baseline justify-between gap-3">
+          <dt class="font-semibold text-muted">Offline {offline.sessions}×90 mnt</dt>
+          <dd class="text-right font-extrabold text-navy-900">
+            {formatPrice(offline.price)}
+            <span class="block text-[11px] font-medium text-muted">{formatPrice(perSessionPrice(offline) ?? 0)}/pertemuan</span>
+          </dd>
+        </div>
+      </dl>
+    ) : (
+      <dl class="mt-2 space-y-1.5 text-sm">
+        {rombongan.map((v) => (
+          <div class="flex items-baseline justify-between gap-3">
+            <dt class="font-semibold text-muted">{v.label} · {v.participants.toLowerCase()}</dt>
+            <dd class="text-right font-extrabold text-navy-900">
+              Mulai {formatPrice(v.price)}
+              <span class="block text-[11px] font-medium text-muted">{v.unit}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    <span class="mt-2 block text-[11px] text-muted">{program.priceNote}</span>
   </div>
 </a>

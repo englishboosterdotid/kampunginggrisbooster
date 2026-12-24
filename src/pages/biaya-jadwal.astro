@@ -3,13 +3,70 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import Downloads from '../components/Downloads.astro';
+import PriceTable from '../components/PriceTable.astro';
 import { programs } from '../data/programs';
 import { waLink } from '../lib/site';
-import { breadcrumbSchema } from '../lib/seo';
+import { breadcrumbSchema, courseSchema } from '../lib/seo';
+
+const schema = [
+  breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Biaya & Jadwal', path: '/biaya-jadwal' }]),
+  ...programs.map((p) =>
+    courseSchema({
+      name: p.name,
+      description: p.description,
+      duration: p.duration,
+      level: p.level,
+      offers: p.variants.map((v) => ({
+        name: `${p.name} — ${v.label}`,
+        price: v.price,
+        priceFrom: v.priceFrom,
+      })),
+    }),
+  ),
+];
 ---
-<BaseLayout title="Biaya & Jadwal — English Booster Pare" description="Biaya program Speaking for Work & Interview, WHV-Ready, Skor Karier, Foundation, dan rombongan sekolah English Booster Pare." path="/biaya-jadwal" schema={[breadcrumbSchema([{name:'Beranda',path:'/'},{name:'Biaya & Jadwal',path:'/biaya-jadwal'}])]}>
-<PageHero eyebrow="Biaya program" title="Biaya & jadwal ditulis sebelum membayar" description="Harga berikut adalah biaya program. Jadwal cohort, format online/hybrid/Pare, fasilitas termasuk, dan yang belum termasuk dikonfirmasi admin secara tertulis." crumbs={[{name:'Biaya & Jadwal',path:'/biaya-jadwal'}]}/>
-<section class="container-x py-16"><div class="overflow-hidden rounded-3xl border border-line bg-white shadow-soft"><div class="overflow-x-auto"><table class="w-full min-w-[820px] text-left text-sm"><thead class="bg-cream text-xs uppercase tracking-wide text-muted"><tr><th class="px-5 py-4">Program</th><th class="px-5 py-4">Kategori</th><th class="px-5 py-4">Durasi</th><th class="px-5 py-4">Kuota/format</th><th class="px-5 py-4">Biaya program</th><th class="px-5 py-4">Aksi</th></tr></thead><tbody class="divide-y divide-line">{programs.map(p=><tr><th class="px-5 py-5 font-extrabold text-navy-900"><a href={`/program/${p.slug}`}>{p.name}</a><span class="mt-1 block text-xs font-medium text-muted">{p.priceNote}</span></th><td class="px-5 py-5 text-muted">{p.track}</td><td class="px-5 py-5 text-muted">{p.duration}</td><td class="px-5 py-5 text-muted">{p.ratio}</td><td class="px-5 py-5 font-extrabold text-navy-900">{p.price}</td><td class="px-5 py-5"><a href={waLink(`${p.code} Halo English Booster, saya ingin bertanya jadwal dan biaya ${p.name}.`)} target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-extrabold text-[#07351a]"><Icon name="whatsapp" size={15}/>Tanya jadwal</a></td></tr>)}</tbody></table></div></div>
-<p class="mt-5 text-xs leading-relaxed text-muted">Tidak ada jaminan diterima kerja, lolos ballot/visa, atau skor resmi. English Booster Test adalah simulasi/prediction dan diagnosis, bukan tes resmi.</p></section>
-<Downloads/>
+<BaseLayout
+  title="Biaya & Jadwal — English Booster Pare"
+  description="Biaya online dan offline Foundation, Speaking, WHV-Ready, Skor Karier, private, dan rombongan English Booster Pare per jumlah pertemuan."
+  path="/biaya-jadwal"
+  schema={schema}
+>
+  <PageHero
+    eyebrow="Biaya program"
+    title="Biaya online & offline, per jumlah pertemuan"
+    description="Kelas reguler 90 menit/pertemuan, maksimal 8 peserta. Private 60 menit/sesi untuk 1 peserta dengan jadwal fleksibel. Setiap paket berharga tunggal — bukan rentang."
+    crumbs={[{ name: 'Biaya & Jadwal', path: '/biaya-jadwal' }]}
+  />
+  <section class="container-x space-y-10 py-16">
+    {programs.map((p) => (
+      <article class="rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-600">{p.track}</p>
+            <h2 class="mt-1 text-xl font-extrabold text-navy-900">
+              <a href={`/program/${p.slug}`} class="hover:text-brand-600">{p.name}</a>
+            </h2>
+            <p class="mt-1 text-sm text-muted">{p.duration} · {p.ratio}</p>
+          </div>
+          <a
+            href={waLink(`${p.code} Halo English Booster, saya ingin bertanya jadwal dan biaya ${p.name}.`)}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-extrabold text-[#07351a]"
+          >
+            <Icon name="whatsapp" size={15} />Tanya jadwal
+          </a>
+        </div>
+        <div class="mt-6">
+          <PriceTable program={p} hideTitle />
+        </div>
+      </article>
+    ))}
+    <p class="text-xs leading-relaxed text-muted">
+      Tidak ada jaminan diterima kerja, lolos ballot/visa, atau skor resmi. English Booster Test
+      adalah simulasi/prediction dan diagnosis, bukan tes resmi. Jadwal reguler dan private
+      dikonfirmasi tertulis sebelum pembayaran.
+    </p>
+  </section>
+  <Downloads />
 </BaseLayout>

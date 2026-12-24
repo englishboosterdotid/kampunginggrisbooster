@@ -4,7 +4,8 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
 import CTA from '../../components/CTA.astro';
 import ProgramCard from '../../components/ProgramCard.astro';
-import { programs, programBySlug, type Program } from '../../data/programs';
+import PriceTable from '../../components/PriceTable.astro';
+import { programs, formatPrice, perSessionPrice, priceSummary, startingReguler, type Program } from '../../data/programs';
 import { courseSchema, breadcrumbSchema } from '../../lib/seo';
 import { waLink, site } from '../../lib/site';
 
@@ -28,6 +29,9 @@ const iconMap: Record<Program['icon'], string> = {
 };
 
 const related = programs.filter((p) => p.slug !== program.slug).slice(0, 3);
+const onlineStart = startingReguler(program, 'Online');
+const offlineStart = startingReguler(program, 'Offline');
+const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
 
 // Open Graph image per program — reuse the gallery photography so every
 // program shares a real photo instead of a generic placeholder.
@@ -44,9 +48,13 @@ const schema = [
   courseSchema({
     name: program.name,
     description: program.description,
-    price: program.price,
     duration: program.duration,
     level: program.level,
+    offers: program.variants.map((v) => ({
+      name: `${program.name} — ${v.label}`,
+      price: v.price,
+      priceFrom: v.priceFrom,
+    })),
   }),
   breadcrumbSchema(crumbs),
 ];
@@ -54,7 +62,7 @@ const schema = [
 
 <BaseLayout
   title={`${program.name} — Kursus di Kampung Inggris Pare`}
-  description={`${program.tagline} ${program.description.slice(0, 120)}… Durasi ${program.duration}, level ${program.level}, mulai ${program.price}.`}
+  description={`${program.tagline} ${program.duration}. ${priceSummary(program)}.`}
   path={`/program/${program.slug}`}
   schema={schema}
   image={image}
@@ -109,10 +117,37 @@ const schema = [
         <!-- Price card -->
         <div class="rounded-2xl border border-white/12 bg-white/[0.05] p-6 backdrop-blur-sm">
           <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-crimson-400">{program.track}</p>
-          <p class="mt-2 flex items-baseline gap-1.5">
-            <span class="text-3xl font-extrabold text-white">{program.price}</span>
-            <span class="block text-sm text-white/50">{program.priceNote}</span>
-          </p>
+          {onlineStart && offlineStart ? (
+            <dl class="mt-3 space-y-2">
+              <div class="flex items-baseline justify-between gap-4">
+                <dt class="text-sm font-semibold text-white/65">Online {onlineStart.sessions}×90 menit</dt>
+                <dd class="text-right text-xl font-extrabold text-white">
+                  {formatPrice(onlineStart.price)}
+                  <span class="block text-[11px] font-medium text-white/50">{formatPrice(perSessionPrice(onlineStart) ?? 0)}/pertemuan · per peserta</span>
+                </dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-4">
+                <dt class="text-sm font-semibold text-white/65">Offline {offlineStart.sessions}×90 menit</dt>
+                <dd class="text-right text-xl font-extrabold text-white">
+                  {formatPrice(offlineStart.price)}
+                  <span class="block text-[11px] font-medium text-white/50">{formatPrice(perSessionPrice(offlineStart) ?? 0)}/pertemuan · per peserta</span>
+                </dd>
+              </div>
+            </dl>
+          ) : (
+            <dl class="mt-3 space-y-2">
+              {rombongan.map((v) => (
+                <div class="flex items-baseline justify-between gap-4">
+                  <dt class="text-sm font-semibold text-white/65">{v.label} · {v.participants.toLowerCase()}</dt>
+                  <dd class="text-right text-xl font-extrabold text-white">
+                    Mulai {formatPrice(v.price)}
+                    <span class="block text-[11px] font-medium text-white/50">{v.unit}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p class="mt-2 text-xs text-white/50">{program.priceNote}. Rincian semua paket di bawah.</p>
 
           <dl class="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm">
             <div class="flex items-center justify-between gap-4">
@@ -129,7 +164,7 @@ const schema = [
             </div>
             <div class="flex items-center justify-between gap-4">
               <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="map-pin" size={15} /> Lokasi</dt>
-              <dd class="font-semibold text-white">Pare, Kediri</dd>
+              <dd class="font-semibold text-white">{rombongan.length ? 'Pare / di sekolah' : 'Online / Pare, Kediri'}</dd>
             </div>
           </dl>
 
@@ -207,10 +242,23 @@ const schema = [
           </div>
 
           <div class="mt-5 space-y-3 border-t border-line pt-5 text-sm">
-            <div class="flex items-center justify-between gap-3">
-              <span class="text-muted">Biaya</span>
-              <span class="font-extrabold text-navy-900">{program.price}</span>
-            </div>
+            {onlineStart && offlineStart ? (
+              <>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-muted">Online {onlineStart.sessions}×</span>
+                  <span class="font-extrabold text-navy-900">{formatPrice(onlineStart.price)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-muted">Offline {offlineStart.sessions}×</span>
+                  <span class="font-extrabold text-navy-900">{formatPrice(offlineStart.price)}</span>
+                </div>
+              </>
+            ) : rombongan.map((v) => (
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-muted">{v.label}</span>
+                <span class="text-right font-extrabold text-navy-900">Mulai {formatPrice(v.price)}<span class="block text-[11px] font-medium text-muted">{v.unit}</span></span>
+              </div>
+            ))}
             <div class="flex items-center justify-between gap-3">
               <span class="text-muted">Durasi</span>
               <span class="font-semibold text-navy-900">{program.duration}</span>
@@ -241,6 +289,16 @@ const schema = [
     </div>
   </section>
 
+<section class="container-x pb-16">
+  <h2 class="text-xl font-extrabold text-navy-900 sm:text-2xl">Biaya {program.name}</h2>
+  <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+    Online dan offline ditampilkan terpisah. Setiap paket mempunyai harga tunggal untuk jumlah
+    pertemuan/sesi yang tertulis, bukan rentang harga.
+  </p>
+  <div class="mt-6 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
+    <PriceTable program={program} hideTitle />
+  </div>
+</section>
 <section class="container-x pb-16"><div class="grid gap-5 md:grid-cols-2"><div class="rounded-3xl border border-line bg-white p-7"><h2 class="text-lg font-extrabold text-navy-900">Termasuk</h2><ul class="mt-5 space-y-3 text-sm text-muted">{program.includes.map(x=><li class="flex gap-3"><Icon name="check-circle" size={17} class="mt-0.5 shrink-0 text-teal-500"/>{x}</li>)}</ul></div><div class="rounded-3xl border border-line bg-cream p-7"><h2 class="text-lg font-extrabold text-navy-900">Belum termasuk / tidak dijanjikan</h2><ul class="mt-5 space-y-3 text-sm text-muted">{program.excludes.map(x=><li class="flex gap-3"><Icon name="shield" size={17} class="mt-0.5 shrink-0 text-crimson-500"/>{x}</li>)}</ul></div></div></section>
   <!-- Related -->
   <section class="bg-cream py-16 sm:py-20">

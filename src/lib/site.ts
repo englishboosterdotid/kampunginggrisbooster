@@ -45,7 +45,7 @@ export const navigation = [
     { label: 'Skor Karier TOEIC/TOEFL', href: '/program/skor-karier-toeic-toefl', description: 'Sprint skor + interview' },
     { label: 'Foundation Speaking', href: '/program/foundation-speaking', description: 'Persiapan dasar sebelum program utama' },
     { label: 'Lihat Semua Program', href: '/program', description: 'Bandingkan tiga jalur' },
-    { label: 'SAIL Academy Pare ↗', href: 'https://sail.englishbooster.id', description: 'Hospitality & kapal pesiar' },
+    { label: 'SAIL Academy Pare ↗', href: 'https://sail.englishbooster.id', description: 'Sekolah Hospitality & Kapal Pesiar' },
   ]},
   { label: 'Untuk Sekolah', href: '/sekolah' },
   { label: 'Biaya & Jadwal', href: '/biaya-jadwal' },

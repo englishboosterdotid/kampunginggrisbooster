@@ -18,7 +18,7 @@ export const faqs = [
   { q: 'Apakah harga di website sudah final?', a: 'Harga yang tampil adalah harga pilot periode pembukaan. Durasi, format, fasilitas termasuk, dan jadwal cohort dikonfirmasi tertulis oleh admin sebelum pembayaran.' },
   { q: 'Apakah ada jaminan diterima kerja atau lolos WHV?', a: 'Tidak. Kami membantu persiapan speaking, skor, CV, dan checklist. Keputusan perusahaan, ballot, visa, dan penyelenggara tes resmi berada di luar kewenangan kami.' },
   { q: 'Apa itu English Booster Test?', a: 'Produk simulasi/diagnosis TOEFL, TOEIC, dan IELTS yang sedang disiapkan di englishbooster.id. Hasilnya berupa prediction dan diagnosis, bukan skor resmi.' },
-  { q: 'Saya ingin kerja hospitality atau kapal pesiar. Ke mana?', a: 'Arahkan ke SAIL Academy Pare di sail.englishbooster.id atau WhatsApp 082231050400. English Booster Pare tidak menjual program kapal pesiar sebagai program root.' },
+  { q: 'Saya ingin kerja hospitality atau kapal pesiar. Ke mana?', a: 'Arahkan ke SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar di sail.englishbooster.id atau WhatsApp 082231050400. English Booster Pare tidak menjual program kapal pesiar sebagai program root.' },
   { q: 'Apakah merchandise termasuk biaya program?', a: 'Kaos, tote bag, dan gantungan kunci adalah merchandise English Booster. Ketersediaan dan ketentuannya mengikuti program/periode dan dikonfirmasi admin; kami tidak mengklaimnya gratis.' },
 ];
 export const merchandise = [
@@ -29,6 +29,6 @@ export const merchandise = [
 export const downloads = [
   { name: 'Flyer English Booster Pare', href: '/downloads/flyer-english-booster-pare.pdf', note: 'PDF 1 halaman' },
   { name: 'Brosur English Booster Pare', href: '/downloads/brosur-english-booster-pare.pdf', note: 'PDF program dan merchandise' },
-  { name: 'Flyer SAIL Academy Pare', href: '/downloads/flyer-sail-academy-pare.pdf', note: 'Hospitality & kapal pesiar' },
-  { name: 'Brosur SAIL Academy Pare', href: '/downloads/brosur-sail-academy-pare.pdf', note: 'Program dan paket sekolah SAIL' },
+  { name: 'Flyer SAIL Academy Pare', href: '/downloads/flyer-sail-academy-pare.pdf', note: 'Sekolah Hospitality & Kapal Pesiar' },
+  { name: 'Brosur SAIL Academy Pare', href: '/downloads/brosur-sail-academy-pare.pdf', note: 'Sekolah Hospitality & Kapal Pesiar — program dan paket sekolah' },
 ];

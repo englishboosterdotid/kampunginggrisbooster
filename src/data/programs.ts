@@ -84,7 +84,7 @@ export const programs: Program[] = [
   {
     slug: 'rombongan-sekolah-institusi', name: 'Rombongan Sekolah & Institusi', short: 'Rombongan',
     tagline: 'English Camp dan Career English Day untuk rombongan.',
-    description: 'Program untuk rombongan sekolah dan institusi: English Camp umum, Career English Day, dan kegiatan bahasa Inggris rombongan yang disusun mengikuti jumlah peserta, usia, tujuan, dan kalender sekolah. Rombongan hospitality diarahkan ke SAIL Academy Pare.',
+    description: 'Program untuk rombongan sekolah dan institusi: English Camp umum, Career English Day, dan kegiatan bahasa Inggris rombongan yang disusun mengikuti jumlah peserta, usia, tujuan, dan kalender sekolah. Rombongan hospitality diarahkan ke SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar.',
     duration: 'Sesuai proposal', level: 'Sekolah/institusi', price: 'Berdasarkan proposal', priceAmount: 0,
     priceNote: 'dihitung dari jumlah peserta dan kebutuhan', sessions: 'Sesuai rundown tertulis', ratio: 'Rombongan',
     icon: 'business', color: 'navy', track: 'Untuk rombongan', code: '[EB-B]', image: '/images/about.jpg', imageAlt: 'Rombongan peserta dan pendamping berfoto bersama untuk program sekolah dan institusi English Booster Pare',

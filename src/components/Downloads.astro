@@ -9,7 +9,7 @@ import { downloads, merchandise } from '../data/content';
       <h2 id="merchandise-download" class="section-title mt-4 text-navy-900">Kaos, tote bag, dan gantungan kunci</h2>
       <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted">Merchandise resmi English Booster. Ketersediaan dan ketentuannya mengikuti program/periode dan dikonfirmasi admin.</p>
       <div class="mt-8 grid gap-4 sm:grid-cols-3">
-        {merchandise.map(item => <figure class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft"><img src={item.image} alt={item.alt} loading="lazy" class="aspect-square w-full object-cover"/><figcaption class="p-4 text-sm font-bold text-navy-900">{item.name}</figcaption></figure>)}
+        {merchandise.map(item => <figure class="overflow-hidden rounded-2xl border border-line bg-[#f7f5f0] shadow-soft"><div class="flex aspect-square items-center justify-center p-5 sm:p-6"><img src={item.image} alt={item.alt} loading="lazy" width="900" height="900" class="max-h-full w-full object-contain drop-shadow-[0_14px_18px_rgba(15,31,67,0.16)]"/></div><figcaption class="border-t border-line bg-white p-4 text-sm font-bold text-navy-900">{item.name}</figcaption></figure>)}
       </div>
     </div>
     <div class="rounded-3xl bg-navy-900 p-6 text-white sm:p-8">

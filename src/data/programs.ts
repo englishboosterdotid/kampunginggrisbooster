@@ -4,7 +4,7 @@ export type Program = {
   sessions: string; ratio: string; icon: 'speak'|'grammar'|'ielts'|'toefl'|'kids'|'business';
   color: 'blue'|'red'|'teal'|'navy'; highlights: string[];
   curriculum: { week: string; focus: string; detail: string }[]; outcome: string;
-  popular?: boolean; track: string; focusShare: string; code: string; image: string; imageAlt: string;
+  popular?: boolean; track: string; code: string; image: string; imageAlt: string;
   includes: string[]; excludes: string[];
 };
 
@@ -12,10 +12,10 @@ export const programs: Program[] = [
   {
     slug: 'speaking-kerja-interview', name: 'Speaking for Work & Interview', short: 'Speaking Kerja',
     tagline: 'Berani bicara saat dinilai pewawancara.',
-    description: 'Program flagship English Booster Pare untuk pencari kerja yang paham dasar bahasa Inggris tetapi masih kaku saat harus menjawab. Latihan diarahkan ke perkenalan diri, pengalaman, kekuatan, situasi kerja, dan pertanyaan interview yang sering membuat peserta berhenti di tengah jawaban.',
+    description: 'Program utama English Booster Pare untuk pencari kerja yang paham dasar bahasa Inggris tetapi masih kaku saat harus menjawab. Latihan diarahkan ke perkenalan diri, pengalaman, kekuatan, situasi kerja, dan pertanyaan interview yang sering membuat peserta berhenti di tengah jawaban.',
     duration: '4 minggu', level: 'Online/hybrid · level awal dipetakan', price: 'Rp999.000–1.499.000', priceAmount: 999000,
     priceNote: 'harga pilot periode pembukaan', sessions: 'Jadwal cohort dikonfirmasi admin', ratio: 'Maks. 8 peserta',
-    icon: 'speak', color: 'red', popular: true, track: 'Jalur A · Flagship', focusShare: '60% fokus promosi', code: '[EB-A1]', image: '/images/gallery-1.jpg', imageAlt: 'Peserta program Speaking for Work and Interview berlatih berbicara di depan kelas English Booster Pare',
+    icon: 'speak', color: 'red', popular: true, track: 'Program utama', code: '[EB-A1]', image: '/images/gallery-1.jpg', imageAlt: 'Peserta program Speaking for Work and Interview berlatih berbicara di depan kelas English Booster Pare',
     highlights: ['Rekaman mock interview awal dan akhir','Rubrik speaking yang bisa dibaca peserta','CV bahasa Inggris hasil pendampingan','Laporan progres dan rekomendasi latihan'],
     curriculum: [
       { week: 'Minggu 1', focus: 'Peta awal', detail: 'Mock interview awal, perkenalan diri, dan target jawaban yang realistis.' },
@@ -33,7 +33,7 @@ export const programs: Program[] = [
     description: 'Pendampingan 8–12 minggu untuk calon Working Holiday Visa yang perlu mengejar skor bahasa, berlatih speaking untuk kerja, dan memahami checklist dokumen. Program ini membantu persiapan; keputusan ballot, visa, dan pekerjaan tetap berada di pihak berwenang dan pemberi kerja.',
     duration: '8–12 minggu', level: 'Target IELTS General/PTE di atas minimum', price: 'Rp2.499.000–2.990.000', priceAmount: 2499000,
     priceNote: 'harga pilot periode pembukaan', sessions: 'Jadwal mengikuti level awal', ratio: 'Kelas kecil',
-    icon: 'ielts', color: 'navy', popular: true, track: 'Jalur A · Flagship', focusShare: '60% fokus promosi', code: '[EB-A2]', image: '/images/gallery-2.jpg', imageAlt: 'Peserta WHV-Ready berdiskusi dan mencatat rencana persiapan bahasa Inggris dalam kelompok kecil',
+    icon: 'ielts', color: 'navy', popular: true, track: 'Program utama', code: '[EB-A2]', image: '/images/gallery-2.jpg', imageAlt: 'Peserta WHV-Ready berdiskusi dan mencatat rencana persiapan bahasa Inggris dalam kelompok kecil',
     highlights: ['Audit kelayakan dan checklist dokumen','Target skor di atas batas minimum','Speaking untuk situasi kerja','Rencana belajar mingguan yang terukur'],
     curriculum: [
       { week: 'Fase 1', focus: 'Audit & diagnosis', detail: 'Memeriksa target, level bahasa, tenggat, dan dokumen yang perlu disiapkan.' },
@@ -51,7 +51,7 @@ export const programs: Program[] = [
     description: 'Sprint pendukung untuk kebutuhan seleksi kerja atau syarat karier. Fokusnya diagnosis kelemahan, strategi bagian tes, latihan terarah, dan interview singkat agar skor tidak berdiri sendiri tanpa kemampuan bicara.',
     duration: 'Mengikuti tenggat seleksi', level: 'Diagnosis awal menentukan materi', price: 'Rp750.000–1.250.000', priceAmount: 750000,
     priceNote: 'harga pilot; paket skor + interview dikonfirmasi admin', sessions: 'Sprint terjadwal', ratio: 'Kelas kecil',
-    icon: 'toefl', color: 'blue', track: 'Jalur C · Sprint pendukung', focusShare: '15% fokus promosi', code: '[EB-C]', image: '/images/gallery-4.jpg', imageAlt: 'Tutor mendampingi peserta Skor Karier TOEIC dan TOEFL berlatih menjawab pertanyaan interview',
+    icon: 'toefl', color: 'blue', track: 'Sprint pendukung', code: '[EB-C]', image: '/images/gallery-4.jpg', imageAlt: 'Tutor mendampingi peserta Skor Karier TOEIC dan TOEFL berlatih menjawab pertanyaan interview',
     highlights: ['Diagnosis per bagian tes','Latihan pada kelemahan utama','Strategi waktu dan tipe soal','Mock interview pendukung'],
     curriculum: [
       { week: 'Tahap 1', focus: 'Diagnosis', detail: 'Memetakan skor awal, tenggat, dan bagian yang paling menghambat.' },
@@ -66,16 +66,16 @@ export const programs: Program[] = [
   {
     slug: 'foundation-speaking', name: 'Foundation Speaking', short: 'Foundation',
     tagline: 'Bangun dasar sebelum masuk kelas interview.',
-    description: 'Feeder Jalur A untuk peserta yang masih perlu memperkuat kalimat dasar, kosakata harian, dan keberanian menjawab. Tujuannya bukan mengejar materi sulit, tetapi membuat peserta siap naik ke Speaking for Work & Interview.',
+    description: 'Kelas persiapan untuk peserta yang masih perlu memperkuat kalimat dasar, kosakata harian, dan keberanian menjawab. Tujuannya bukan mengejar materi sulit, tetapi membuat peserta siap naik ke Speaking for Work & Interview.',
     duration: 'Disesuaikan hasil cek level', level: 'Beginner', price: 'Tanya admin', priceAmount: 0,
     priceNote: 'harga mengikuti durasi dan format', sessions: 'Jadwal cohort dikonfirmasi admin', ratio: 'Kelas kecil',
-    icon: 'grammar', color: 'teal', track: 'Jalur A · Feeder', focusShare: 'Di dalam flagship', code: '[EB-A1]', image: '/images/gallery-3.jpg', imageAlt: 'Peserta Foundation Speaking berfoto bersama di depan area belajar English Booster Pare',
+    icon: 'grammar', color: 'teal', track: 'Program utama · Persiapan dasar', code: '[EB-A1]', image: '/images/gallery-3.jpg', imageAlt: 'Peserta Foundation Speaking berfoto bersama di depan area belajar English Booster Pare',
     highlights: ['Kalimat dasar yang dipakai berulang','Kosakata diri, keluarga, dan kerja','Latihan tanya-jawab pendek','Rekomendasi naik level'],
     curriculum: [
       { week: 'Tahap 1', focus: 'Kalimat inti', detail: 'Pola kalimat sederhana untuk memperkenalkan diri dan aktivitas.' },
       { week: 'Tahap 2', focus: 'Tanya-jawab', detail: 'Menjawab pertanyaan pendek tanpa menerjemahkan kata demi kata.' },
       { week: 'Tahap 3', focus: 'Cerita singkat', detail: 'Menceritakan pengalaman dan rencana dengan urutan jelas.' },
-      { week: 'Tahap 4', focus: 'Cek kesiapan', detail: 'Menilai apakah peserta siap masuk flagship atau perlu penguatan lagi.' },
+      { week: 'Tahap 4', focus: 'Cek kesiapan', detail: 'Menilai apakah peserta siap masuk program utama atau perlu penguatan lagi.' },
     ],
     outcome: 'Peserta lebih siap mengikuti kelas speaking kerja dan interview.',
     includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan'],
@@ -84,10 +84,10 @@ export const programs: Program[] = [
   {
     slug: 'rombongan-sekolah-institusi', name: 'Rombongan Sekolah & Institusi', short: 'Rombongan',
     tagline: 'English Camp dan Career English Day untuk rombongan.',
-    description: 'Program B2B musiman untuk sekolah dan institusi: English Camp umum, Career English Day, dan kegiatan bahasa Inggris rombongan yang disusun mengikuti jumlah peserta, usia, tujuan, dan kalender sekolah. Rombongan hospitality diarahkan ke SAIL Academy Pare.',
+    description: 'Program untuk rombongan sekolah dan institusi: English Camp umum, Career English Day, dan kegiatan bahasa Inggris rombongan yang disusun mengikuti jumlah peserta, usia, tujuan, dan kalender sekolah. Rombongan hospitality diarahkan ke SAIL Academy Pare.',
     duration: 'Sesuai proposal', level: 'Sekolah/institusi', price: 'Berdasarkan proposal', priceAmount: 0,
     priceNote: 'dihitung dari jumlah peserta dan kebutuhan', sessions: 'Sesuai rundown tertulis', ratio: 'Rombongan',
-    icon: 'business', color: 'navy', track: 'Jalur B · B2B musiman', focusShare: '25% fokus promosi', code: '[EB-B]', image: '/images/about.jpg', imageAlt: 'Rombongan peserta dan pendamping berfoto bersama untuk program sekolah dan institusi English Booster Pare',
+    icon: 'business', color: 'navy', track: 'Untuk rombongan', code: '[EB-B]', image: '/images/about.jpg', imageAlt: 'Rombongan peserta dan pendamping berfoto bersama untuk program sekolah dan institusi English Booster Pare',
     highlights: ['Rundown dan kebutuhan guru pendamping tertulis','English Camp umum atau Career English Day','Dokumentasi dan laporan kegiatan','Proposal sebelum pembayaran'],
     curriculum: [
       { week: 'Tahap 1', focus: 'Kebutuhan sekolah', detail: 'Jumlah peserta, jenjang, tujuan, tanggal, dan batas anggaran.' },

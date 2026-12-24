@@ -1,6 +1,6 @@
 export const testimonials: never[] = [];
 export const features = [
-  { icon: 'users', title: 'Kelas kecil yang benar-benar bicara', body: 'Flagship dibatasi maksimal 8 peserta agar setiap orang mendapat giliran menjawab dan dikoreksi.' },
+  { icon: 'users', title: 'Kelas kecil yang benar-benar bicara', body: 'Kelas program utama dibatasi maksimal 8 peserta agar setiap orang mendapat giliran menjawab dan dikoreksi.' },
   { icon: 'mic', title: 'Mock interview awal–akhir', body: 'Progres tidak hanya dirasakan. Rekaman awal dan akhir dibandingkan dengan rubrik speaking.' },
   { icon: 'book', title: 'CV bahasa Inggris', body: 'Pengalaman peserta disusun menjadi CV yang ringkas, jujur, dan siap dibahas saat interview.' },
   { icon: 'shield', title: 'Tanpa janji pihak ketiga', body: 'Kami menyiapkan kemampuan dan berkas. Keputusan perusahaan, ballot, visa, dan tes resmi tidak kami janjikan.' },
@@ -8,13 +8,13 @@ export const features = [
   { icon: 'globe', title: 'Online/hybrid dan Pare', body: 'Format dipilih mengikuti program dan jadwal cohort yang dikonfirmasi admin.' },
 ];
 export const steps = [
-  { step: '01', title: 'Cek Level', body: 'Ceritakan target dan tenggatmu. Admin membantu memetakan level awal dan jalur yang masuk akal.' },
-  { step: '02', title: 'Pilih jalur', body: 'Speaking kerja, WHV-Ready, rombongan sekolah, atau sprint skor karier.' },
+  { step: '01', title: 'Cek Level', body: 'Ceritakan target dan tenggatmu. Admin membantu memetakan level awal dan program yang masuk akal.' },
+  { step: '02', title: 'Pilih program', body: 'Speaking kerja, WHV-Ready, rombongan sekolah, atau sprint skor karier.' },
   { step: '03', title: 'Latihan terarah', body: 'Kelas kecil, tugas speaking, mock interview, dan koreksi pada kelemahan utama.' },
   { step: '04', title: 'Bukti proses', body: 'Rekaman awal–akhir, rubrik, CV, atau laporan diagnosis sesuai program.' },
 ];
 export const faqs = [
-  { q: 'Program apa yang menjadi fokus English Booster Pare?', a: 'Flagship kami Speaking for Work & Interview dan WHV-Ready. Rombongan sekolah adalah jalur B2B musiman, sedangkan Skor Karier TOEIC/TOEFL adalah sprint pendukung.' },
+  { q: 'Program apa yang menjadi fokus English Booster Pare?', a: 'Program utama kami Speaking for Work & Interview dan WHV-Ready. Rombongan sekolah melayani kebutuhan kelompok, sedangkan Skor Karier TOEIC/TOEFL adalah sprint pendukung untuk tenggat seleksi.' },
   { q: 'Apakah harga di website sudah final?', a: 'Harga yang tampil adalah harga pilot periode pembukaan. Durasi, format, fasilitas termasuk, dan jadwal cohort dikonfirmasi tertulis oleh admin sebelum pembayaran.' },
   { q: 'Apakah ada jaminan diterima kerja atau lolos WHV?', a: 'Tidak. Kami membantu persiapan speaking, skor, CV, dan checklist. Keputusan perusahaan, ballot, visa, dan penyelenggara tes resmi berada di luar kewenangan kami.' },
   { q: 'Apa itu English Booster Test?', a: 'Produk simulasi/diagnosis TOEFL, TOEIC, dan IELTS yang sedang disiapkan di englishbooster.id. Hasilnya berupa prediction dan diagnosis, bukan skor resmi.' },
@@ -22,9 +22,9 @@ export const faqs = [
   { q: 'Apakah merchandise termasuk biaya program?', a: 'Kaos, tote bag, dan gantungan kunci adalah merchandise English Booster. Ketersediaan dan ketentuannya mengikuti program/periode dan dikonfirmasi admin; kami tidak mengklaimnya gratis.' },
 ];
 export const merchandise = [
-  { name: 'Kaos English Booster', image: '/images/merchandise/kaos-english-booster.jpg', alt: 'Kaos navy merchandise English Booster dengan logo merah dan putih' },
-  { name: 'Tote bag English Booster', image: '/images/merchandise/tote-bag-english-booster.jpg', alt: 'Tote bag merchandise English Booster untuk peserta kursus di Kampung Inggris Pare' },
-  { name: 'Gantungan kunci English Booster', image: '/images/merchandise/gantungan-kunci-english-booster.jpg', alt: 'Gantungan kunci merchandise English Booster berwarna navy dan merah' },
+  { name: 'Kaos English Booster', image: '/images/merchandise/kaos-english-booster.webp', alt: 'Kaos navy merchandise English Booster dengan logo merah dan putih' },
+  { name: 'Tote bag English Booster', image: '/images/merchandise/tote-bag-english-booster.webp', alt: 'Tote bag merchandise English Booster untuk peserta kursus di Kampung Inggris Pare' },
+  { name: 'Gantungan kunci English Booster', image: '/images/merchandise/gantungan-kunci-english-booster.webp', alt: 'Gantungan kunci merchandise English Booster berwarna navy dan merah' },
 ];
 export const downloads = [
   { name: 'Flyer English Booster Pare', href: '/downloads/flyer-english-booster-pare.pdf', note: 'PDF 1 halaman' },

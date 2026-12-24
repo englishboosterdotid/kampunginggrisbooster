@@ -23,7 +23,7 @@ export const site = {
     youtube: 'https://youtube.com/@kampunginggrisbooster',
   },
   stats: [
-    { value: 8, suffix: '', label: 'Maks. peserta kelas flagship' },
+    { value: 8, suffix: '', label: 'Maks. peserta program utama' },
     { value: 4, suffix: ' minggu', label: 'Speaking for Work & Interview' },
     { value: 3, suffix: ' jalur', label: 'Kerja, sekolah, skor karier' },
     { value: 1, suffix: '', label: 'Rubrik + rekaman awal–akhir' },
@@ -40,10 +40,10 @@ export function sailWaLink(message = '[SAIL-PESERTA] Halo SAIL Academy Pare, say
 export const navigation = [
   { label: 'Beranda', href: '/' },
   { label: 'Program', href: '/program', children: [
-    { label: 'Speaking for Work & Interview', href: '/program/speaking-kerja-interview', description: 'Flagship 4 minggu, maks. 8 peserta' },
+    { label: 'Speaking for Work & Interview', href: '/program/speaking-kerja-interview', description: 'Program utama 4 minggu, maks. 8 peserta' },
     { label: 'WHV-Ready', href: '/program/whv-ready', description: 'Skor, speaking kerja, audit kelayakan' },
     { label: 'Skor Karier TOEIC/TOEFL', href: '/program/skor-karier-toeic-toefl', description: 'Sprint skor + interview' },
-    { label: 'Foundation Speaking', href: '/program/foundation-speaking', description: 'Feeder sebelum flagship' },
+    { label: 'Foundation Speaking', href: '/program/foundation-speaking', description: 'Persiapan dasar sebelum program utama' },
     { label: 'Lihat Semua Program', href: '/program', description: 'Bandingkan tiga jalur' },
     { label: 'SAIL Academy Pare ↗', href: 'https://sail.englishbooster.id', description: 'Hospitality & kapal pesiar' },
   ]},

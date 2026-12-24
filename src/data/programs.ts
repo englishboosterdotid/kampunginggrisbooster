@@ -14,7 +14,7 @@ export const programs: Program[] = [
     tagline: 'Berani bicara saat dinilai pewawancara.',
     description: 'Program utama English Booster Pare untuk pencari kerja yang paham dasar bahasa Inggris tetapi masih kaku saat harus menjawab. Latihan diarahkan ke perkenalan diri, pengalaman, kekuatan, situasi kerja, dan pertanyaan interview yang sering membuat peserta berhenti di tengah jawaban.',
     duration: '4 minggu', level: 'Online/hybrid · level awal dipetakan', price: 'Rp999.000–1.499.000', priceAmount: 999000,
-    priceNote: 'harga pilot periode pembukaan', sessions: 'Jadwal cohort dikonfirmasi admin', ratio: 'Maks. 8 peserta',
+    priceNote: 'dikonfirmasi tertulis sebelum pembayaran', sessions: 'Jadwal cohort dikonfirmasi admin', ratio: 'Maks. 8 peserta',
     icon: 'speak', color: 'red', popular: true, track: 'Program utama', code: '[EB-A1]', image: '/images/gallery-1.jpg', imageAlt: 'Peserta program Speaking for Work and Interview berlatih berbicara di depan kelas English Booster Pare',
     highlights: ['Rekaman mock interview awal dan akhir','Rubrik speaking yang bisa dibaca peserta','CV bahasa Inggris hasil pendampingan','Laporan progres dan rekomendasi latihan'],
     curriculum: [
@@ -32,7 +32,7 @@ export const programs: Program[] = [
     tagline: 'Siapkan skor, speaking kerja, dan berkas dengan urutan yang benar.',
     description: 'Pendampingan 8–12 minggu untuk calon Working Holiday Visa yang perlu mengejar skor bahasa, berlatih speaking untuk kerja, dan memahami checklist dokumen. Program ini membantu persiapan; keputusan ballot, visa, dan pekerjaan tetap berada di pihak berwenang dan pemberi kerja.',
     duration: '8–12 minggu', level: 'Target IELTS General/PTE di atas minimum', price: 'Rp2.499.000–2.990.000', priceAmount: 2499000,
-    priceNote: 'harga pilot periode pembukaan', sessions: 'Jadwal mengikuti level awal', ratio: 'Kelas kecil',
+    priceNote: 'dikonfirmasi tertulis sebelum pembayaran', sessions: 'Jadwal mengikuti level awal', ratio: 'Kelas kecil',
     icon: 'ielts', color: 'navy', popular: true, track: 'Program utama', code: '[EB-A2]', image: '/images/gallery-2.jpg', imageAlt: 'Peserta WHV-Ready berdiskusi dan mencatat rencana persiapan bahasa Inggris dalam kelompok kecil',
     highlights: ['Audit kelayakan dan checklist dokumen','Target skor di atas batas minimum','Speaking untuk situasi kerja','Rencana belajar mingguan yang terukur'],
     curriculum: [
@@ -50,7 +50,7 @@ export const programs: Program[] = [
     tagline: 'Sprint skor yang tetap melatih cara menjawab.',
     description: 'Sprint pendukung untuk kebutuhan seleksi kerja atau syarat karier. Fokusnya diagnosis kelemahan, strategi bagian tes, latihan terarah, dan interview singkat agar skor tidak berdiri sendiri tanpa kemampuan bicara.',
     duration: 'Mengikuti tenggat seleksi', level: 'Diagnosis awal menentukan materi', price: 'Rp750.000–1.250.000', priceAmount: 750000,
-    priceNote: 'harga pilot; paket skor + interview dikonfirmasi admin', sessions: 'Sprint terjadwal', ratio: 'Kelas kecil',
+    priceNote: 'paket skor + interview dikonfirmasi admin', sessions: 'Sprint terjadwal', ratio: 'Kelas kecil',
     icon: 'toefl', color: 'blue', track: 'Sprint pendukung', code: '[EB-C]', image: '/images/gallery-4.jpg', imageAlt: 'Tutor mendampingi peserta Skor Karier TOEIC dan TOEFL berlatih menjawab pertanyaan interview',
     highlights: ['Diagnosis per bagian tes','Latihan pada kelemahan utama','Strategi waktu dan tipe soal','Mock interview pendukung'],
     curriculum: [

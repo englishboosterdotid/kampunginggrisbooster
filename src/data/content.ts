@@ -15,7 +15,7 @@ export const steps = [
 ];
 export const faqs = [
   { q: 'Program apa yang menjadi fokus English Booster Pare?', a: 'Program utama kami Speaking for Work & Interview dan WHV-Ready. Rombongan sekolah melayani kebutuhan kelompok, sedangkan Skor Karier TOEIC/TOEFL adalah sprint pendukung untuk tenggat seleksi.' },
-  { q: 'Apakah harga di website sudah final?', a: 'Harga yang tampil adalah harga pilot periode pembukaan. Durasi, format, fasilitas termasuk, dan jadwal cohort dikonfirmasi tertulis oleh admin sebelum pembayaran.' },
+  { q: 'Apakah harga di website sudah final?', a: 'Harga yang tampil adalah biaya program. Durasi, format, fasilitas termasuk, dan jadwal cohort dikonfirmasi tertulis oleh admin sebelum pembayaran.' },
   { q: 'Apakah ada jaminan diterima kerja atau lolos WHV?', a: 'Tidak. Kami membantu persiapan speaking, skor, CV, dan checklist. Keputusan perusahaan, ballot, visa, dan penyelenggara tes resmi berada di luar kewenangan kami.' },
   { q: 'Apa itu English Booster Test?', a: 'Produk simulasi/diagnosis TOEFL, TOEIC, dan IELTS yang sedang disiapkan di englishbooster.id. Hasilnya berupa prediction dan diagnosis, bukan skor resmi.' },
   { q: 'Saya ingin kerja hospitality atau kapal pesiar. Ke mana?', a: 'Arahkan ke SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar di sail.englishbooster.id atau WhatsApp 082231050400. English Booster Pare tidak menjual program kapal pesiar sebagai program root.' },

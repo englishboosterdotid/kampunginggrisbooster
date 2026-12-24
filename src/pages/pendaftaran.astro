@@ -45,7 +45,7 @@ const steps = [
 
 const included = [
   'Cek level dan rekomendasi jalur',
-  'Konfirmasi harga pilot tertulis',
+  'Konfirmasi biaya program tertulis',
   'Jadwal cohort dari admin',
   'Rincian termasuk dan belum termasuk',
 ];
@@ -53,7 +53,7 @@ const included = [
 
 <BaseLayout
   title="Pendaftaran Kursus Bahasa Inggris — English Booster Pare"
-  description="Pendaftaran English Booster Pare. Jadwal cohort, harga pilot, dan ketentuan pembayaran dikonfirmasi admin secara tertulis."
+  description="Pendaftaran English Booster Pare. Jadwal cohort, biaya program, dan ketentuan pembayaran dikonfirmasi admin secara tertulis."
   path="/pendaftaran"
   schema={[
     breadcrumbSchema([
@@ -67,7 +67,7 @@ const included = [
   <PageHero
     eyebrow="Pendaftaran"
     title="Pendaftaran program"
-    description="Isi formulir atau cek level dulu. Admin mengonfirmasi jalur, jadwal cohort, harga pilot, dan ketentuan pembayaran secara tertulis."
+    description="Isi formulir atau cek level dulu. Admin mengonfirmasi jalur, jadwal cohort, biaya program, dan ketentuan pembayaran secara tertulis."
     crumbs={[{ name: 'Pendaftaran', path: '/pendaftaran' }]}
   />
 
@@ -127,7 +127,7 @@ const included = [
         <div class="rounded-2xl bg-navy-900 p-6 text-white">
           <p class="text-sm font-extrabold">Butuh bantuan cepat?</p>
           <p class="mt-1.5 text-xs leading-relaxed text-white/60">
-            Tanyakan jalur, jadwal cohort, dan harga pilot langsung ke admin.
+            Tanyakan jalur, jadwal cohort, dan biaya program langsung ke admin.
           </p>
           <a href={waLink()} target="_blank" rel="noopener" class="btn btn-sm mt-4 w-full bg-[#25D366] text-[#07351a]">
             <Icon name="whatsapp" size={15} />

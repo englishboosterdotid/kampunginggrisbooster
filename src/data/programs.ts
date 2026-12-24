@@ -1,208 +1,103 @@
 export type Program = {
-  slug: string;
-  name: string;
-  short: string;
-  tagline: string;
-  description: string;
-  duration: string;
-  level: string;
-  price: string;
-  /**
-   * Numeric price in whole rupiah — the single source of truth for anything
-   * that computes money (Midtrans `gross_amount`, DP, totals).
-   *
-   * `price` stays the human-formatted string for display only; deriving
-   * numbers by parsing it is fragile and Midtrans requires a JSON integer.
-   */
-  priceAmount: number;
-  priceNote: string;
-  sessions: string;
-  ratio: string;
-  icon: 'speak' | 'grammar' | 'ielts' | 'toefl' | 'kids' | 'business';
-  color: 'blue' | 'red' | 'teal' | 'navy';
-  highlights: string[];
-  curriculum: { week: string; focus: string; detail: string }[];
-  outcome: string;
-  popular?: boolean;
+  slug: string; name: string; short: string; tagline: string; description: string;
+  duration: string; level: string; price: string; priceAmount: number; priceNote: string;
+  sessions: string; ratio: string; icon: 'speak'|'grammar'|'ielts'|'toefl'|'kids'|'business';
+  color: 'blue'|'red'|'teal'|'navy'; highlights: string[];
+  curriculum: { week: string; focus: string; detail: string }[]; outcome: string;
+  popular?: boolean; track: string; focusShare: string; code: string; image: string;
+  includes: string[]; excludes: string[];
 };
 
 export const programs: Program[] = [
   {
-    slug: 'speaking-intensive',
-    name: 'Speaking Intensive',
-    short: 'Speaking',
-    tagline: 'Berani ngomong dari hari pertama.',
-    description:
-      'Program paling diminati di English Booster. Fokus penuh pada kelancaran berbicara melalui daily conversation, role play, dan public speaking practice. Setiap hari kamu wajib tampil bicara — bukan sekadar mendengar teori.',
-    duration: '2 minggu / 1 bulan',
-    level: 'Beginner – Intermediate',
-    price: 'Rp650.000',
-    priceAmount: 650000,
-    priceNote: 'per 2 minggu',
-    sessions: '20 sesi',
-    ratio: '1 : 8',
-    icon: 'speak',
-    color: 'blue',
-    popular: true,
-    highlights: [
-      'Daily conversation 90 menit setiap hari',
-      'Speaking partner & English area 24 jam',
-      'Role play situasi nyata: kampus, kantor, traveling',
-      'Rekaman audio + feedback tutor per sesi',
-    ],
+    slug: 'speaking-kerja-interview', name: 'Speaking for Work & Interview', short: 'Speaking Kerja',
+    tagline: 'Berani bicara saat dinilai pewawancara.',
+    description: 'Program flagship English Booster Pare untuk pencari kerja yang paham dasar bahasa Inggris tetapi masih kaku saat harus menjawab. Latihan diarahkan ke perkenalan diri, pengalaman, kekuatan, situasi kerja, dan pertanyaan interview yang sering membuat peserta berhenti di tengah jawaban.',
+    duration: '4 minggu', level: 'Online/hybrid · level awal dipetakan', price: 'Rp999.000–1.499.000', priceAmount: 999000,
+    priceNote: 'harga pilot periode pembukaan', sessions: 'Jadwal cohort dikonfirmasi admin', ratio: 'Maks. 8 peserta',
+    icon: 'speak', color: 'red', popular: true, track: 'Jalur A · Flagship', focusShare: '60% fokus promosi', code: '[EB-A1]', image: '/images/gallery-1.jpg',
+    highlights: ['Rekaman mock interview awal dan akhir','Rubrik speaking yang bisa dibaca peserta','CV bahasa Inggris hasil pendampingan','Laporan progres dan rekomendasi latihan'],
     curriculum: [
-      { week: 'Minggu 1', focus: 'Fondasi & Kepercayaan Diri', detail: 'Pronunciation drill, daily expression, memperkenalkan diri, dan mengatasi rasa takut salah.' },
-      { week: 'Minggu 2', focus: 'Situasi Sehari-hari', detail: 'Belanja, memesan makanan, bertanya arah, telepon, dan small talk dengan native speaker.' },
-      { week: 'Minggu 3', focus: 'Diskusi & Opini', detail: 'Menyampaikan pendapat, debat ringan, presentasi singkat, dan menjawab pertanyaan spontan.' },
-      { week: 'Minggu 4', focus: 'Performance & Evaluasi', detail: 'Public speaking, mock interview, dan final speaking assessment dengan sertifikat.' },
+      { week: 'Minggu 1', focus: 'Peta awal', detail: 'Mock interview awal, perkenalan diri, dan target jawaban yang realistis.' },
+      { week: 'Minggu 2', focus: 'Pengalaman & kekuatan', detail: 'Menyusun cerita pengalaman, skill, dan alasan melamar tanpa menghafal naskah kaku.' },
+      { week: 'Minggu 3', focus: 'Situasi kerja', detail: 'Menjawab pertanyaan situasional, menjelaskan masalah, dan meminta klarifikasi dengan sopan.' },
+      { week: 'Minggu 4', focus: 'Mock interview akhir', detail: 'Simulasi penuh, penilaian rubrik, perbaikan CV, dan rencana latihan setelah program.' },
     ],
-    outcome: 'Mampu berbicara 5–8 menit tanpa jeda panjang pada topik sehari-hari dengan pronunciation yang jelas.',
+    outcome: 'Peserta mempunyai rekaman awal–akhir, rubrik, CV bahasa Inggris, dan laporan progres sebagai bukti proses belajar.',
+    includes: ['Kelas kecil maksimal 8 peserta','Mock interview awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres'],
+    excludes: ['Jaminan diterima kerja','Biaya tes resmi','Transportasi dan tempat tinggal bila memilih hadir di Pare'],
   },
   {
-    slug: 'grammar-fundamental',
-    name: 'Grammar Fundamental',
-    short: 'Grammar',
-    tagline: 'Struktur kalimat yang benar, sekali paham.',
-    description:
-      'Banyak orang bisa bicara tapi takut salah. Program ini membongkar 16 tenses dan struktur kalimat inti dengan pendekatan pola, bukan hafalan. Cocok untuk kamu yang ingin tulisan dan ucapan lebih akurat.',
-    duration: '2 minggu',
-    level: 'Beginner – Pre-Intermediate',
-    price: 'Rp550.000',
-    priceAmount: 550000,
-    priceNote: 'per 2 minggu',
-    sessions: '16 sesi',
-    ratio: '1 : 10',
-    icon: 'grammar',
-    color: 'teal',
-    highlights: [
-      'Peta 16 tenses dalam satu diagram',
-      'Latihan menulis & koreksi personal',
-      'Error analysis: kesalahan umum orang Indonesia',
-      'Kuis harian dengan skor progres',
-    ],
+    slug: 'whv-ready', name: 'WHV-Ready', short: 'WHV-Ready',
+    tagline: 'Siapkan skor, speaking kerja, dan berkas dengan urutan yang benar.',
+    description: 'Pendampingan 8–12 minggu untuk calon Working Holiday Visa yang perlu mengejar skor bahasa, berlatih speaking untuk kerja, dan memahami checklist dokumen. Program ini membantu persiapan; keputusan ballot, visa, dan pekerjaan tetap berada di pihak berwenang dan pemberi kerja.',
+    duration: '8–12 minggu', level: 'Target IELTS General/PTE di atas minimum', price: 'Rp2.499.000–2.990.000', priceAmount: 2499000,
+    priceNote: 'harga pilot periode pembukaan', sessions: 'Jadwal mengikuti level awal', ratio: 'Kelas kecil',
+    icon: 'ielts', color: 'navy', popular: true, track: 'Jalur A · Flagship', focusShare: '60% fokus promosi', code: '[EB-A2]', image: '/images/gallery-2.jpg',
+    highlights: ['Audit kelayakan dan checklist dokumen','Target skor di atas batas minimum','Speaking untuk situasi kerja','Rencana belajar mingguan yang terukur'],
     curriculum: [
-      { week: 'Minggu 1', focus: 'Core Tenses', detail: 'Present, past, future, dan present perfect — kapan dipakai, bukan sekadar rumus.' },
-      { week: 'Minggu 2', focus: 'Kalimat Kompleks', detail: 'Passive voice, conditional, relative clause, dan reported speech.' },
+      { week: 'Fase 1', focus: 'Audit & diagnosis', detail: 'Memeriksa target, level bahasa, tenggat, dan dokumen yang perlu disiapkan.' },
+      { week: 'Fase 2', focus: 'Skor bahasa', detail: 'Latihan terarah menuju IELTS General Training atau PTE sesuai kebutuhan peserta.' },
+      { week: 'Fase 3', focus: 'Speaking kerja', detail: 'Perkenalan, pengalaman, keselamatan kerja, dan komunikasi dengan supervisor.' },
+      { week: 'Fase 4', focus: 'Simulasi & checklist akhir', detail: 'Mock test/interview, evaluasi jarak ke target, dan daftar tindak lanjut.' },
     ],
-    outcome: 'Mampu menulis paragraf 150 kata dengan kesalahan tata bahasa minimal dan memahami struktur bacaan akademik.',
+    outcome: 'Peserta memahami jarak ke target skor, mempunyai rencana persiapan, dan lebih siap mengikuti proses WHV tanpa janji hasil pihak ketiga.',
+    includes: ['Audit kelayakan','Checklist dokumen','Latihan skor dan speaking kerja','Evaluasi progres'],
+    excludes: ['Jaminan ballot atau visa','Jaminan pekerjaan','Biaya tes resmi, paspor, medikal, dan pengajuan visa'],
   },
   {
-    slug: 'ielts-preparation',
-    name: 'IELTS Preparation',
-    short: 'IELTS',
-    tagline: 'Target band score yang terukur.',
-    description:
-      'Persiapan IELTS untuk studi dan migrasi. Kamu akan menguasai keempat skill dengan simulasi tes penuh, analisis kesalahan, dan strategi time management per section.',
-    duration: '1 bulan (intensif)',
-    level: 'Intermediate – Advanced',
-    price: 'Rp1.850.000',
-    priceAmount: 1850000,
-    priceNote: 'per 1 bulan',
-    sessions: '32 sesi + 2 mock test',
-    ratio: '1 : 6',
-    icon: 'ielts',
-    color: 'red',
-    highlights: [
-      '2 kali full mock test dengan feedback band score',
-      'Strategi Writing Task 1 & 2 dengan template terbukti',
-      'Speaking simulation dengan examiner berpengalaman',
-      'Latihan listening dari materi otentik Cambridge',
-    ],
+    slug: 'skor-karier-toeic-toefl', name: 'Skor Karier TOEIC/TOEFL + Interview', short: 'Skor Karier',
+    tagline: 'Sprint skor yang tetap melatih cara menjawab.',
+    description: 'Sprint pendukung untuk kebutuhan seleksi kerja atau syarat karier. Fokusnya diagnosis kelemahan, strategi bagian tes, latihan terarah, dan interview singkat agar skor tidak berdiri sendiri tanpa kemampuan bicara.',
+    duration: 'Mengikuti tenggat seleksi', level: 'Diagnosis awal menentukan materi', price: 'Rp750.000–1.250.000', priceAmount: 750000,
+    priceNote: 'harga pilot; paket skor + interview dikonfirmasi admin', sessions: 'Sprint terjadwal', ratio: 'Kelas kecil',
+    icon: 'toefl', color: 'blue', track: 'Jalur C · Sprint pendukung', focusShare: '15% fokus promosi', code: '[EB-C]', image: '/images/gallery-4.jpg',
+    highlights: ['Diagnosis per bagian tes','Latihan pada kelemahan utama','Strategi waktu dan tipe soal','Mock interview pendukung'],
     curriculum: [
-      { week: 'Minggu 1', focus: 'Diagnostic & Listening', detail: 'Tes awal untuk memetakan band score, lalu strategi listening section 1–4.' },
-      { week: 'Minggu 2', focus: 'Reading & Vocabulary', detail: 'Skimming, scanning, True/False/Not Given, dan academic word list.' },
-      { week: 'Minggu 3', focus: 'Writing Task 1 & 2', detail: 'Deskripsi grafik, struktur esai argumentatif, dan koherensi paragraf.' },
-      { week: 'Minggu 4', focus: 'Speaking & Full Mock', detail: 'Part 1–3 speaking, simulasi tes penuh, dan rencana perbaikan personal.' },
+      { week: 'Tahap 1', focus: 'Diagnosis', detail: 'Memetakan skor awal, tenggat, dan bagian yang paling menghambat.' },
+      { week: 'Tahap 2', focus: 'Latihan terarah', detail: 'Mengerjakan tipe soal prioritas dengan pembahasan kesalahan.' },
+      { week: 'Tahap 3', focus: 'Simulasi', detail: 'Latihan berwaktu dan evaluasi jarak ke target.' },
+      { week: 'Tahap 4', focus: 'Interview', detail: 'Menyiapkan jawaban kerja yang ringkas dan jelas.' },
     ],
-    outcome: 'Rata-rata alumni naik 1.0–1.5 band dari skor awal, dengan target minimum band 6.5.',
+    outcome: 'Peserta mengetahui kelemahan utama, jarak ke target, dan langkah latihan berikutnya sebelum tes resmi.',
+    includes: ['Diagnosis awal','Latihan terarah','Simulasi/prediction bila paket dipilih','Mock interview pendukung'],
+    excludes: ['Skor resmi','Jaminan lolos seleksi','Biaya pendaftaran tes resmi'],
   },
   {
-    slug: 'toefl-preparation',
-    name: 'TOEFL ITP Preparation',
-    short: 'TOEFL',
-    tagline: 'Skor tinggi untuk syarat akademik.',
-    description:
-      'Dirancang untuk mahasiswa dan pelamar beasiswa yang butuh skor TOEFL ITP. Fokus pada listening comprehension, structure & written expression, dan reading comprehension.',
-    duration: '3 minggu',
-    level: 'Intermediate',
-    price: 'Rp1.250.000',
-    priceAmount: 1250000,
-    priceNote: 'per 3 minggu',
-    sessions: '24 sesi + 1 mock test',
-    ratio: '1 : 8',
-    icon: 'toefl',
-    color: 'navy',
-    highlights: [
-      'Pembahasan 500+ soal pola TOEFL',
-      'Trik structure & written expression',
-      'Speed reading untuk section reading',
-      'Simulasi tes dengan skor prediksi',
-    ],
+    slug: 'foundation-speaking', name: 'Foundation Speaking', short: 'Foundation',
+    tagline: 'Bangun dasar sebelum masuk kelas interview.',
+    description: 'Feeder Jalur A untuk peserta yang masih perlu memperkuat kalimat dasar, kosakata harian, dan keberanian menjawab. Tujuannya bukan mengejar materi sulit, tetapi membuat peserta siap naik ke Speaking for Work & Interview.',
+    duration: 'Disesuaikan hasil cek level', level: 'Beginner', price: 'Tanya admin', priceAmount: 0,
+    priceNote: 'harga mengikuti durasi dan format', sessions: 'Jadwal cohort dikonfirmasi admin', ratio: 'Kelas kecil',
+    icon: 'grammar', color: 'teal', track: 'Jalur A · Feeder', focusShare: 'Di dalam flagship', code: '[EB-A1]', image: '/images/gallery-3.jpg',
+    highlights: ['Kalimat dasar yang dipakai berulang','Kosakata diri, keluarga, dan kerja','Latihan tanya-jawab pendek','Rekomendasi naik level'],
     curriculum: [
-      { week: 'Minggu 1', focus: 'Listening', detail: 'Part A short dialogue, Part B conversation, Part C talks — strategi menangkap kunci.' },
-      { week: 'Minggu 2', focus: 'Structure', detail: 'Subject-verb agreement, clause, parallel structure, dan pola error tersering.' },
-      { week: 'Minggu 3', focus: 'Reading & Mock', detail: 'Main idea, inference, vocabulary in context, lalu full mock test.' },
+      { week: 'Tahap 1', focus: 'Kalimat inti', detail: 'Pola kalimat sederhana untuk memperkenalkan diri dan aktivitas.' },
+      { week: 'Tahap 2', focus: 'Tanya-jawab', detail: 'Menjawab pertanyaan pendek tanpa menerjemahkan kata demi kata.' },
+      { week: 'Tahap 3', focus: 'Cerita singkat', detail: 'Menceritakan pengalaman dan rencana dengan urutan jelas.' },
+      { week: 'Tahap 4', focus: 'Cek kesiapan', detail: 'Menilai apakah peserta siap masuk flagship atau perlu penguatan lagi.' },
     ],
-    outcome: 'Siap menghadapi TOEFL ITP dengan target skor 500–550+.',
+    outcome: 'Peserta lebih siap mengikuti kelas speaking kerja dan interview.',
+    includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan'],
+    excludes: ['Jaminan naik level dalam waktu tertentu','Biaya program lanjutan'],
   },
   {
-    slug: 'english-for-kids',
-    name: 'English for Kids & Teens',
-    short: 'Kids',
-    tagline: 'Belajar sambil bermain, tanpa tekanan.',
-    description:
-      'Kelas ceria untuk usia 7–15 tahun. Materi disampaikan lewat games, story telling, dan project sederhana agar anak terbiasa mendengar dan berbicara bahasa Inggris sejak dini.',
-    duration: '1 bulan (8 sesi)',
-    level: 'Kids & Teens',
-    price: 'Rp450.000',
-    priceAmount: 450000,
-    priceNote: 'per bulan',
-    sessions: '8 sesi',
-    ratio: '1 : 6',
-    icon: 'kids',
-    color: 'red',
-    highlights: [
-      'Metode belajar berbasis permainan',
-      'Story telling & show and tell',
-      'Laporan progres bulanan untuk orang tua',
-      'Grup kelas kecil maksimal 6 anak',
-    ],
+    slug: 'rombongan-sekolah-institusi', name: 'Rombongan Sekolah & Institusi', short: 'Rombongan',
+    tagline: 'English Camp dan Career English Day untuk rombongan.',
+    description: 'Program B2B musiman untuk sekolah dan institusi: English Camp umum, Career English Day, dan kegiatan bahasa Inggris rombongan yang disusun mengikuti jumlah peserta, usia, tujuan, dan kalender sekolah. Rombongan hospitality diarahkan ke SAIL Academy Pare.',
+    duration: 'Sesuai proposal', level: 'Sekolah/institusi', price: 'Berdasarkan proposal', priceAmount: 0,
+    priceNote: 'dihitung dari jumlah peserta dan kebutuhan', sessions: 'Sesuai rundown tertulis', ratio: 'Rombongan',
+    icon: 'business', color: 'navy', track: 'Jalur B · B2B musiman', focusShare: '25% fokus promosi', code: '[EB-B]', image: '/images/about.jpg',
+    highlights: ['Rundown dan kebutuhan guru pendamping tertulis','English Camp umum atau Career English Day','Dokumentasi dan laporan kegiatan','Proposal sebelum pembayaran'],
     curriculum: [
-      { week: 'Minggu 1–2', focus: 'Listening & Vocabulary', detail: 'Lagu, cerita bergambar, dan kosakata tematik (hewan, keluarga, warna).' },
-      { week: 'Minggu 3–4', focus: 'Speaking & Show', detail: 'Show and tell, role play sederhana, dan mini performance di akhir bulan.' },
+      { week: 'Tahap 1', focus: 'Kebutuhan sekolah', detail: 'Jumlah peserta, jenjang, tujuan, tanggal, dan batas anggaran.' },
+      { week: 'Tahap 2', focus: 'Proposal', detail: 'Rundown, fasilitas, pendamping, harga, dan hal yang belum termasuk ditulis jelas.' },
+      { week: 'Tahap 3', focus: 'Pelaksanaan', detail: 'Kegiatan speaking dan career English sesuai kesepakatan.' },
+      { week: 'Tahap 4', focus: 'Laporan', detail: 'Dokumentasi dan ringkasan kegiatan untuk sekolah.' },
     ],
-    outcome: 'Anak percaya diri memperkenalkan diri dan bercerita singkat dalam bahasa Inggris.',
-  },
-  {
-    slug: 'business-english',
-    name: 'Business English',
-    short: 'Business',
-    tagline: 'Komunikasi profesional di dunia kerja.',
-    description:
-      'Untuk profesional yang butuh bahasa Inggris di meeting, email, dan presentasi. Materi disesuaikan dengan industri peserta melalui need analysis di awal program.',
-    duration: '1 bulan',
-    level: 'Intermediate – Advanced',
-    price: 'Rp1.100.000',
-    priceAmount: 1100000,
-    priceNote: 'per bulan',
-    sessions: '16 sesi',
-    ratio: '1 : 6',
-    icon: 'business',
-    color: 'blue',
-    highlights: [
-      'Email & report writing profesional',
-      'Meeting, negosiasi, dan presentasi',
-      'Mock interview kerja & beasiswa',
-      'Need analysis per peserta di sesi pertama',
-    ],
-    curriculum: [
-      { week: 'Minggu 1', focus: 'Professional Writing', detail: 'Struktur email, tone, follow-up, dan laporan singkat.' },
-      { week: 'Minggu 2', focus: 'Meetings', detail: 'Membuka diskusi, menyampaikan pendapat, menolak dengan sopan, dan taking minutes.' },
-      { week: 'Minggu 3', focus: 'Presentation', detail: 'Membuka presentasi, menjelaskan data, menangani pertanyaan.' },
-      { week: 'Minggu 4', focus: 'Interview & Simulation', detail: 'Mock interview, feedback, dan simulasi meeting lintas divisi.' },
-    ],
-    outcome: 'Mampu memimpin meeting dan presentasi berbahasa Inggris dengan percaya diri.',
+    outcome: 'Sekolah menerima proposal tertulis sebelum memutuskan, bukan harga lisan yang berubah di tengah jalan.',
+    includes: ['Proposal tertulis','Rundown kegiatan','Dokumentasi sesuai kesepakatan'],
+    excludes: ['Transportasi dari kota asal kecuali tertulis di proposal','Akomodasi/konsumsi di luar rincian proposal'],
   },
 ];
-
 export const programBySlug = (slug: string) => programs.find((p) => p.slug === slug);

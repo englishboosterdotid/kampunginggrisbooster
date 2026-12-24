@@ -3,14 +3,14 @@
 /* ============================================================
    English Booster — design tokens
    Palette sampled from the official logo:
-     navy  #0E1F43   ·  red  #E5212D
+     navy  #0F1F43   ·  red  #E5212D
    ============================================================ */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Navy — structure, headings, dark surfaces */
   --color-navy-950: #071026;
-  --color-navy-900: #0e1f43;
+  --color-navy-900: #0f1f43;
   --color-navy-800: #16294f;
   --color-navy-700: #1e355f;
   --color-navy-600: #2a4573;
@@ -22,7 +22,7 @@
   --color-brand-400: #44608f;
   --color-brand-500: #24406e;
   --color-brand-600: #16294f;
-  --color-brand-700: #0e1f43;
+  --color-brand-700: #0f1f43;
 
   /* Crimson — the logo red, reserved for action & emphasis */
   --color-crimson-50: #fdedee;
@@ -39,7 +39,7 @@
   --color-teal-600: #0b7f78;
 
   --color-cream: #faf8f4;
-  --color-ink: #0e1f43;
+  --color-ink: #0f1f43;
   --color-muted: #5c6b85;
   --color-line: #e6eaf0;
 
@@ -399,7 +399,7 @@
 
 /* ── dari Header.astro ── */
 #site-header {
-    --nav-fg: #0e1f43;
+    --nav-fg: #0f1f43;
     --nav-fg-soft: #5c6b85;
   }
 

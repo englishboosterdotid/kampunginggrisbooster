@@ -13,6 +13,10 @@ const STATIC_ROUTES: { path: string; changefreq: string; priority: string }[] = 
   { path: '/blog', changefreq: 'daily', priority: '0.8' },
   { path: '/galeri', changefreq: 'monthly', priority: '0.6' },
   { path: '/kontak', changefreq: 'yearly', priority: '0.7' },
+  { path: '/sekolah', changefreq: 'monthly', priority: '0.8' },
+  { path: '/biaya-jadwal', changefreq: 'monthly', priority: '0.9' },
+  { path: '/cek-level', changefreq: 'monthly', priority: '0.9' },
+  { path: '/legalitas', changefreq: 'yearly', priority: '0.6' },
   { path: '/kebijakan-privasi', changefreq: 'yearly', priority: '0.2' },
 ];
 

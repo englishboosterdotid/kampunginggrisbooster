@@ -72,7 +72,6 @@ export function organizationSchema() {
     description: site.description,
     telephone: site.phone,
     email: site.email,
-    foundingDate: String(site.foundingYear),
     priceRange: site.priceRange,
     currenciesAccepted: 'IDR',
     paymentAccepted: 'Cash, Bank Transfer, QRIS',

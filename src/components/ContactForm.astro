@@ -99,7 +99,7 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
             {p.name}
           </option>
         ))}
-        <option value="Asrama / Akomodasi">Asrama / Akomodasi</option>
+        <option value="Merchandise">Merchandise</option>
       </select>
     </div>
 
@@ -128,9 +128,9 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
           </select>
         </div>
         <fieldset class="sm:col-span-2">
-          <legend class="mb-1.5 block text-xs font-bold text-navy-900">Butuh asrama?</legend>
+          <legend class="mb-1.5 block text-xs font-bold text-navy-900">Format yang diminati?</legend>
           <div class="flex flex-wrap gap-2">
-            {['Ya, butuh asrama', 'Tidak, tinggal sendiri', 'Belum tahu'].map((opt) => (
+            {['Online', 'Hybrid', 'Di Pare', 'Belum tahu'].map((opt) => (
               <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs font-semibold text-navy-800 transition-colors has-[:checked]:border-brand-400 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
                 <input type="radio" name="dorm" value={opt} class="accent-brand-600" checked={opt === 'Belum tahu'} />
                 {opt}
@@ -229,7 +229,7 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
       const extras: string[] = [];
       if (payload.start) extras.push(`Rencana mulai: ${payload.start}`);
       if (payload.duration) extras.push(`Durasi: ${payload.duration}`);
-      if (payload.dorm) extras.push(`Asrama: ${payload.dorm}`);
+      if (payload.dorm) extras.push(`Format: ${payload.dorm}`);
       if (extras.length) {
         payload.message = [payload.message, ...extras].filter(Boolean).join('\n');
       }

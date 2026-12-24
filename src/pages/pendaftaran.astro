@@ -44,16 +44,16 @@ const steps = [
 ];
 
 const included = [
-  'Placement test & konsultasi level',
-  'Modul belajar cetak',
-  'Sertifikat kompetensi',
-  'Akses English area 24 jam',
+  'Cek level dan rekomendasi jalur',
+  'Konfirmasi harga pilot tertulis',
+  'Jadwal cohort dari admin',
+  'Rincian termasuk dan belum termasuk',
 ];
 ---
 
 <BaseLayout
   title="Pendaftaran Kursus Bahasa Inggris — English Booster Pare"
-  description="Daftar kursus bahasa Inggris di English Booster Kampung Inggris Pare. Isi formulir online, DP 30% untuk mengunci kursi. Kelas dibuka setiap dua minggu."
+  description="Pendaftaran English Booster Pare. Jadwal cohort, harga pilot, dan ketentuan pembayaran dikonfirmasi admin secara tertulis."
   path="/pendaftaran"
   schema={[
     breadcrumbSchema([
@@ -65,8 +65,8 @@ const included = [
 >
   <PageHero
     eyebrow="Pendaftaran"
-    title="Amankan kursimu di periode berikutnya"
-    description="Kelas dibuka setiap dua minggu dengan kuota terbatas. Isi formulir di bawah — tim kami akan mengonfirmasi ketersediaan dan jadwal."
+    title="Pendaftaran program"
+    description="Isi formulir atau cek level dulu. Admin mengonfirmasi jalur, jadwal cohort, harga pilot, dan ketentuan pembayaran secara tertulis."
     crumbs={[{ name: 'Pendaftaran', path: '/pendaftaran' }]}
   />
 
@@ -126,9 +126,9 @@ const included = [
         <div class="rounded-2xl bg-navy-900 p-6 text-white">
           <p class="text-sm font-extrabold">Butuh bantuan cepat?</p>
           <p class="mt-1.5 text-xs leading-relaxed text-white/60">
-            Admin kami online setiap hari 07.00–21.00 WIB. Tanyakan ketersediaan kursi langsung.
+            Tanyakan jalur, jadwal cohort, dan harga pilot langsung ke admin.
           </p>
-          <a href={waLink()} target="_blank" rel="noopener" class="btn btn-accent btn-sm mt-4 w-full">
+          <a href={waLink()} target="_blank" rel="noopener" class="btn btn-sm mt-4 w-full bg-[#25D366] text-[#07351a]">
             <Icon name="whatsapp" size={15} />
             Chat Admin
           </a>

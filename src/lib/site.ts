@@ -1,82 +1,61 @@
-/**
- * Single source of truth for brand / NAP data.
- * Update the phone, address and social links here and they change site-wide
- * (header, footer, JSON-LD, WhatsApp links, contact page).
- */
 export const site = {
-  name: 'English Booster',
-  legalName: 'English Booster Kampung Inggris',
+  name: 'English Booster Pare',
+  legalName: 'LKP English Booster',
   shortName: 'English Booster',
   url: 'https://kampunginggrisbooster.com',
-  lang: 'id',
-  locale: 'id_ID',
-  currency: 'IDR',
-
-  tagline: 'Kursus Bahasa Inggris Intensif di Kampung Inggris Pare',
-  description:
-    'English Booster adalah lembaga kursus bahasa Inggris intensif di Kampung Inggris Pare, Kediri. Program speaking, grammar, IELTS, dan TOEFL dengan tutor berpengalaman dan kelas kecil.',
-
-  // Contact
-  phoneDisplay: '+62 822-3105-0500',
-  phone: '+6282231050500',
-  whatsapp: '6282231050500',
+  lang: 'id', locale: 'id_ID', currency: 'IDR',
+  tagline: 'Berani bicara. Siap interview. Skor aman.',
+  description: 'English Booster Pare membantu pencari kerja dan calon WHV berani bicara, siap interview, dan mengejar skor aman melalui kelas kecil, mock interview, rubrik speaking, dan CV bahasa Inggris.',
+  phoneDisplay: '082231050500', phone: '+6282231050500', whatsapp: '6282231050500',
+  sailWhatsapp: '6282231050400', sailPhoneDisplay: '082231050400',
   email: 'hello@kampunginggrisbooster.com',
-
-  address: {
-    street: 'Jl. Asparaga',
-    village: 'Tulungrejo',
-    district: 'Pare',
-    city: 'Kabupaten Kediri',
-    region: 'Jawa Timur',
-    /** ISO 3166-2 subdivision code — used by geo.region and PostalAddress. */
-    regionCode: 'JI',
-    postalCode: '64213',
-    country: 'ID',
-    countryName: 'Indonesia',
-  },
-
-  /** Pinned from the Google Business Profile listing (English Booster Kampung Inggris). */
+  address: { street: 'Jl. Asparaga No. 81 RT 005 RW 015 Tegalsari', village: 'Desa Tulungrejo', district: 'Kecamatan Pare', city: 'Kabupaten Kediri', region: 'Jawa Timur', regionCode: 'JI', postalCode: '64213', country: 'ID', countryName: 'Indonesia' },
   geo: { lat: -7.7509228, lng: 112.1815257 },
   mapsUrl: 'https://maps.app.goo.gl/8vt8AffmfYqNmScX6',
-
-  openingHours: 'Setiap hari, 07.00 – 21.00 WIB',
-  priceRange: 'Rp350.000 – Rp2.500.000',
-  foundingYear: 2015,
-
+  openingHours: 'Hubungi WhatsApp untuk jadwal layanan',
+  priceRange: 'Rp750.000 – Rp2.990.000',
+  permit: '421.9/7987/418.20/2024',
+  permitValidity: '30 Desember 2024–29 Desember 2027',
   social: {
     instagram: 'https://instagram.com/kampunginggrisbooster',
     facebook: 'https://facebook.com/kampunginggrisbooster',
     tiktok: 'https://tiktok.com/@kampunginggrisbooster',
     youtube: 'https://youtube.com/@kampunginggrisbooster',
   },
-
   stats: [
-    { value: 3200, suffix: '+', label: 'Alumni sejak 2015' },
-    { value: 45, suffix: '+', label: 'Tutor & native speaker' },
-    { value: 98, suffix: '%', label: 'Alumni puas' },
-    { value: 4.9, suffix: '/5', label: 'Rating Google', decimals: 1 },
+    { value: 8, suffix: '', label: 'Maks. peserta kelas flagship' },
+    { value: 4, suffix: ' minggu', label: 'Speaking for Work & Interview' },
+    { value: 3, suffix: ' jalur', label: 'Kerja, sekolah, skor karier' },
+    { value: 1, suffix: '', label: 'Rubrik + rekaman awal–akhir' },
   ],
-
-  trustBadges: ['Terdaftar Dinas Pendidikan', 'Sertifikat Resmi', 'Garansi Bisa', 'Asrama 24 Jam'],
+  trustBadges: ['LKP English Booster', 'Izin Dinas Pendidikan Kab. Kediri', 'Kelas kecil', 'Mock interview terukur'],
 } as const;
-
 export const fullAddress = `${site.address.street}, ${site.address.village}, ${site.address.district}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`;
-
-/** Builds a wa.me deep link with a pre-filled Indonesian message. */
-export function waLink(message = 'Halo English Booster, saya ingin bertanya tentang program kursus.') {
+export function waLink(message = '[EB-A1] Halo English Booster, saya ingin konsultasi program.') {
   return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 }
-
+export function sailWaLink(message = '[SAIL-PESERTA] Halo SAIL Academy Pare, saya ingin bertanya program hospitality/kapal pesiar.') {
+  return `https://wa.me/${site.sailWhatsapp}?text=${encodeURIComponent(message)}`;
+}
 export const navigation = [
   { label: 'Beranda', href: '/' },
-  { label: 'Program', href: '/program' },
-  { label: 'Tentang', href: '/tentang' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'Galeri', href: '/galeri' },
-  { label: 'Kontak', href: '/kontak' },
+  { label: 'Program', href: '/program', children: [
+    { label: 'Speaking for Work & Interview', href: '/program/speaking-kerja-interview', description: 'Flagship 4 minggu, maks. 8 peserta' },
+    { label: 'WHV-Ready', href: '/program/whv-ready', description: 'Skor, speaking kerja, audit kelayakan' },
+    { label: 'Skor Karier TOEIC/TOEFL', href: '/program/skor-karier-toeic-toefl', description: 'Sprint skor + interview' },
+    { label: 'Foundation Speaking', href: '/program/foundation-speaking', description: 'Feeder sebelum flagship' },
+    { label: 'Lihat Semua Program', href: '/program', description: 'Bandingkan tiga jalur' },
+    { label: 'SAIL Academy Pare ↗', href: 'https://sail.englishbooster.id', description: 'Hospitality & kapal pesiar' },
+  ]},
+  { label: 'Untuk Sekolah', href: '/sekolah' },
+  { label: 'Biaya & Jadwal', href: '/biaya-jadwal' },
+  { label: 'Panduan', href: '/blog' },
+  { label: 'Tentang', href: '/tentang', children: [
+    { label: 'Tentang English Booster', href: '/tentang', description: 'Profil dan cara kerja' },
+    { label: 'Legalitas', href: '/legalitas', description: 'LKP dan nomor izin' },
+    { label: 'Galeri', href: '/galeri', description: 'Suasana dan merchandise' },
+    { label: 'FAQ', href: '/tentang#faq', description: 'Pertanyaan umum' },
+    { label: 'Kontak & Lokasi', href: '/kontak', description: 'Alamat dan WhatsApp' },
+  ]},
 ];
-
-/** Absolute URL helper — always use for canonical / OG tags. */
-export function absoluteUrl(path = '/') {
-  return new URL(path, site.url).toString();
-}
+export function absoluteUrl(path = '/') { return new URL(path, site.url).toString(); }

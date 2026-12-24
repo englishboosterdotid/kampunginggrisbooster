@@ -1,3 +1,5 @@
+> **SUPERSEDED 24 Desember 2026.** Dokumen ini adalah sejarah positioning lama. Acuan yang berlaku adalah acuan master English Booster & SAIL: kampunginggrisbooster.com sebagai website utama tiga jalur, englishbooster.id sebagai English Booster Test, dan sail.englishbooster.id sebagai SAIL Academy Pare. Klaim alumni/tutor/rating/garansi/asrama dalam dokumen ini tidak boleh tampil sebelum diverifikasi.
+
 # Positioning Final — English Booster
 
 **Status: KEPUTUSAN, bukan riset.** Dokumen ini satu-satunya acuan untuk update website.

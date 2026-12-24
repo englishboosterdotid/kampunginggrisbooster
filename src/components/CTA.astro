@@ -15,8 +15,8 @@ export interface Props {
 }
 
 const {
-  title = 'Siap mulai bicara bahasa Inggris dengan percaya diri?',
-  description = 'Konsultasi gratis dengan tim akademik kami. Kami bantu pilih program yang paling sesuai dengan target dan waktumu.',
+  title = 'Berani bicara. Siap interview. Skor aman.',
+  description = 'Ceritakan target dan tenggatmu. Admin membantu memilih jalur yang masuk akal sebelum kamu membayar.',
   primaryLabel = 'Konsultasi via WhatsApp',
   primaryHref,
   secondaryLabel = 'Lihat Semua Program',
@@ -33,19 +33,19 @@ const href = whatsapp ? waLink(message) : (primaryHref ?? '/pendaftaran');
     <div class="pointer-events-none absolute inset-0 grid-pattern opacity-70" aria-hidden="true"></div>
     <div
       class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl"
-      style="background: radial-gradient(circle, #FFB020, transparent 70%)"
+      style="background: radial-gradient(circle, #E5212D, transparent 70%)"
       aria-hidden="true"
     ></div>
     <div
       class="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full opacity-30 blur-3xl"
-      style="background: radial-gradient(circle, #2563EB, transparent 70%)"
+      style="background: radial-gradient(circle, #24406E, transparent 70%)"
       aria-hidden="true"
     ></div>
 
     <div class="relative mx-auto max-w-2xl">
       <span class="chip chip-navy">
         <Icon name="sparkles" size={12} />
-        Kuota terbatas setiap periode
+        Cek level sebelum memilih program
       </span>
 
       <h2 class="mt-5 text-2xl font-extrabold leading-tight text-white sm:text-4xl">{title}</h2>
@@ -66,9 +66,9 @@ const href = whatsapp ? waLink(message) : (primaryHref ?? '/pendaftaran');
       </div>
 
       <p class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/50">
-        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Tanpa biaya konsultasi</span>
-        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Placement test gratis</span>
-        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Bisa cicil</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Kode jalur tercatat</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Harga pilot tertulis</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Tanpa janji pihak ketiga</span>
       </p>
     </div>
   </div>

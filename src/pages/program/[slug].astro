@@ -31,17 +31,8 @@ const related = programs.filter((p) => p.slug !== program.slug).slice(0, 3);
 
 // Open Graph image per program — reuse the gallery photography so every
 // program shares a real photo instead of a generic placeholder.
-const heroImage: Record<string, string> = {
-  'speaking-intensive': '/images/gallery-1.jpg',
-  'grammar-fundamental': '/images/gallery-2.jpg',
-  'ielts-preparation': '/images/gallery-4.jpg',
-  'toefl-preparation': '/images/gallery-3.jpg',
-  'english-for-kids': '/images/gallery-2.jpg',
-  'business-english': '/images/gallery-1.jpg',
-};
-
-const image = heroImage[program.slug] ?? '/images/og-default.jpg';
-const waMessage = `Halo English Booster, saya tertarik dengan program ${program.name}. Bisa minta info jadwal dan biayanya?`;
+const image = program.image;
+const waMessage = `${program.code} Halo English Booster, saya tertarik dengan program ${program.name}. Bisa minta info jadwal dan biayanya?`;
 
 const crumbs = [
   { name: 'Beranda', path: '/' },
@@ -89,7 +80,7 @@ const schema = [
             {program.popular && (
               <span class="chip bg-crimson-500 text-white">
                 <Icon name="star" size={11} />
-                Terpopuler
+                Flagship
               </span>
             )}
           </div>
@@ -103,12 +94,12 @@ const schema = [
           </p>
 
           <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn btn-accent">
+            <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]">
               <Icon name="whatsapp" size={18} />
               Tanya Jadwal & Biaya
             </a>
-            <a href="/pendaftaran" class="btn btn-ghost">
-              Daftar Sekarang
+            <a href="/cek-level" class="btn btn-ghost">
+              Cek Level
               <Icon name="arrow-right" size={16} />
             </a>
           </div>
@@ -116,10 +107,10 @@ const schema = [
 
         <!-- Price card -->
         <div class="rounded-2xl border border-white/12 bg-white/[0.05] p-6 backdrop-blur-sm">
-          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-crimson-400">Investasi program</p>
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-crimson-400">{program.track} · {program.focusShare}</p>
           <p class="mt-2 flex items-baseline gap-1.5">
             <span class="text-3xl font-extrabold text-white">{program.price}</span>
-            <span class="text-sm text-white/50">/ {program.priceNote.replace('per ', '')}</span>
+            <span class="block text-sm text-white/50">{program.priceNote}</span>
           </p>
 
           <dl class="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm">
@@ -128,11 +119,11 @@ const schema = [
               <dd class="font-semibold text-white">{program.duration}</dd>
             </div>
             <div class="flex items-center justify-between gap-4">
-              <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="book-open" size={15} /> Jumlah sesi</dt>
+              <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="book-open" size={15} /> Jadwal</dt>
               <dd class="font-semibold text-white">{program.sessions}</dd>
             </div>
             <div class="flex items-center justify-between gap-4">
-              <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="users" size={15} /> Rasio kelas</dt>
+              <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="users" size={15} /> Kuota/format</dt>
               <dd class="font-semibold text-white">{program.ratio}</dd>
             </div>
             <div class="flex items-center justify-between gap-4">
@@ -143,7 +134,7 @@ const schema = [
 
           <p class="mt-5 flex items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] text-white/60">
             <Icon name="shield" size={14} class="shrink-0 text-teal-400" />
-            Garansi bisa ulang jika target belum tercapai
+            Harga, jadwal, termasuk, dan belum termasuk dikonfirmasi tertulis
           </p>
         </div>
       </div>
@@ -229,12 +220,12 @@ const schema = [
             </div>
           </div>
 
-          <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn btn-primary mt-6 w-full">
+          <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn mt-6 w-full bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]">
             <Icon name="whatsapp" size={17} />
             Tanya Admin
           </a>
-          <a href="/pendaftaran" class="btn btn-outline mt-2.5 w-full">
-            Formulir Pendaftaran
+          <a href="/cek-level" class="btn btn-outline mt-2.5 w-full">
+            Cek Level
           </a>
 
           <div class="mt-5 border-t border-line pt-5">
@@ -249,6 +240,7 @@ const schema = [
     </div>
   </section>
 
+<section class="container-x pb-16"><div class="grid gap-5 md:grid-cols-2"><div class="rounded-3xl border border-line bg-white p-7"><h2 class="text-lg font-extrabold text-navy-900">Termasuk</h2><ul class="mt-5 space-y-3 text-sm text-muted">{program.includes.map(x=><li class="flex gap-3"><Icon name="check-circle" size={17} class="mt-0.5 shrink-0 text-teal-500"/>{x}</li>)}</ul></div><div class="rounded-3xl border border-line bg-cream p-7"><h2 class="text-lg font-extrabold text-navy-900">Belum termasuk / tidak dijanjikan</h2><ul class="mt-5 space-y-3 text-sm text-muted">{program.excludes.map(x=><li class="flex gap-3"><Icon name="shield" size={17} class="mt-0.5 shrink-0 text-crimson-500"/>{x}</li>)}</ul></div></div></section>
   <!-- Related -->
   <section class="bg-cream py-16 sm:py-20">
     <div class="container-x">
@@ -273,7 +265,7 @@ const schema = [
 
   <CTA
     title={`Siap mulai ${program.name}?`}
-    description="Kursi kelas dibuka setiap dua minggu. Amankan tempatmu lebih dulu, bayar DP 30%."
+    description="Jadwal cohort dan ketentuan pembayaran dikonfirmasi admin secara tertulis sebelum kamu membayar."
     primaryLabel="Konsultasi via WhatsApp"
     message={waMessage}
     secondaryLabel="Lihat Program Lain"

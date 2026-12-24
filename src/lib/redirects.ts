@@ -319,14 +319,24 @@ export const ARTICLE_REDIRECTS: Record<string, string> = {
  * Resolves a path to its canonical redirect target, or `null` when no redirect
  * applies so the caller can fall through to normal rendering.
  */
+const PROGRAM_REDIRECTS: Record<string,string> = {
+  '/program/speaking-intensive': '/program/speaking-kerja-interview',
+  '/program/business-english': '/program/speaking-kerja-interview',
+  '/program/grammar-fundamental': '/program/foundation-speaking',
+  '/program/ielts-preparation': '/program/whv-ready',
+  '/program/toefl-preparation': '/program/skor-karier-toeic-toefl',
+  '/program/english-for-kids': '/sekolah',
+  '/panduan': '/blog',
+};
+
 export function resolveRedirect(pathname: string): string | null {
+  const programTarget = PROGRAM_REDIRECTS[pathname];
+  if (programTarget) return programTarget;
   const match = pathname.match(/^\/blog\/([^/]+)\/?$/);
   if (!match) return null;
-
   const slug = decodeURIComponent(match[1]);
   const target = ARTICLE_REDIRECTS[slug];
   if (!target || target === slug) return null;
-
   return `/blog/${target}`;
 }
 
@@ -537,7 +547,7 @@ export const LEGACY_ARTICLE_SLUGS: readonly string[] = [
 
 const LEGACY_SKIP_PREFIXES = [
   '/api', '/admin', '/blog', '/program', '/pendaftaran', '/tentang', '/galeri',
-  '/kontak', '/kebijakan-privasi', '/images', '/assets', '/og',
+  '/kontak', '/kebijakan-privasi', '/images', '/assets', '/og', '/sekolah', '/biaya-jadwal', '/cek-level', '/legalitas', '/downloads', '/logo',
 ];
 const LEGACY_SKIP_EXACT = new Set([
   '/', '/favicon.ico', '/robots.txt', '/sitemap.xml', '/404', '/index.html',

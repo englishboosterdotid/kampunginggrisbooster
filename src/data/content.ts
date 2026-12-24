@@ -1,145 +1,34 @@
-export const testimonials = [
-  {
-    name: 'Rizky Amelia',
-    role: 'Mahasiswa Sastra Inggris, Universitas Brawijaya',
-    program: 'Speaking Intensive',
-    quote:
-      'Dua minggu di English Booster lebih efektif daripada setahun les di sekolah. Awalnya saya takut salah, sekarang malah ketagihan ngobrol pakai bahasa Inggris.',
-    rating: 5,
-    initials: 'RA',
-    color: 'blue',
-  },
-  {
-    name: 'Bagas Prasetyo',
-    role: 'Karyawan swasta, Surabaya',
-    program: 'Business English',
-    quote:
-      'Sekarang saya bisa memimpin meeting dengan klien luar negeri tanpa panik. Materinya benar-benar disesuaikan dengan pekerjaan saya.',
-    rating: 5,
-    initials: 'BP',
-    color: 'teal',
-  },
-  {
-    name: 'Nadia Salsabila',
-    role: 'Alumni IELTS, studi di Australia',
-    program: 'IELTS Preparation',
-    quote:
-      'Dari band 5.5 naik ke 7.0 dalam satu bulan. Mock test-nya bikin saya terbiasa dengan tekanan waktu tes yang sebenarnya.',
-    rating: 5,
-    initials: 'NS',
-    color: 'red',
-  },
-  {
-    name: 'Pak Hendra Wijaya',
-    role: 'Orang tua peserta Kids Class',
-    program: 'English for Kids',
-    quote:
-      'Anak saya yang tadinya malu-malu sekarang berani bercerita pakai bahasa Inggris di depan keluarga. Tutornya sabar dan komunikatif.',
-    rating: 5,
-    initials: 'HW',
-    color: 'navy',
-  },
-  {
-    name: 'Dinda Ayu Lestari',
-    role: 'Guru SMA, Kediri',
-    program: 'Grammar Fundamental',
-    quote:
-      'Peta 16 tenses-nya sederhana tapi ngena. Saya akhirnya paham kapan pakai present perfect, bukan cuma hafal rumus.',
-    rating: 5,
-    initials: 'DL',
-    color: 'blue',
-  },
-  {
-    name: 'Fajar Ramadhan',
-    role: 'Penerima beasiswa LPDP',
-    program: 'TOEFL ITP Preparation',
-    quote:
-      'Skor TOEFL saya 547 setelah tiga minggu. Pembahasan structure-nya detail dan trik reading-nya sangat membantu saat tes.',
-    rating: 5,
-    initials: 'FR',
-    color: 'teal',
-  },
-];
-
+export const testimonials: never[] = [];
 export const features = [
-  {
-    icon: 'users',
-    title: 'Kelas kecil, perhatian maksimal',
-    body: 'Maksimal 8–10 siswa per kelas. Tutor mengenal nama, kelemahan, dan target setiap peserta.',
-  },
-  {
-    icon: 'globe',
-    title: 'Tutor lokal & native speaker',
-    body: '45+ pengajar bersertifikat TEFL dengan pengalaman mengajar di Kampung Inggris Pare.',
-  },
-  {
-    icon: 'mic',
-    title: 'English area 24 jam',
-    body: 'Lingkungan berbahasa Inggris penuh. Setiap interaksi di asrama dan kelas adalah latihan.',
-  },
-  {
-    icon: 'shield',
-    title: 'Garansi bisa',
-    body: 'Belum mencapai target level? Boleh ulang kelas yang sama tanpa biaya tambahan.',
-  },
-  {
-    icon: 'bed',
-    title: 'Asrama nyaman & aman',
-    body: 'Kamar ber-AC, Wi-Fi, laundry, dan pengawasan 24 jam — cocok untuk peserta luar kota.',
-  },
-  {
-    icon: 'award',
-    title: 'Sertifikat resmi',
-    body: 'Sertifikat kompetensi dengan cap lembaga, dilengkapi laporan capaian belajar personal.',
-  },
+  { icon: 'users', title: 'Kelas kecil yang benar-benar bicara', body: 'Flagship dibatasi maksimal 8 peserta agar setiap orang mendapat giliran menjawab dan dikoreksi.' },
+  { icon: 'mic', title: 'Mock interview awal–akhir', body: 'Progres tidak hanya dirasakan. Rekaman awal dan akhir dibandingkan dengan rubrik speaking.' },
+  { icon: 'book', title: 'CV bahasa Inggris', body: 'Pengalaman peserta disusun menjadi CV yang ringkas, jujur, dan siap dibahas saat interview.' },
+  { icon: 'shield', title: 'Tanpa janji pihak ketiga', body: 'Kami menyiapkan kemampuan dan berkas. Keputusan perusahaan, ballot, visa, dan tes resmi tidak kami janjikan.' },
+  { icon: 'award', title: 'Laporan progres', body: 'Peserta menerima catatan kekuatan, kelemahan, dan latihan berikutnya setelah evaluasi.' },
+  { icon: 'globe', title: 'Online/hybrid dan Pare', body: 'Format dipilih mengikuti program dan jadwal cohort yang dikonfirmasi admin.' },
 ];
-
 export const steps = [
-  {
-    step: '01',
-    title: 'Konsultasi & Placement Test',
-    body: 'Gratis. Kami memetakan level bahasa Inggrismu lewat tes singkat dan wawancara 15 menit.',
-  },
-  {
-    step: '02',
-    title: 'Pilih Program & Jadwal',
-    body: 'Tim akademik merekomendasikan program paling sesuai dengan target dan durasi yang kamu punya.',
-  },
-  {
-    step: '03',
-    title: 'Belajar Intensif',
-    body: 'Kelas harian, praktik speaking, dan English area. Progres dievaluasi setiap minggu.',
-  },
-  {
-    step: '04',
-    title: 'Assessment & Sertifikat',
-    body: 'Final test untuk mengukur capaian. Kamu pulang dengan sertifikat dan rencana belajar lanjutan.',
-  },
+  { step: '01', title: 'Cek Level', body: 'Ceritakan target dan tenggatmu. Admin membantu memetakan level awal dan jalur yang masuk akal.' },
+  { step: '02', title: 'Pilih jalur', body: 'Speaking kerja, WHV-Ready, rombongan sekolah, atau sprint skor karier.' },
+  { step: '03', title: 'Latihan terarah', body: 'Kelas kecil, tugas speaking, mock interview, dan koreksi pada kelemahan utama.' },
+  { step: '04', title: 'Bukti proses', body: 'Rekaman awal–akhir, rubrik, CV, atau laporan diagnosis sesuai program.' },
 ];
-
 export const faqs = [
-  {
-    q: 'Apakah harus punya dasar bahasa Inggris dulu?',
-    a: 'Tidak. Kami menyediakan kelas dari level Beginner. Sebelum masuk kelas, kamu akan mengikuti placement test gratis agar ditempatkan di level yang paling sesuai.',
-  },
-  {
-    q: 'Berapa lama program yang ideal untuk bisa speaking?',
-    a: 'Untuk percakapan sehari-hari, mayoritas peserta merasakan perubahan signifikan setelah 2–4 minggu program Speaking Intensive. Untuk target akademik seperti IELTS, kami sarankan minimal 1 bulan intensif.',
-  },
-  {
-    q: 'Apakah menyediakan asrama?',
-    a: 'Ya. Kami menyediakan asrama dengan kamar ber-AC, Wi-Fi, kamar mandi dalam, dan pengawasan 24 jam. Biaya asrama mulai Rp350.000 per minggu dan bisa digabung dengan paket program.',
-  },
-  {
-    q: 'Bagaimana sistem pembayarannya?',
-    a: 'Pembayaran dapat dilakukan melalui transfer bank atau QRIS. DP 30% untuk mengunci kursi kelas, sisanya dilunasi pada hari pertama masuk. Tidak ada biaya tersembunyi.',
-  },
-  {
-    q: 'Apakah ada kelas online?',
-    a: 'Ada. Kami menyediakan kelas online via Zoom untuk peserta yang tidak bisa datang ke Pare, dengan durasi dan kurikulum yang sama. Kelas online tersedia untuk program Speaking, Grammar, dan IELTS.',
-  },
-  {
-    q: 'Apakah sertifikatnya diakui?',
-    a: 'Sertifikat English Booster diterbitkan oleh lembaga kursus yang terdaftar di Dinas Pendidikan. Untuk kebutuhan formal seperti beasiswa atau kerja, kami juga menyelenggarakan simulasi tes TOEFL ITP dan IELTS resmi bekerja sama dengan mitra.',
-  },
+  { q: 'Program apa yang menjadi fokus English Booster Pare?', a: 'Flagship kami Speaking for Work & Interview dan WHV-Ready. Rombongan sekolah adalah jalur B2B musiman, sedangkan Skor Karier TOEIC/TOEFL adalah sprint pendukung.' },
+  { q: 'Apakah harga di website sudah final?', a: 'Harga yang tampil adalah harga pilot periode pembukaan. Durasi, format, fasilitas termasuk, dan jadwal cohort dikonfirmasi tertulis oleh admin sebelum pembayaran.' },
+  { q: 'Apakah ada jaminan diterima kerja atau lolos WHV?', a: 'Tidak. Kami membantu persiapan speaking, skor, CV, dan checklist. Keputusan perusahaan, ballot, visa, dan penyelenggara tes resmi berada di luar kewenangan kami.' },
+  { q: 'Apa itu English Booster Test?', a: 'Produk simulasi/diagnosis TOEFL, TOEIC, dan IELTS yang sedang disiapkan di englishbooster.id. Hasilnya berupa prediction dan diagnosis, bukan skor resmi.' },
+  { q: 'Saya ingin kerja hospitality atau kapal pesiar. Ke mana?', a: 'Arahkan ke SAIL Academy Pare di sail.englishbooster.id atau WhatsApp 082231050400. English Booster Pare tidak menjual program kapal pesiar sebagai program root.' },
+  { q: 'Apakah merchandise termasuk biaya program?', a: 'Kaos, tote bag, dan gantungan kunci adalah merchandise English Booster. Ketersediaan dan ketentuannya mengikuti program/periode dan dikonfirmasi admin; kami tidak mengklaimnya gratis.' },
+];
+export const merchandise = [
+  { name: 'Kaos English Booster', image: '/images/merchandise/kaos-english-booster.jpg', alt: 'Kaos navy English Booster' },
+  { name: 'Tote bag English Booster', image: '/images/merchandise/tote-bag-english-booster.jpg', alt: 'Tote bag English Booster' },
+  { name: 'Gantungan kunci English Booster', image: '/images/merchandise/gantungan-kunci-english-booster.jpg', alt: 'Gantungan kunci English Booster' },
+];
+export const downloads = [
+  { name: 'Flyer English Booster Pare', href: '/downloads/flyer-english-booster-pare.pdf', note: 'PDF 1 halaman' },
+  { name: 'Brosur English Booster Pare', href: '/downloads/brosur-english-booster-pare.pdf', note: 'PDF program dan merchandise' },
+  { name: 'Flyer SAIL Academy Pare', href: '/downloads/flyer-sail-academy-pare.pdf', note: 'Hospitality & kapal pesiar' },
+  { name: 'Brosur SAIL Academy Pare', href: '/downloads/brosur-sail-academy-pare.pdf', note: 'Program dan paket sekolah SAIL' },
 ];

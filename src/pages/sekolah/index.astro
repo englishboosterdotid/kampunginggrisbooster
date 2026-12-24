@@ -3,17 +3,117 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import Downloads from '../../components/Downloads.astro';
+import EnglishCampDetails from '../../components/EnglishCampDetails.astro';
 import { waLink, sailWaLink } from '../../lib/site';
 import { breadcrumbSchema } from '../../lib/seo';
-const options=[
- {title:'English Camp Rombongan',price:'Mulai Rp895.000 per siswa · min. 25 siswa',body:'Kegiatan bahasa Inggris umum untuk rombongan sekolah/institusi. Camp sudah termasuk untuk rombongan offline. Rundown, pendamping, makan rombongan atau by request, dan transportasi ditulis di proposal.'},
- {title:'Career English Day',price:'Mulai Rp3.000.000 per rombongan · min. 50 peserta',body:'Sesi pengenalan speaking untuk kerja dan interview bagi siswa yang mulai memikirkan kuliah, magang, atau pekerjaan.'},
- {title:'Hospitality Edu-Trip bersama SAIL — Sekolah Hospitality & Kapal Pesiar',price:'Harga mulai per paket di halaman SAIL · final melalui proposal',body:'Untuk SMK perhotelan, tata boga, dan pariwisata. Paket hospitality ditangani SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar, termasuk Hotel Experience Day.'},
-];
+import { englishCampDetails, formatPrice, programBySlug } from '../../data/programs';
+
+const rombongan = programBySlug('rombongan-sekolah-institusi')!;
+const campTiers = rombongan.variants.filter((v) => v.id.startsWith('rombongan-english-camp-'));
+const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english-day')!;
 ---
-<BaseLayout title="Untuk Sekolah & Institusi — English Booster Pare" description="English Camp rombongan dan Career English Day dengan proposal tertulis. Paket hospitality diarahkan ke SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar." path="/sekolah" schema={[breadcrumbSchema([{name:'Beranda',path:'/'},{name:'Untuk Sekolah',path:'/sekolah'}])]}>
-<PageHero eyebrow="Untuk rombongan" title="Rombongan sekolah dengan proposal tertulis" description="Harga mulai tertulis di bawah. Harga final berubah menurut durasi dan jumlah sesi, kebutuhan makan rombongan atau by request, transport, jumlah peserta, tutor/fasilitator, dokumentasi, dan kebutuhan khusus sekolah — semuanya dikunci dalam proposal sebelum sekolah membayar." crumbs={[{name:'Untuk Sekolah',path:'/sekolah'}]}/>
-<section class="container-x py-16"><div class="grid gap-5 md:grid-cols-3">{options.map(o=><article class="card p-7"><span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600"><Icon name="users" size={21}/></span><h2 class="mt-5 text-lg font-extrabold text-navy-900">{o.title}</h2><p class="mt-2 text-sm font-extrabold text-crimson-600">{o.price}</p><p class="mt-2 text-sm leading-relaxed text-muted">{o.body}</p></article>)}</div>
-<div class="mt-10 grid gap-4 rounded-3xl bg-navy-900 p-7 text-white sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center"><div><h2 class="text-2xl font-extrabold">Minta proposal</h2><p class="mt-2 text-sm text-white/65">Kirim nama sekolah, jenjang/jurusan, jumlah siswa, tanggal, dan tujuan kegiatan.</p></div><div class="flex flex-wrap gap-3"><a href={waLink('[EB-B] Halo English Booster, kami ingin meminta proposal rombongan sekolah/institusi.')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>Proposal English Camp</a><a href={sailWaLink('[SAIL-SEKOLAH] Halo SAIL Academy Pare, kami ingin meminta proposal paket hospitality untuk sekolah.')} target="_blank" rel="noopener" class="btn btn-ghost">Proposal SAIL — Sekolah Hospitality & Kapal Pesiar</a></div></div></section>
-<Downloads/>
+
+<BaseLayout
+  title="Untuk Sekolah & Institusi — English Booster Pare"
+  description="English Camp rombongan 2 minggu Standard Rp1.860.000, VIP Rp2.260.000, dan VVIP Rp2.660.000 per siswa, plus Career English Day dengan proposal tertulis."
+  path="/sekolah"
+  schema={[breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Untuk Sekolah', path: '/sekolah' }])]}
+>
+  <PageHero
+    eyebrow="Untuk rombongan"
+    title="English Camp rombongan 2 minggu, proposal tertulis"
+    description="Pilih Camp Standard, VIP, atau VVIP per siswa. Harga menyesuaikan request dan jumlah peserta, lalu dikunci dalam proposal sebelum sekolah membayar. Transport belum termasuk."
+    crumbs={[{ name: 'Untuk Sekolah', path: '/sekolah' }]}
+  />
+
+  <section class="container-x py-16">
+    <div class="grid gap-5 lg:grid-cols-3">
+      {campTiers.map((v) => {
+        const tier = englishCampDetails.tiers.find((t) => t.variantId === v.id)!;
+        return (
+          <article class="card flex flex-col p-7">
+            <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600">
+              <Icon name="users" size={21} />
+            </span>
+            <h2 class="mt-5 text-lg font-extrabold text-navy-900">{v.label}</h2>
+            <p class="mt-2 text-2xl font-extrabold tracking-tight text-navy-900">
+              {formatPrice(v.price)}
+              <span class="block text-xs font-semibold text-muted">per siswa · 2 minggu</span>
+            </p>
+            <p class="mt-4 text-sm font-bold text-navy-800">{tier.room}</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">{tier.facilities}.</p>
+            <p class="mt-3 text-sm leading-relaxed text-muted">
+              Fasilitas bersama camp tetap termasuk; lihat rincian di bawah.
+            </p>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="mt-6">
+      <EnglishCampDetails />
+    </div>
+
+    <div class="mt-6 grid gap-5 md:grid-cols-2">
+      <article class="card p-7">
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600">
+          <Icon name="users" size={21} />
+        </span>
+        <h2 class="mt-5 text-lg font-extrabold text-navy-900">Career English Day</h2>
+        <p class="mt-2 text-sm font-extrabold text-crimson-600">
+          Mulai {formatPrice(career.price)} per rombongan · min. 50 peserta
+        </p>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          Sesi pengenalan speaking untuk kerja dan interview bagi siswa yang mulai memikirkan
+          kuliah, magang, atau pekerjaan. Rundown dan harga final melalui proposal.
+        </p>
+      </article>
+
+      <article class="card p-7">
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600">
+          <Icon name="users" size={21} />
+        </span>
+        <h2 class="mt-5 text-lg font-extrabold text-navy-900">
+          Hospitality Edu-Trip bersama SAIL — Sekolah Hospitality &amp; Kapal Pesiar
+        </h2>
+        <p class="mt-2 text-sm font-extrabold text-crimson-600">
+          Harga mulai per paket di halaman SAIL · final melalui proposal
+        </p>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          Untuk SMK perhotelan, tata boga, dan pariwisata. Paket hospitality ditangani SAIL
+          Academy Pare — Sekolah Hospitality &amp; Kapal Pesiar, termasuk Hotel Experience Day.
+        </p>
+      </article>
+    </div>
+
+    <div class="mt-10 grid gap-4 rounded-3xl bg-navy-900 p-7 text-white sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center">
+      <div>
+        <h2 class="text-2xl font-extrabold">Minta proposal</h2>
+        <p class="mt-2 text-sm text-white/65">
+          Kirim nama sekolah, jenjang/jurusan, jumlah siswa, tanggal, pilihan tier, dan request
+          khusus. Rombongan tidak melalui checkout; harga final tertulis di proposal.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href={waLink('[EB-B] Halo English Booster, kami ingin meminta proposal English Camp rombongan 2 minggu. Sekolah: ... Jumlah siswa: ... Tanggal: ... Pilihan tier: Standard/VIP/VVIP ...')}
+          target="_blank"
+          rel="noopener"
+          class="btn bg-[#25D366] text-[#07351a]"
+        >
+          <Icon name="whatsapp" size={17} />Proposal English Camp
+        </a>
+        <a
+          href={sailWaLink('[SAIL-SEKOLAH] Halo SAIL Academy Pare, kami ingin meminta proposal paket hospitality untuk sekolah.')}
+          target="_blank"
+          rel="noopener"
+          class="btn btn-ghost"
+        >
+          Proposal SAIL — Sekolah Hospitality &amp; Kapal Pesiar
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Downloads />
 </BaseLayout>

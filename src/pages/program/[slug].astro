@@ -140,7 +140,7 @@ const schema = [
                 <div class="flex items-baseline justify-between gap-4">
                   <dt class="text-sm font-semibold text-white/65">{v.label} · {v.participants.toLowerCase()}</dt>
                   <dd class="text-right text-xl font-extrabold text-white">
-                    Mulai {formatPrice(v.price)}
+                    {v.priceFrom ? 'Mulai ' : ''}{formatPrice(v.price)}
                     <span class="block text-[11px] font-medium text-white/50">{v.unit}</span>
                   </dd>
                 </div>
@@ -164,7 +164,7 @@ const schema = [
             </div>
             <div class="flex items-center justify-between gap-4">
               <dt class="inline-flex items-center gap-2 text-white/55"><Icon name="map-pin" size={15} /> Lokasi</dt>
-              <dd class="font-semibold text-white">{rombongan.length ? 'Pare / di sekolah' : 'Online / Pare, Kediri'}</dd>
+              <dd class="font-semibold text-white">{rombongan.length ? 'Camp di Pare · Career di sekolah/Pare' : 'Online / Pare, Kediri'}</dd>
             </div>
           </dl>
 
@@ -256,7 +256,7 @@ const schema = [
             ) : rombongan.map((v) => (
               <div class="flex items-center justify-between gap-3">
                 <span class="text-muted">{v.label}</span>
-                <span class="text-right font-extrabold text-navy-900">Mulai {formatPrice(v.price)}<span class="block text-[11px] font-medium text-muted">{v.unit}</span></span>
+                <span class="text-right font-extrabold text-navy-900">{v.priceFrom ? 'Mulai ' : ''}{formatPrice(v.price)}<span class="block text-[11px] font-medium text-muted">{v.unit}</span></span>
               </div>
             ))}
             <div class="flex items-center justify-between gap-3">
@@ -292,8 +292,9 @@ const schema = [
 <section class="container-x pb-16">
   <h2 class="text-xl font-extrabold text-navy-900 sm:text-2xl">Biaya {program.name}</h2>
   <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-    Online dan offline ditampilkan terpisah. Setiap paket mempunyai harga tunggal untuk jumlah
-    pertemuan/sesi yang tertulis, bukan rentang harga.
+    {rombongan.length
+      ? 'English Camp rombongan 2 minggu dihitung per siswa dengan pilihan Standard, VIP, dan VVIP. Harga menyesuaikan request dan jumlah peserta, lalu dikunci dalam proposal. Career English Day tetap tersedia mulai per rombongan. Transport belum termasuk.'
+      : 'Online dan offline ditampilkan terpisah. Setiap paket mempunyai harga tunggal untuk jumlah pertemuan/sesi yang tertulis, bukan rentang harga.'}
   </p>
   <div class="mt-6 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
     <PriceTable program={program} hideTitle />
@@ -324,7 +325,7 @@ const schema = [
 
   <CTA
     title={`Siap mulai ${program.name}?`}
-    description="Jadwal cohort dan ketentuan pembayaran dikonfirmasi admin secara tertulis sebelum kamu membayar."
+    description={rombongan.length ? "Pilihan tier, rundown, harga final, dan ketentuan pembayaran dikonfirmasi tertulis dalam proposal sebelum sekolah membayar." : "Jadwal dan ketentuan pembayaran dikonfirmasi admin secara tertulis sebelum kamu membayar."}
     primaryLabel="Konsultasi via WhatsApp"
     message={waMessage}
     secondaryLabel="Lihat Program Lain"

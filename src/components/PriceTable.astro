@@ -1,5 +1,6 @@
 ---
-import { formatPrice, perSessionPrice, type Program } from '../data/programs';
+import EnglishCampDetails from './EnglishCampDetails.astro';
+import { englishCampDetails, formatPrice, perSessionPrice, type Program } from '../data/programs';
 
 export interface Props {
   program: Program;
@@ -92,36 +93,42 @@ const modes = ['Online', 'Offline'] as const;
   {rombongan.length > 0 && (
     <div>
       <h4 class="text-sm font-extrabold uppercase tracking-wide text-navy-900">
-        Rombongan · harga mulai, final melalui proposal
+        Rombongan · English Camp 2 minggu & Career English Day
       </h4>
+      <p class="mt-1 text-xs leading-relaxed text-muted">
+        English Camp dihitung per siswa untuk 2 minggu. Career English Day tetap tersedia per
+        rombongan. Keduanya melalui proposal tertulis, bukan checkout.
+      </p>
       <div class="mt-3 overflow-x-auto rounded-2xl border border-line">
-        <table class="w-full min-w-[560px] text-left text-sm">
+        <table class="w-full min-w-[640px] text-left text-sm">
           <thead class="bg-cream text-xs uppercase tracking-wide text-muted">
             <tr>
               <th class="px-4 py-3">Paket</th>
-              <th class="px-4 py-3">Minimum</th>
-              <th class="px-4 py-3">Harga mulai</th>
+              <th class="px-4 py-3">Kamar / keterangan</th>
+              <th class="px-4 py-3">Harga</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-line bg-white">
-            {rombongan.map((v) => (
-              <tr>
-                <td class="px-4 py-3 font-bold text-navy-900">{v.label}</td>
-                <td class="px-4 py-3 text-muted">{v.participants}</td>
-                <td class="px-4 py-3 font-extrabold text-navy-900">
-                  Mulai {formatPrice(v.price)} {v.unit}
-                </td>
-              </tr>
-            ))}
+            {rombongan.map((v) => {
+              const tier = englishCampDetails.tiers.find((t) => t.variantId === v.id);
+              return (
+                <tr>
+                  <td class="px-4 py-3 font-bold text-navy-900">{v.label}</td>
+                  <td class="px-4 py-3 leading-relaxed text-muted">
+                    {tier ? `${tier.room} · ${tier.facilities}` : `${v.participants} · ${v.mode}`}
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3 font-extrabold text-navy-900">
+                    {v.priceFrom ? 'Mulai ' : ''}{formatPrice(v.price)} {v.unit}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
-      <p class="mt-2 text-xs leading-relaxed text-muted">
-        Harga final rombongan berubah menurut durasi dan jumlah sesi, kebutuhan makan rombongan atau by request,
-        transport, jumlah dan kualifikasi tutor/fasilitator, dokumentasi, serta jumlah peserta dan
-        kebutuhan khusus sekolah/institusi. Rincian termasuk dan belum termasuk wajib tertulis di
-        proposal; harga mulai bukan harga all-in.
-      </p>
+      <div class="mt-4">
+        <EnglishCampDetails />
+      </div>
     </div>
   )}
 

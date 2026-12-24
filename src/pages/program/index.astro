@@ -12,7 +12,7 @@ import { breadcrumbSchema } from '../../lib/seo';
 import { waLink, sailWaLink } from '../../lib/site';
 ---
 <BaseLayout title="Program English Booster Pare — Speaking, WHV, Skor Karier" description="Program English Booster Pare: Speaking for Work & Interview dan WHV-Ready sebagai program utama, rombongan sekolah, serta Skor Karier TOEIC/TOEFL." path="/program" schema={[breadcrumbSchema([{name:'Beranda',path:'/'},{name:'Program',path:'/program'}])]}>
-<PageHero eyebrow="Program" title="Berani bicara. Siap interview. Skor aman." description="Program utama kami speaking kerja dan WHV. Rombongan sekolah melayani kebutuhan kelompok, sedangkan sprint skor membantu peserta yang mengejar tenggat seleksi." crumbs={[{name:'Program',path:'/program'}]}>
+<PageHero eyebrow="Program" title="Berani bicara. Siap interview. Skor aman." description="Program utama kami speaking kerja dan WHV. Rombongan sekolah dapat memilih English Camp 2 minggu Standard, VIP, atau VVIP dan Career English Day, sedangkan sprint skor membantu peserta yang mengejar tenggat seleksi." crumbs={[{name:'Program',path:'/program'}]}>
 <div class="mt-7 flex flex-wrap justify-center gap-3"><a href="/cek-level" class="btn btn-accent">Cek Level</a><a href={waLink()} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>WhatsApp 082231050500</a></div>
 </PageHero>
 <section class="container-x py-16"><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{programs.map((p,i)=><ProgramCard program={p} index={i}/>)}</div>

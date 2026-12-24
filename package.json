@@ -10,7 +10,7 @@
     "links:suggest": "node scripts/suggest-links.mjs",
     "links:apply": "node scripts/apply-priority-links.mjs",
     "content:sync:files": "node scripts/sync-files-from-d1.mjs",
-    "build": "node scripts/images-build.mjs && node scripts/css-build.mjs && node scripts/clean-vite-cache.mjs && astro build && node scripts/check-css.mjs",
+    "build": "node scripts/images-build.mjs && node scripts/css-build.mjs && node scripts/clean-vite-cache.mjs && astro build && node scripts/fix-routes.mjs && node scripts/check-css.mjs",
     "css:check": "node scripts/check-css.mjs",
     "clean:cache": "node scripts/clean-vite-cache.mjs",
     "preview": "astro preview",
@@ -46,7 +46,8 @@
     "setup:db": "node scripts/setup-d1.mjs",
     "setup:db:dry": "node scripts/setup-d1.mjs --dry-run",
     "setup:domain": "node scripts/setup-domain.mjs",
-    "setup:domain:check": "node scripts/setup-domain.mjs --check"
+    "setup:domain:check": "node scripts/setup-domain.mjs --check",
+    "routes:fix": "node scripts/fix-routes.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.13",

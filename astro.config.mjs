@@ -13,27 +13,8 @@ export default defineConfig({
     // ImageKit already handles optimisation for blog covers, so we keep the
     // build lean and avoid shipping sharp / Cloudflare Images bindings.
     imageService: 'passthrough',
-    // _routes.json has a 100-rule Cloudflare limit; the many OG image files
-    // exhaust the automatic exclude list before prerendered program pages.
-    // Extended excludes are always kept, so pin static trees + program pages.
-    routes: {
-      extend: {
-        exclude: [
-          { pattern: '/program/*' },
-          { pattern: '/images/*' },
-          { pattern: '/downloads/*' },
-          { pattern: '/styles/*' },
-          { pattern: '/logo/*' },
-          { pattern: '/sekolah' },
-          { pattern: '/biaya-jadwal' },
-          { pattern: '/cek-level' },
-          { pattern: '/legalitas' },
-          { pattern: '/galeri' },
-          { pattern: '/tentang' },
-          { pattern: '/kontak' },
-        ],
-      },
-    },
+    // _routes.json is compacted after build by scripts/fix-routes.mjs
+    // (100-rule Cloudflare limit; see that script).
   }),
 
   /*

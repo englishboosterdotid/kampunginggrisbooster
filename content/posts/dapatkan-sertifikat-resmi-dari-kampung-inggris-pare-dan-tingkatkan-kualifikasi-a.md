@@ -81,4 +81,4 @@ Belum menentukan kelasnya? Bandingkan target dan durasi tiap kelas di [daftar pr
 
 ## Butuh sertifikat untuk keperluan apa?
 
-Sebutkan instansi atau keperluanmu ke [admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20butuh%20sertifikat%20bahasa%20Inggris%20untuk%20...%20Boleh%20info%20program%20dan%20ketentuannya%3F). Admin bantu jelaskan sertifikat apa yang kamu terima setelah menyelesaikan program dan penilaian sesuai ketentuan, dan kapan kamu justru butuh tes resmi seperti TOEFL/IELTS.
+Sebutkan instansi atau keperluanmu ke [admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20butuh%20sertifikat%20bahasa%20Inggris%20untuk%20...%20Boleh%20info%20program%20dan%20ketentuannya%3F). Di English Booster, program offline mendapat sertifikat fisik yang sudah termasuk biaya program, sedangkan program online mendapat e-sertifikat — sertifikat fisiknya bisa dikirim dengan ongkos kirim ditanggung peserta. Keduanya diterbitkan setelah kamu menyelesaikan program dan penilaian sesuai ketentuan. Admin juga bisa bantu jelaskan kapan kamu justru butuh tes resmi seperti TOEFL/IELTS.

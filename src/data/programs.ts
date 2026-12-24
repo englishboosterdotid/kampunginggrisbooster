@@ -104,7 +104,7 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Mock interview akhir', detail: 'Simulasi penuh, penilaian rubrik, perbaikan CV, dan rencana latihan setelah program.' },
     ],
     outcome: 'Peserta mempunyai rekaman awal–akhir, rubrik, CV bahasa Inggris, dan laporan progres sebagai bukti proses belajar.',
-    includes: ['Reguler maks. 8 peserta atau private 1 peserta','Mock interview awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres','Kelas online: modul dan rekaman sesuai ketentuan program','Sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Program offline: camp dan merchandise kaos, tote bag, dan gantungan kunci','Program online tidak termasuk camp dan merchandise fisik'],
+    includes: ['Reguler maks. 8 peserta atau private 1 peserta','Mock interview awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres','Offline: camp, modul, merchandise kaos, tote bag, dan gantungan kunci, serta sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
     excludes: ['Jaminan diterima kerja','Biaya tes resmi','Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis; transport belum termasuk'],
     variants: [
       ...reguler('speaking', [[8, 499000], [12, 699000], [20, 999000]], [[8, 699000], [12, 999000], [20, 1499000]]),
@@ -127,7 +127,7 @@ export const programs: Program[] = [
       { week: 'Fase 4', focus: 'Simulasi & checklist akhir', detail: 'Mock test/interview, evaluasi jarak ke target, dan daftar tindak lanjut.' },
     ],
     outcome: 'Peserta tahu jarak skornya dari target, punya rencana persiapan, dan tahu dokumen apa saja yang harus dilengkapi sebelum mendaftar WHV.',
-    includes: ['Audit kelayakan','Checklist dokumen','Latihan skor dan speaking kerja','Evaluasi progres','Kelas online: modul dan rekaman sesuai ketentuan program','Sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Program offline: camp dan merchandise kaos, tote bag, dan gantungan kunci','Program online tidak termasuk camp dan merchandise fisik'],
+    includes: ['Audit kelayakan','Checklist dokumen','Latihan skor dan speaking kerja','Evaluasi progres','Offline: camp, modul, merchandise kaos, tote bag, dan gantungan kunci, serta sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
     excludes: ['Jaminan ballot atau visa','Jaminan pekerjaan','Biaya tes resmi, paspor, medikal, dan pengajuan visa','Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis; transport belum termasuk'],
     variants: [
       ...reguler('whv', [[12, 1699000], [20, 2499000]], [[12, 1999000], [20, 2999000]]),
@@ -150,7 +150,7 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Interview', detail: 'Menyiapkan jawaban kerja yang ringkas dan jelas.' },
     ],
     outcome: 'Peserta mengetahui kelemahan utama, jarak ke target, dan langkah latihan berikutnya sebelum tes resmi.',
-    includes: ['Diagnosis awal','Latihan terarah','Simulasi/prediction bila paket dipilih','Mock interview pendukung','Kelas online: modul dan rekaman sesuai ketentuan program','Sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Program offline: camp dan merchandise kaos, tote bag, dan gantungan kunci','Program online tidak termasuk camp dan merchandise fisik'],
+    includes: ['Diagnosis awal','Latihan terarah','Simulasi/prediction bila paket dipilih','Mock interview pendukung','Offline: camp, modul, merchandise kaos, tote bag, dan gantungan kunci, serta sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
     excludes: ['Skor resmi','Jaminan lolos seleksi','Biaya pendaftaran tes resmi','Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis; transport belum termasuk'],
     variants: [
       ...reguler('skor', [[8, 599000], [12, 849000], [20, 1249000]], [[8, 799000], [12, 1099000], [20, 1599000]]),
@@ -173,7 +173,7 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Cek kesiapan', detail: 'Menilai apakah peserta siap masuk program utama atau perlu penguatan lagi.' },
     ],
     outcome: 'Peserta bisa memperkenalkan diri, menjawab pertanyaan pendek, dan bercerita singkat dalam bahasa Inggris.',
-    includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan','Kelas online: modul dan rekaman sesuai ketentuan program','Sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Program offline: camp dan merchandise kaos, tote bag, dan gantungan kunci','Program online tidak termasuk camp dan merchandise fisik'],
+    includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan','Offline: camp, modul, merchandise kaos, tote bag, dan gantungan kunci, serta sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
     excludes: ['Jaminan naik level dalam waktu tertentu','Biaya program lanjutan','Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis; transport belum termasuk'],
     variants: [
       ...reguler('foundation', [[8, 399000], [12, 549000], [20, 799000]], [[8, 549000], [12, 749000], [20, 1099000]]),
@@ -196,8 +196,8 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Laporan', detail: 'Dokumentasi dan ringkasan kegiatan untuk sekolah.' },
     ],
     outcome: 'Sekolah menerima proposal tertulis berisi rundown, fasilitas, dan harga final sebelum memutuskan.',
-    includes: ['Proposal dan rundown tertulis','English Camp 2 minggu: camp English area dan Wi-Fi','Modul dan merchandise kaos, notebook, gantungan kunci, dan tote bag','5 kelas per hari atau sesuai permintaan sekolah; Senin–Kamis belajar, Jumat exam','Kelas pendamping gratis dan outing standard','Makan 3×, tea break 2×, dan laundry','Sertifikat English Booster/LKP setelah menyelesaikan program dan penilaian sesuai ketentuan','Dokumentasi sesuai kesepakatan'],
-    excludes: ['Transport belum termasuk','Harga English Camp menyesuaikan permintaan dan jumlah peserta; harga final tertulis di proposal','Sertifikat English Booster/LKP bukan sertifikat SK Diknas','Kebutuhan di luar fasilitas tier dan rincian proposal'],
+    includes: ['Proposal dan rundown tertulis','English Camp 2 minggu: camp English area dan Wi-Fi','Modul dan merchandise kaos, notebook, gantungan kunci, dan tote bag','5 kelas per hari atau sesuai permintaan sekolah; Senin–Kamis belajar, Jumat exam','Kelas pendamping gratis dan outing standard','Makan 3×, tea break 2×, dan laundry','Sertifikat fisik English Booster/LKP setelah menyelesaikan program dan penilaian sesuai ketentuan','Dokumentasi sesuai kesepakatan'],
+    excludes: ['Transport belum termasuk','Harga English Camp menyesuaikan permintaan dan jumlah peserta; harga final tertulis di proposal','Sertifikat fisik English Booster/LKP bukan sertifikat SK Diknas','Kebutuhan di luar fasilitas tier dan rincian proposal'],
     variants: [
       {
         id: 'rombongan-english-camp-standard', label: 'English Camp Standard',
@@ -234,7 +234,7 @@ export const englishCampDetails = {
     'Wi-Fi',
     'Modul',
     'Merchandise kaos, notebook, gantungan kunci, dan tote bag',
-    'Sertifikat English Booster/LKP sesuai ketentuan',
+    'Sertifikat fisik English Booster/LKP sesuai ketentuan',
     'Outing standard',
     '5 kelas per hari atau sesuai permintaan sekolah',
     'Senin–Kamis belajar, Jumat exam',
@@ -261,7 +261,7 @@ export const englishCampDetails = {
     },
   ],
   note: 'Harga English Camp per siswa menyesuaikan permintaan dan jumlah peserta; harga final ditulis dalam proposal sebelum pembayaran. Transport belum termasuk.',
-  certificateNote: 'Sertifikat diterbitkan oleh English Booster/LKP setelah peserta menyelesaikan program dan penilaian sesuai ketentuan; bukan sertifikat SK Diknas.',
+  certificateNote: 'Sertifikat fisik diterbitkan oleh English Booster/LKP setelah peserta menyelesaikan program dan penilaian sesuai ketentuan; bukan sertifikat SK Diknas.',
 };
 
 export const programBySlug = (slug: string) => programs.find((p) => p.slug === slug);

@@ -148,6 +148,16 @@ const schema = [
             </dl>
           )}
           <p class="mt-2 text-xs text-white/50">{program.priceNote}. Rincian semua paket di bawah.</p>
+          {onlineStart && offlineStart ? (
+            <div class="mt-4 space-y-1.5 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/65">
+              <p><strong class="font-bold text-white">Online:</strong> modul &amp; e-sertifikat termasuk; sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta. Tanpa camp &amp; merchandise fisik.</p>
+              <p><strong class="font-bold text-white">Offline:</strong> camp, modul, merchandise, &amp; sertifikat fisik sudah termasuk. Makan individu hanya bila diminta.</p>
+            </div>
+          ) : (
+            <p class="mt-4 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/65">
+              <strong class="font-bold text-white">English Camp termasuk:</strong> camp, modul, merchandise, makan 3×, tea break 2×, laundry, &amp; sertifikat fisik.
+            </p>
+          )}
 
           <dl class="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm">
             <div class="flex items-center justify-between gap-4">
@@ -268,6 +278,17 @@ const schema = [
               <span class="text-right font-semibold text-navy-900">{program.level}</span>
             </div>
           </div>
+
+          {onlineStart && offlineStart ? (
+            <p class="mt-5 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">
+              <strong class="font-bold text-navy-900">Online</strong> termasuk modul &amp; e-sertifikat (sertifikat fisik: ongkir peserta), tanpa camp &amp; merchandise fisik.
+              <strong class="font-bold text-navy-900"> Offline</strong> termasuk camp, modul, merchandise, &amp; sertifikat fisik.
+            </p>
+          ) : (
+            <p class="mt-5 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">
+              English Camp termasuk camp, modul, merchandise, makan 3×, tea break 2×, laundry, &amp; sertifikat fisik.
+            </p>
+          )}
 
           <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn mt-6 w-full bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]">
             <Icon name="whatsapp" size={17} />

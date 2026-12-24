@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
 import { formatPrice, perSessionPrice, startingReguler, type Program } from '../data/programs';
 
 export interface Props {
@@ -37,13 +38,13 @@ const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
   style={`transition-delay:${Math.min(index * 70, 350)}ms`}
 >
   {program.popular && (
-    <span class="chip chip-crimson absolute right-5 top-5">
+    <span class="chip chip-crimson absolute right-4 top-4 z-10 max-w-[calc(100%-2rem)] sm:right-5 sm:top-5">
       <Icon name="star" size={11} />
       Program utama
     </span>
   )}
 
-  <img src={program.image} alt={program.imageAlt} loading="lazy" class="-mx-6 -mt-6 mb-6 aspect-[16/9] w-[calc(100%+3rem)] max-w-none object-cover sm:-mx-7 sm:-mt-7 sm:w-[calc(100%+3.5rem)]" />
+  <ResponsiveImage src={program.image} alt={program.imageAlt} sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 400px" loading="lazy" class="-mx-6 -mt-6 mb-6 aspect-[4/3] w-[calc(100%+3rem)] max-w-none object-cover object-center sm:-mx-7 sm:-mt-7 sm:aspect-[16/9] sm:w-[calc(100%+3.5rem)]" />
   <p class="mb-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-600">{program.track}</p>
   <div class:list={['flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105', c.bg, c.text]}>
     <Icon name={iconMap[program.icon]} size={24} strokeWidth={1.9} />

@@ -51,7 +51,8 @@ if (!post) {
 const { html, toc } = post
   ? renderMarkdown(post.content)
   : { html: '', toc: [] };
-const cover = post ? ikTransform(post.cover_url, 1200, 630) : '';
+const cover = post ? ikTransform(post.cover_url, 1200, 900) : '';
+const coverSrcset = post?.cover_url ? `${ikTransform(post.cover_url, 640, 480)} 640w, ${ikTransform(post.cover_url, 960, 720)} 960w, ${ikTransform(post.cover_url, 1200, 900)} 1200w` : '';
 
 /*
  * Two different images on purpose:
@@ -178,12 +179,14 @@ const schema = post
         <figure class="mx-auto max-w-4xl overflow-hidden rounded-2xl border border-line shadow-lift">
           <img
             src={cover}
+            srcset={coverSrcset}
+            sizes="(max-width:768px) 100vw, 896px"
             alt={post.cover_alt || `Cover artikel ${post.title}`}
             width="1200"
-            height="630"
+            height="900"
             fetchpriority="high"
             decoding="async"
-            class="aspect-[16/9] w-full object-cover"
+            class="aspect-[4/3] max-h-[520px] w-full object-cover object-center sm:aspect-[16/9]"
           />
         </figure>
       </div>

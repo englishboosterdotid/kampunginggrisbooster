@@ -8,10 +8,10 @@ import Downloads from '../components/Downloads.astro';
 import { breadcrumbSchema } from '../lib/seo';
 
 const photos = [
-  { src: '/images/gallery-1.jpg', alt: 'Peserta kelas speaking English Booster berlatih berbicara di depan teman sekelas', tag: 'Kelas', span: 'col-span-2 row-span-2' },
+  { src: '/images/gallery-1.jpg', alt: 'Peserta kelas speaking English Booster berlatih berbicara di depan teman sekelas', tag: 'Kelas', span: 'sm:col-span-2 sm:row-span-2' },
   { src: '/images/gallery-2.jpg', alt: 'Empat peserta berdiskusi kelompok sambil mencatat materi bahasa Inggris', tag: 'Kelas', span: '' },
   { src: '/images/gallery-4.jpg', alt: 'Tutor mendampingi peserta English Booster berlatih speaking dan menjawab pertanyaan', tag: 'Aktivitas', span: '' },
-  { src: '/images/gallery-3.jpg', alt: 'Peserta berfoto bersama di depan bangunan area belajar English Booster Pare', tag: 'Fasilitas', span: 'col-span-2' },
+  { src: '/images/gallery-3.jpg', alt: 'Peserta berfoto bersama di depan bangunan area belajar English Booster Pare', tag: 'Fasilitas', span: 'sm:col-span-2' },
 ];
 
 const tags = ['Semua', 'Kelas', 'Aktivitas', 'Fasilitas'];
@@ -52,12 +52,12 @@ const tags = ['Semua', 'Kelas', 'Aktivitas', 'Fasilitas'];
     </div>
 
     <!-- Grid -->
-    <div class="mt-8 grid auto-rows-[190px] grid-cols-2 gap-3 sm:auto-rows-[220px] sm:gap-4 lg:grid-cols-4">
+    <div class="mt-8 grid grid-cols-1 gap-4 sm:auto-rows-[220px] sm:grid-cols-2 lg:grid-cols-4">
       {photos.map((photo, i) => (
         <button
           type="button"
           class:list={[
-            'gal-item group relative overflow-hidden rounded-2xl bg-cream text-left',
+            'gal-item group relative aspect-[4/3] overflow-hidden rounded-2xl bg-cream text-left sm:aspect-auto',
             photo.span,
           ]}
           data-tag={photo.tag}
@@ -71,7 +71,7 @@ const tags = ['Semua', 'Kelas', 'Aktivitas', 'Fasilitas'];
             sizes={photo.span ? '(max-width: 640px) 100vw, 55vw' : '(max-width: 640px) 100vw, 30vw'}
             loading={i < 4 ? 'eager' : 'lazy'}
             decoding="async"
-            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
           />
           <span class="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span>
           <span class="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-navy-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
@@ -86,7 +86,7 @@ const tags = ['Semua', 'Kelas', 'Aktivitas', 'Fasilitas'];
   <!-- Lightbox -->
   <dialog id="lightbox" class="max-h-[92vh] max-w-5xl overflow-hidden rounded-2xl bg-transparent p-0 backdrop:bg-navy-950/85">
     <div class="relative">
-      <img id="lightbox-img" src="" alt="" class="max-h-[86vh] w-auto rounded-2xl object-contain" />
+      <img id="lightbox-img" src="" alt="" class="max-h-[86vh] w-full max-w-[94vw] rounded-2xl object-contain sm:w-auto" />
       <button
         type="button"
         id="lightbox-close"

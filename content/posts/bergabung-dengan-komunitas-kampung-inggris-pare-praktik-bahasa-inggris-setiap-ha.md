@@ -7,7 +7,7 @@ seo_title: Komunitas Kampung Inggris Pare dan Cara Memanfaatkannya
 seo_description: Cara memanfaatkan komunitas di Kampung Inggris Pare untuk praktik bahasa Inggris setiap hari, termasuk jebakan yang membuat orang justru jarang berlatih.
 ---
 
-Ada satu fenomena yang sering terjadi di Pare: orang datang dengan semangat tinggi, mendaftar program terbaik, lalu setelah dua minggu justru lebih sering berbicara bahasa Indonesia daripada bahasa Inggris.
+Ada satu fenomena yang sering terjadi di Pare: orang datang dengan semangat tinggi, mendaftar program yang kelihatannya paling meyakinkan, lalu setelah dua minggu justru lebih sering berbicara bahasa Indonesia daripada bahasa Inggris.
 
 Penyebabnya hampir selalu sama—mereka bergaul dengan orang yang salah. Ini bukan soal pilih-pilih teman, tapi soal bagaimana komunitas memengaruhi kebiasaan.
 
@@ -73,7 +73,7 @@ Hidup komunal punya biaya: konflik kecil soal kebersihan, perbedaan kebiasaan, d
 
 Justru di situ Anda berlatih bahasa untuk hal yang nyata—menyampaikan keberatan dengan sopan, mencari kompromi, meminta maaf. Kosakata untuk situasi seperti ini jarang diajarkan di kelas, tapi sangat berguna di dunia kerja.
 
-Untuk gambaran sisi pengalaman ini, lihat [Pare lebih dari sekadar tempat belajar](/blog/kampung-inggris-pare-lebih-dari-sekedar-tempat-belajar-ini-adalah-pengalaman-bud).
+Untuk gambaran sisi pengalaman ini, lihat [kehidupan di Pare di luar kelas](/blog/kampung-inggris-pare-lebih-dari-sekedar-tempat-belajar-ini-adalah-pengalaman-bud).
 
 ## Kesimpulan
 

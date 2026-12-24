@@ -61,7 +61,7 @@ Bandingkan:
 - *I lost my key.* → Kejadian lampau, selesai. Kuncinya hilang kemarin, mungkin sudah ketemu.
 - *I have lost my key.* → Kuncinya hilang, dan **sampai sekarang masih hilang**. Akibatnya masih berlangsung.
 
-Kuncinya bukan kapan kejadiannya, melainkan **apakah akibatnya masih relevan sekarang**. Kalau ya, present perfect. Kalau tidak, past simple.
+Kuncinya: **apakah akibatnya masih relevan sekarang**? Kalau ya, present perfect. Kalau tidak, past simple.
 
 Kesalahan klasik: *"I have lost my key yesterday."* Ini salah karena "yesterday" menetapkan waktu lampau yang spesifik, dan present perfect tidak boleh dipakai bersama penanda waktu lampau yang spesifik.
 
@@ -100,9 +100,9 @@ Untuk kerangka belajar grammar yang lebih menyeluruh, ada [menguasai grammar bah
 
 ## Yang realistis diharapkan
 
-Dengan latihan terarah 20–30 menit sehari, Anda bisa memakai simple dan continuous secara otomatis dalam sekitar tiga minggu. Perfect butuh lebih lama—biasanya satu sampai dua bulan—karena melibatkan cara pandang terhadap waktu, bukan hanya bentuk kata.
+Dengan latihan terarah 20–30 menit sehari, Anda bisa memakai simple dan continuous secara otomatis dalam sekitar tiga minggu. Perfect butuh lebih lama—biasanya satu sampai dua bulan—karena yang berubah adalah cara pandang terhadap waktu, di luar bentuk katanya.
 
-Yang tidak realistis adalah mengharapkan penguasaan sempurna. Penutur asli pun sesekali keliru. Target yang berguna bukan "tidak pernah salah", melainkan "bisa menyampaikan maksud dengan tepat".
+Yang tidak realistis adalah mengharapkan penguasaan sempurna. Penutur asli pun sesekali keliru. Target yang berguna adalah bisa menyampaikan maksud dengan tepat, bukan tidak pernah salah.
 
 Untuk melatih penggunaan tense dalam percakapan nyata, ada [menguasai speaking di Kampung Inggris Pare](/blog/menguasai-speaking-di-kampung-inggris-pare-strategi-efektif-untuk-meningkatkan-k) dan [contoh schedule kegiatan sehari-hari dalam bahasa Inggris](/blog/contoh-schedule-kegiatan-sehari-hari-dalam-bahasa-inggris) yang memakai present simple secara konsisten.
 

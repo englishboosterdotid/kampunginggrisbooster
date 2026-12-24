@@ -7,7 +7,7 @@ seo_title: Kampung Inggris Pare: Lebih dari Sekadar Tempat Belajar
 seo_description: Kenapa Kampung Inggris Pare lebih dari tempat kursus: budaya belajar, kehidupan asrama, dan pengalaman sosial yang membentuk kemampuan bahasa Inggris.
 ---
 
-Kalau Anda bertanya kepada alumni apa yang paling mereka ingat dari Pare, jawabannya jarang tentang materi atau pengajar. Yang mereka sebut biasanya hal lain: makan malam bersama di warung, diskusi sampai tengah malam di teras asrama, atau momen canggung ketika harus berdebat dalam bahasa Inggris dengan teman sekamar soal siapa yang terakhir mencuci piring.
+Yang sering diceritakan orang setelah pulang dari Pare biasanya hal di luar kelas: makan malam bersama di warung, diskusi sampai tengah malam di teras asrama, atau momen canggung ketika harus berdebat dalam bahasa Inggris dengan teman sekamar soal siapa yang terakhir mencuci piring.
 
 Ini bukan nostalgia kosong. Hal-hal itu punya fungsi dalam proses belajar.
 
@@ -31,7 +31,7 @@ Banyak orang yang "tidak percaya diri" di kota tiba-tiba menjadi banyak bicara d
 
 ## Kehidupan asrama sebagai kurikulum tersembunyi
 
-Tinggal di asrama bukan sekadar penghematan biaya. Ia adalah bagian dari metode.
+Tinggal di asrama menghemat biaya, dan sekaligus jadi bagian dari metodenya.
 
 Anda berbagi kamar dengan orang dari latar belakang berbeda—pelajar, karyawan, ibu rumah tangga, orang yang baru resign. Percakapan di kamar sering lebih beragam daripada di kelas, dan kosakatanya lebih luas karena topiknya tidak dibatasi silabus.
 
@@ -41,7 +41,7 @@ Untuk gambaran praktis soal tempat tinggal, lihat [fasilitas dan akomodasi di Ka
 
 ## Lingkungan yang kecil tapi padat
 
-Pare adalah kecamatan kecil. Anda bisa berjalan dari ujung ke ujung dalam waktu kurang dari setengah jam. Ratusan lembaga kursus berdesakan di area yang sama.
+Pare adalah kecamatan kecil. Anda bisa berjalan dari ujung ke ujung dalam waktu kurang dari setengah jam. Lembaga kursus berderet rapat di area yang sama.
 
 Efek sampingnya: Anda bertemu orang yang sama berulang kali. Di warung, di jalan, di kelas malam. Ini menciptakan rasa komunitas yang sulit didapat di kota besar, tempat orang datang dan pergi tanpa saling mengenal.
 
@@ -71,4 +71,4 @@ Pengalaman ini juga punya sisi yang menantang:
 
 Pare lebih dari tempat kursus karena tiga hal: bahasa dipakai sebagai alat nyata, budaya yang menghapus rasa malu, dan kehidupan komunal yang menjadi kurikulum tersendiri. Ketiganya bekerja di luar jam kelas, dan justru di situlah perubahan besar terjadi.
 
-Kalau Anda mempertimbangkan datang, siapkan diri untuk bagian sosialnya, bukan hanya bagian akademiknya. Untuk gambaran praktis, baca [panduan lengkap mengenal Pare untuk pemula](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula) dan [kenapa Pare jadi pilihan utama](/blog/kampung-inggris-pare-mengapa-ini-menjadi-pilihan-utama-untuk-belajar-bahasa-ingg).
+Kalau Anda mempertimbangkan datang, siapkan diri untuk bagian sosialnya juga, jangan cuma fokus ke akademiknya. Untuk gambaran praktis, baca [panduan lengkap mengenal Pare untuk pemula](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula) dan [kenapa Pare jadi pilihan utama](/blog/kampung-inggris-pare-mengapa-ini-menjadi-pilihan-utama-untuk-belajar-bahasa-ingg).

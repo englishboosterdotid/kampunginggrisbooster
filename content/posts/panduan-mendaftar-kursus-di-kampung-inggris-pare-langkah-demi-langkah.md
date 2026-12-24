@@ -29,7 +29,7 @@ Durasi menentukan biaya dan menentukan hasil. Untuk gambaran biaya per durasi, l
 
 ## Langkah 3: Pilih lembaga—dan ajukan empat pertanyaan
 
-Karena ada ratusan lembaga di Pare, jangan memilih berdasarkan harga termurah atau brosur terbaik. Ajukan empat pertanyaan ini ke setiap kandidat:
+Karena lembaga di Pare banyak sekali, jangan memilih hanya dari harga termurah atau brosur yang paling meyakinkan. Ajukan empat pertanyaan ini ke setiap kandidat:
 
 **Apakah ada tes penempatan level?** Kalau tidak ada, Anda akan masuk kelas campuran dan materi akan jatuh ke tengah.
 
@@ -37,7 +37,7 @@ Karena ada ratusan lembaga di Pare, jangan memilih berdasarkan harga termurah at
 
 **Berapa menit per hari peserta benar-benar berbicara?** Bukan berapa lama kelasnya—berapa menit Anda membuka mulut.
 
-**Apakah ada evaluasi, dan dalam bentuk apa?** Umpan balik spesifik, bukan sekadar "sudah bagus".
+**Apakah ada evaluasi, dan dalam bentuk apa?** Umpan balik yang spesifik, bukan cuma "sudah bagus".
 
 Jawaban empat pertanyaan ini lebih menentukan hasil Anda daripada nama besar lembaganya. Panduan lengkapnya di [cara memilih kursus di Kampung Inggris Pare](/blog/cara-memilih-kursus-di-kampung-inggris-pare-yang-tepat-sesuai-kebutuhan-anda).
 
@@ -75,7 +75,7 @@ Dua hal praktis: **hindari tiba di malam hari** kalau bisa—angkutan lokal lebi
 
 ## Langkah 8: Hari pertama
 
-Biasanya hari pertama berisi tes penempatan dan orientasi. Datanglah lebih awal, bawa alat tulis, dan jangan ragu bertanya soal jadwal.
+Biasanya hari pertama berisi tes penempatan dan orientasi. Datanglah lebih awal, bawa alat tulis, dan tanyakan jadwalnya sekalian kalau belum jelas.
 
 Satu hal yang jarang disarankan tapi penting: **pada hari pertama, langsung bicara bahasa Inggris meski salah.** Kesan minggu pertama menentukan kebiasaan sebulan ke depan. Kalau Anda menunggu "siap", Anda akan menunggu selamanya.
 
@@ -95,7 +95,12 @@ Satu hal yang jarang disarankan tapi penting: **pada hari pertama, langsung bica
 
 Mendaftar kursus di Pare mengikuti urutan yang masuk akal: tentukan target, tentukan durasi, pilih lembaga dengan empat pertanyaan, konfirmasi kursi, amankan tempat tinggal, siapkan dokumen, atur perjalanan, lalu datang lebih awal di hari pertama.
 
-Yang paling menentukan hasil bukan langkah 4 sampai 8, melainkan langkah 1 dan 2. Target yang jelas dan durasi yang realistis akan menghemat lebih banyak waktu dan uang daripada trik apa pun saat mendaftar. Untuk gambaran menyeluruh, baca [panduan lengkap mengenal Kampung Inggris Pare untuk pemula](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).
+Yang paling menentukan hasil adalah langkah 1 dan 2, jauh di atas langkah 4 sampai 8. Target yang jelas dan durasi yang realistis akan menghemat lebih banyak waktu dan uang daripada trik apa pun saat mendaftar. Untuk gambaran menyeluruh, baca [panduan lengkap mengenal Kampung Inggris Pare untuk pemula](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).
+
+
+## Mau mulai dari langkah pertama?
+
+Tidak perlu langsung daftar. [Chat admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20mau%20tanya%20langkah%20daftar.%20Target%20saya%20...%2C%20saya%20pilih%20online/offline.) dan sebutkan target serta pilihan online/offline-mu — admin bantu cek level, jadwal terdekat, dan dokumen yang perlu disiapkan.
 
 ## Bacaan lanjutan
 

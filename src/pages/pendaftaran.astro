@@ -38,22 +38,22 @@ try {
 
 const steps = [
   { n: '01', title: 'Isi formulir', body: 'Lengkapi data diri dan pilihan program.' },
-  { n: '02', title: 'Bayar DP online', body: `Bayar ${dpPercent}% lewat Midtrans untuk mengunci kursi.` },
+  { n: '02', title: 'Bayar DP online', body: `Bayar DP ${dpPercent}% lewat Midtrans untuk memesan tempatmu.` },
   { n: '03', title: 'Konfirmasi admin', body: 'Admin mengonfirmasi jadwal dan ketersediaan kursi.' },
   { n: '04', title: 'Datang & mulai', body: 'Placement test di hari pertama, lalu kelas dimulai.' },
 ];
 
 const included = [
-  'Cek level dan rekomendasi jalur',
+  'Cek level dan rekomendasi program',
   'Konfirmasi biaya program tertulis',
-  'Jadwal cohort dari admin',
+  'Jadwal kelas dari admin',
   'Rincian termasuk dan belum termasuk',
 ];
 ---
 
 <BaseLayout
   title="Pendaftaran Kursus Bahasa Inggris — English Booster Pare"
-  description="Pendaftaran English Booster Pare. Jadwal cohort, biaya program, dan ketentuan pembayaran dikonfirmasi admin secara tertulis."
+  description="Daftar kursus bahasa Inggris di English Booster Pare. Jadwal kelas, biaya program, dan ketentuan pembayaran dikonfirmasi admin secara tertulis sebelum kamu membayar."
   path="/pendaftaran"
   schema={[
     breadcrumbSchema([
@@ -67,7 +67,7 @@ const included = [
   <PageHero
     eyebrow="Pendaftaran"
     title="Pendaftaran program"
-    description="Isi formulir atau cek level dulu. Admin mengonfirmasi jalur, jadwal cohort, biaya program, dan ketentuan pembayaran secara tertulis."
+    description="Isi formulir di bawah, atau cek level dulu kalau masih ragu. Admin mengonfirmasi program, jadwal kelas, biaya, dan ketentuan pembayaran secara tertulis sebelum kamu membayar."
     crumbs={[{ name: 'Pendaftaran', path: '/pendaftaran' }]}
   />
 
@@ -85,10 +85,10 @@ const included = [
         <div class="mt-6 flex items-start gap-3 rounded-xl border border-crimson-500/25 bg-crimson-500/[0.07] p-4">
           <Icon name="alert" size={18} class="mt-0.5 shrink-0 text-crimson-600" />
           <p class="text-xs leading-relaxed text-navy-800">
-            <strong class="font-bold">Kursi tidak otomatis terkunci</strong> setelah formulir dikirim.
+            <strong class="font-bold">Tempatmu belum terpesan</strong> hanya dengan mengirim formulir.
             {payments
-              ? `Kursi baru dianggap terpesan setelah pembayaran DP ${dpPercent}% diterima.`
-              : 'Kursi baru dianggap terpesan setelah pembayaran DP dikonfirmasi admin.'}
+              ? `Tempat baru terpesan setelah pembayaran DP ${dpPercent}% diterima.`
+              : 'Tempat baru terpesan setelah pembayaran DP dikonfirmasi admin.'}
           </p>
         </div>
       </div>
@@ -113,7 +113,7 @@ const included = [
         </div>
 
         <div class="rounded-2xl border border-line bg-cream/60 p-6">
-          <h2 class="text-base font-extrabold text-navy-900">Sudah termasuk</h2>
+          <h2 class="text-base font-extrabold text-navy-900">Yang kamu dapat sebelum membayar</h2>
           <ul class="mt-4 space-y-2.5">
             {included.map((item) => (
               <li class="flex items-start gap-2.5 text-xs text-navy-800">
@@ -127,7 +127,7 @@ const included = [
         <div class="rounded-2xl bg-navy-900 p-6 text-white">
           <p class="text-sm font-extrabold">Butuh bantuan cepat?</p>
           <p class="mt-1.5 text-xs leading-relaxed text-white/60">
-            Tanyakan jalur, jadwal cohort, dan biaya program langsung ke admin.
+            Tanyakan program, jadwal kelas, dan biaya langsung ke admin.
           </p>
           <a href={waLink()} target="_blank" rel="noopener" class="btn btn-sm mt-4 w-full bg-[#25D366] text-[#07351a]">
             <Icon name="whatsapp" size={15} />

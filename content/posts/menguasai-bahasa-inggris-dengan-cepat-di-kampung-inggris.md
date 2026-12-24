@@ -13,7 +13,7 @@ Banyak orang datang ke Kampung Inggris Pare dengan satu pertanyaan yang sama: ko
 
 Kursus konvensional di kota biasanya berjalan dua kali seminggu, masing-masing sembilan puluh menit. Totalnya tiga jam per minggu. Itu berarti ada enam hari jeda di mana kosakata yang baru dipelajari mengendap tanpa dipakai.
 
-Di Kampung Inggris, satu hari berisi kelas pagi, kelas sore, lalu praktik malam. Totalnya sering enam sampai delapan jam, setiap hari. Bukan hanya jumlahnya yang berbeda, tapi jarak antar sesinya: apa yang dipelajari pagi langsung dicoba sore, lalu diulang malam.
+Di Kampung Inggris, satu hari berisi kelas pagi, kelas sore, lalu praktik malam. Totalnya sering enam sampai delapan jam, setiap hari. Yang berbeda adalah jarak antar sesinya: apa yang dipelajari pagi langsung dicoba sore, lalu diulang malam.
 
 Pengulangan berjarak pendek inilah yang membuat ingatan menempel. Riset memori jangka panjang menyebutnya *spaced repetition*—makin rapat jarak pengulangan di awal, makin kuat jejak ingatannya. Kursus dua kali seminggu memaksa Anda mengulang setelah enam hari, saat jejaknya sudah hampir hilang. Program intensif mengulang setelah enam jam.
 

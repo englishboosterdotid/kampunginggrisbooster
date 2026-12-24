@@ -7,7 +7,7 @@ seo_title: Panduan Lengkap Kampung Inggris Pare untuk Pemula
 seo_description: Panduan pemula Kampung Inggris Pare: apa itu, bagaimana sistem belajarnya, berapa biayanya, dan langkah pertama yang harus dilakukan sebelum berangkat.
 ---
 
-Kampung Inggris Pare adalah sebutan untuk kawasan di Desa Tulungrejo dan Desa Pelem, Kecamatan Pare, Kabupaten Kediri, Jawa Timur. Di kawasan seluas beberapa kilometer persegi itu berdiri ratusan lembaga kursus bahasa Inggris, ratusan rumah kost, dan ribuan orang yang setiap hari berlatih berbicara bahasa Inggris.
+Kampung Inggris Pare adalah sebutan untuk kawasan di Desa Tulungrejo dan Desa Pelem, Kecamatan Pare, Kabupaten Kediri, Jawa Timur. Di kawasan seluas beberapa kilometer persegi itu lembaga kursus, rumah kost, dan warung berderet rapat, dan bahasa Inggris terdengar dipakai peserta dari berbagai daerah.
 
 Yang membuat Pare berbeda bukan gedungnya—banyak lembaga di sana justru menempati bangunan sederhana. Yang berbeda adalah **kepadatannya**. Dalam radius berjalan kaki, Anda bisa menemukan puluhan kelas, puluhan teman latihan, dan suasana yang memaksa Anda memakai bahasa Inggris setiap hari.
 
@@ -73,8 +73,8 @@ Tiga kesalahan ini muncul berulang kali, dan semuanya bisa dihindari.
 
 ## Apa yang realistis diharapkan
 
-Kalau Anda datang dengan kemampuan dasar, mengikuti program dengan disiplin, dan benar-benar memakai bahasa Inggris di luar kelas, perubahan yang paling terasa biasanya bukan pada hafalan grammar—melainkan pada **keberanian berbicara**.
+Kalau Anda datang dengan kemampuan dasar, mengikuti program dengan disiplin, dan benar-benar memakai bahasa Inggris di luar kelas, perubahan yang paling terasa biasanya ada pada **keberanian berbicara**, bukan pada hafalan grammar.
 
 Itu perubahan yang paling berharga, karena tanpanya, semua kosakata dan rumus grammar yang Anda hafal tidak akan pernah keluar saat dibutuhkan.
 
-Untuk melihat bagaimana pengalaman ini dirasakan orang lain, ada [testimoni alumni Kampung Inggris Pare](/blog/testimoni-alumni-kampung-inggris-pare-pengalaman-yang-mengubah-hidup) yang menggambarkan perubahan dari sisi peserta, bukan dari brosur lembaga.
+Sebelum percaya cerita pengalaman dari lembaga mana pun, baca [cara membaca testimoni Kampung Inggris Pare](/blog/testimoni-alumni-kampung-inggris-pare-pengalaman-yang-mengubah-hidup) supaya kamu tahu pertanyaan apa yang perlu diajukan.

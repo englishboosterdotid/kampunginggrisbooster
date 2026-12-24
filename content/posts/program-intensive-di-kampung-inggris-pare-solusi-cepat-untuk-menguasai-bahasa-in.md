@@ -15,7 +15,7 @@ Jawaban paling jujur: jumlah jam dan kepadatan jadwal. Bukan materi khusus, buka
 
 Program reguler biasanya satu sesi per hari, sekitar dua sampai tiga jam. Program intensif bisa berisi tiga lapis: kelas pagi, kelas sore, dan praktik malam—total enam sampai delapan jam.
 
-Perbedaannya bukan hanya durasi total, tapi **jarak antar sesinya**. Dalam program intensif, materi pagi dipakai sore, lalu diulang malam. Rentangnya beberapa jam, bukan beberapa hari.
+Perbedaan utamanya ada di **jarak antar sesinya**, bukan cuma durasi total. Dalam program intensif, materi pagi dipakai sore, lalu diulang malam. Rentangnya beberapa jam, bukan beberapa hari.
 
 Inilah yang membuat intensif bekerja: pengulangan berjarak pendek membuat ingatan lebih cepat mengendap. Anda tidak menunggu seminggu untuk kembali ke materi yang sama.
 
@@ -27,7 +27,7 @@ Program intensif masuk akal kalau tiga hal ini terpenuhi:
 
 **Target Anda berbatas waktu.** Anda punya tanggal tertentu—mulai kuliah, wawancara kerja, atau tes bahasa—sehingga kecepatan menjadi penting.
 
-**Anda siap dengan bebannya.** Enam jam belajar sehari bukan hanya soal waktu; ia menguras energi. Kalau Anda tidak bisa memastikan tidur cukup, intensitas akan berbalik menjadi kelelahan.
+**Anda siap dengan bebannya.** Enam jam belajar sehari menguras energi, bukan cuma waktu. Kalau Anda tidak bisa memastikan tidur cukup, intensitas akan berbalik menjadi kelelahan.
 
 ## Kapan intensif justru merugikan
 
@@ -82,3 +82,7 @@ Program intensif adalah alat, bukan jaminan. Ia bekerja karena kepadatan jadwal 
 Ia cocok untuk Anda yang punya waktu penuh, target berbatas waktu, dan kesiapan menanggung bebannya. Ia merugikan Anda yang benar-benar dari nol, yang tidak bisa tidur cukup, atau yang masih bekerja.
 
 Kalau Anda mempertimbangkan program ini, baca dulu [berapa biaya belajar di Pare](/blog/berapa-biaya-belajar-di-kampung-inggris-pare-simak-rinciannya-di-sini) dan [mengenal program kursus yang tersedia](/blog/mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare) agar keputusannya berbasis gambaran lengkap.
+
+## Cek dulu kuat tidaknya jadwalmu
+
+Sebelum ambil format intensif, ceritakan tenggat dan jam kosongmu ke [admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20mempertimbangkan%20program%20intensif.%20Tenggat%20saya%20...%2C%20jam%20kosong%20saya%20...). Kalau ritmenya tidak masuk akal, admin akan bilang terus terang dan menyarankan format lain.

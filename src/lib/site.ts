@@ -4,8 +4,8 @@ export const site = {
   shortName: 'English Booster',
   url: 'https://kampunginggrisbooster.com',
   lang: 'id', locale: 'id_ID', currency: 'IDR',
-  tagline: 'Berani bicara. Siap interview. Skor aman.',
-  description: 'English Booster Pare membantu pencari kerja dan calon WHV berani bicara, siap interview, dan mengejar skor aman melalui kelas kecil, mock interview, rubrik speaking, dan CV bahasa Inggris.',
+  tagline: 'Latihan speaking untuk interview kerja, persiapan WHV, dan skor TOEIC/TOEFL',
+  description: 'Kursus bahasa Inggris di Kampung Inggris, Pare untuk speaking kerja dan interview, persiapan WHV, rombongan sekolah, dan TOEIC/TOEFL. Kelas reguler maksimal 8 peserta, tersedia online dan offline.',
   phoneDisplay: '082231050500', phone: '+6282231050500', whatsapp: '6282231050500',
   sailWhatsapp: '6282231050400', sailPhoneDisplay: '082231050400',
   email: 'hello@kampunginggrisbooster.com',
@@ -25,10 +25,10 @@ export const site = {
   stats: [
     { value: 8, suffix: '', label: 'Maks. peserta program utama' },
     { value: 4, suffix: ' minggu', label: 'Speaking for Work & Interview' },
-    { value: 3, suffix: ' jalur', label: 'Kerja, sekolah, skor karier' },
+    { value: 3, suffix: '', label: 'Program kerja, sekolah, dan skor karier' },
     { value: 1, suffix: '', label: 'Rubrik + rekaman awal–akhir' },
   ],
-  trustBadges: ['LKP English Booster', 'Izin Dinas Pendidikan Kab. Kediri', 'Kelas kecil', 'Mock interview terukur'],
+  trustBadges: ['LKP English Booster', 'Izin Dinas Pendidikan Kab. Kediri', 'Kelas maks. 8 peserta', 'Mock interview awal–akhir'],
 } as const;
 export const fullAddress = `${site.address.street}, ${site.address.village}, ${site.address.district}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`;
 export function waLink(message = '[EB-A1] Halo English Booster, saya ingin konsultasi program.') {
@@ -42,9 +42,9 @@ export const navigation = [
   { label: 'Program', href: '/program', children: [
     { label: 'Speaking for Work & Interview', href: '/program/speaking-kerja-interview', description: 'Reguler maks. 8 peserta, online/offline' },
     { label: 'WHV-Ready', href: '/program/whv-ready', description: 'Skor, speaking kerja, audit kelayakan' },
-    { label: 'Skor Karier TOEIC/TOEFL', href: '/program/skor-karier-toeic-toefl', description: 'Sprint skor + interview' },
+    { label: 'Skor Karier TOEIC/TOEFL', href: '/program/skor-karier-toeic-toefl', description: 'Latihan TOEIC/TOEFL dan interview' },
     { label: 'Foundation Speaking', href: '/program/foundation-speaking', description: 'Persiapan dasar sebelum program utama' },
-    { label: 'Lihat Semua Program', href: '/program', description: 'Bandingkan tiga jalur' },
+    { label: 'Lihat Semua Program', href: '/program', description: 'Semua program dan biayanya' },
     { label: 'SAIL Academy Pare ↗', href: 'https://sail.englishbooster.id', description: 'Sekolah Hospitality & Kapal Pesiar' },
   ]},
   { label: 'Untuk Sekolah', href: '/sekolah' },

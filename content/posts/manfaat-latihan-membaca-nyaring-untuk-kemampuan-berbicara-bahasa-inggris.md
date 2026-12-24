@@ -68,9 +68,9 @@ Yang perlu diingat: kemajuan ini sering tidak Anda sadari sendiri. Rekaman mingg
 
 Banyak orang dewasa percaya pengucapan mereka sudah terlanjur salah dan tidak bisa diubah. Ini tidak benar, tetapi ada nuansanya.
 
-Pengucapan **bisa** diperbaiki secara signifikan. Yang sulit adalah mencapai aksen yang benar-benar identik dengan penutur asli—dan itu bukan tujuan yang perlu dikejar. Tujuan yang realistis dan berguna: **dipahami tanpa usaha** oleh pendengar.
+Pengucapan **bisa** diperbaiki sampai jauh lebih jelas didengar. Yang sulit adalah mencapai aksen yang benar-benar identik dengan penutur asli—dan itu bukan tujuan yang perlu dikejar. Tujuan yang realistis dan berguna: **dipahami tanpa usaha** oleh pendengar.
 
-Untuk tujuan itu, membaca nyaring sangat efektif, karena masalah utamanya biasanya bukan aksen, melainkan kejelasan—konsonan yang hilang, suku kata yang tertelan, dan tempo yang terlalu cepat.
+Untuk tujuan itu, membaca nyaring sangat efektif, karena masalah utamanya biasanya kejelasan: konsonan yang hilang, suku kata yang tertelan, dan tempo yang terlalu cepat.
 
 Kalau Anda ingin memperbaiki pengucapan secara lebih terarah di lingkungan yang memaksa latihan setiap hari, ada [tempat yang tepat untuk memperbaiki pronunciation bahasa Inggris](/blog/kampung-inggris-pare-tempat-yang-tepat-untuk-memperbaiki-pronunciation-bahasa-in).
 

@@ -27,13 +27,13 @@ Urutan ujian biasanya: Listening, Reading, Writing, lalu Speaking. Speaking kada
 
 **Listening (30 menit, 40 soal).** Empat bagian, dari percakapan sehari-hari sampai monolog akademik. Bagian terakhir paling sulit karena hanya diputar sekali dan tidak ada jeda untuk membaca soal.
 
-**Reading (60 menit, 40 soal).** Tiga teks panjang. Yang diuji bukan pemahaman menyeluruh, melainkan kemampuan menemukan informasi spesifik dengan cepat. Banyak peserta kehabisan waktu karena membaca setiap teks kata per kata.
+**Reading (60 menit, 40 soal).** Tiga teks panjang. Yang diuji adalah kemampuan menemukan informasi spesifik dengan cepat. Banyak peserta kehabisan waktu karena membaca setiap teks kata per kata.
 
 **Writing (60 menit, 2 tugas).** Task 1 menuntut Anda mendeskripsikan grafik, tabel, atau proses (Academic) atau menulis surat (General). Task 2 adalah esai argumentatif. Task 2 berbobot lebih besar, jadi alokasikan 40 menit untuknya.
 
 **Speaking (11–14 menit, 3 bagian).** Wawancara tatap muka. Bagian 2 adalah yang paling ditakuti: Anda diberi satu kartu topik dan harus berbicara dua menit tanpa henti, setelah satu menit persiapan.
 
-Bagian yang paling sering menurunkan skor orang Indonesia bukan Speaking, melainkan **Writing**. Alasannya masuk akal: menulis argumentatif dalam bahasa Inggris dengan struktur yang jelas adalah keterampilan yang jarang dilatih, sementara berbicara sudah lebih sering dipraktikkan.
+Bagian yang paling sering menurunkan skor peserta dari Indonesia adalah **Writing**, bukan Speaking. Alasannya masuk akal: menulis argumentatif dalam bahasa Inggris dengan struktur yang jelas adalah keterampilan yang jarang dilatih, sementara berbicara sudah lebih sering dipraktikkan.
 
 ## Cara membaca band score
 
@@ -54,7 +54,7 @@ Karena itu, strategi yang lazim: kenali bagian terlemah Anda lebih dulu, karena 
 
 **Tahap 1: Kenali format (1 minggu).** Kerjakan satu tes penuh tanpa persiapan, lalu periksa. Tujuannya bukan mendapat skor bagus, tapi tahu di mana Anda berdiri. Kejutan di tahap ini normal dan berguna.
 
-**Tahap 2: Perbaiki bahasa dasarnya (4–6 minggu).** Kalau jarak antara skor sekarang dan target lebih dari 1 band, masalahnya biasanya bukan strategi ujian, melainkan kemampuan bahasa. Di sini Anda perlu memperkuat grammar, kosakata akademik, dan kelancaran. Melompat ke latihan soal di tahap ini hanya mengulang kesalahan yang sama.
+**Tahap 2: Perbaiki bahasa dasarnya (4–6 minggu).** Kalau jarak antara skor sekarang dan target lebih dari 1 band, masalahnya biasanya kemampuan bahasa dasarnya, bukan strategi ujiannya. Di sini Anda perlu memperkuat grammar, kosakata akademik, dan kelancaran. Melompat ke latihan soal di tahap ini hanya mengulang kesalahan yang sama.
 
 **Tahap 3: Latih per bagian (4 minggu).** Sekarang baru masuk ke teknik: cara membaca cepat, cara mencatat saat listening, cara menyusun esai Task 2 dalam 40 menit.
 
@@ -64,7 +64,7 @@ Untuk kosakata yang benar-benar muncul di ujian, ada [kosakata yang sering muncu
 
 ## Kesalahan yang paling mahal
 
-**Berlatih tanpa batas waktu.** Ini kesalahan nomor satu. IELTS menguji kecepatan sekaligus ketepatan. Berlatih tanpa timer melatih kebiasaan yang justru akan menggagalkan Anda.
+**Berlatih tanpa batas waktu.** Ini kesalahan yang paling sering kami lihat. IELTS menguji kecepatan sekaligus ketepatan. Berlatih tanpa timer melatih kebiasaan yang justru akan menggagalkan Anda.
 
 **Menghafal template esai.** Penguji Writing dilatih mengenali template. Template yang dipakai mentah-mentah biasanya mendapat skor rendah pada kriteria "task response" karena isinya tidak benar-benar menjawab pertanyaan.
 
@@ -79,6 +79,11 @@ IELTS menuntut kombinasi kemampuan bahasa dan strategi ujian, dan keduanya lebih
 Untuk gambaran program persiapan ujian, ada [persiapkan diri Anda untuk IELTS atau TOEFL dengan kursus di Kampung Inggris Pare](/blog/persiapkan-diri-anda-untuk-ielts-atau-toefl-dengan-kursus-di-kampung-inggris-par). Pastikan lembaga yang Anda pilih memang menyiapkan ujian ini—tidak semua program di Pare melakukannya.
 
 Dan kalau kemampuan berbicara Anda yang paling perlu diperkuat, ada [menguasai speaking di Kampung Inggris Pare](/blog/menguasai-speaking-di-kampung-inggris-pare-strategi-efektif-untuk-meningkatkan-k).
+
+
+## Sudah tahu target band-mu?
+
+Sebutkan skor terakhir (atau perkiraan levelmu) dan tenggat tesnya ke [admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20mau%20persiapan%20IELTS.%20Skor/level%20saya%20...%2C%20target%20band%20...%2C%20tenggat%20saya%20...). Admin bantu petakan bagian mana yang perlu dikejar dulu dan format belajarnya. Bertanya dulu tidak wajib daftar.
 
 ## Bacaan lanjutan
 

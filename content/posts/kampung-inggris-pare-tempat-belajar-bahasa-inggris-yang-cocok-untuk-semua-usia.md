@@ -93,4 +93,4 @@ Meskipun kebutuhannya berbeda, empat hal ini berlaku untuk semua:
 
 Pare memang cocok untuk semua usia, tapi bukan dengan program yang sama untuk semua. Anak butuh permainan dan sesi pendek; remaja butuh kelompok sebaya; dewasa muda butuh program sesuai target; pekerja butuh format yang sesuai jadwal dan materi dari konteks kerja; lansia butuh tempo yang nyaman.
 
-Yang perlu Anda lakukan bukan mencari "program terbaik", melainkan program yang sesuai usia dan tujuan Anda. Untuk gambaran biaya, lihat [berapa biaya belajar di Pare](/blog/berapa-biaya-belajar-di-kampung-inggris-pare-simak-rinciannya-di-sini).
+Cari program yang sesuai usia dan tujuan Anda, bukan yang paling ramai dipromosikan. Untuk gambaran biaya, lihat [berapa biaya belajar di Pare](/blog/berapa-biaya-belajar-di-kampung-inggris-pare-simak-rinciannya-di-sini).

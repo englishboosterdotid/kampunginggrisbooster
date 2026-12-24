@@ -41,7 +41,7 @@ Kejujuran ini penting: ada hal-hal yang **lebih baik dilakukan secara daring**.
 
 Kalau Anda punya salah satu dari tiga kondisi ini, perjalanan ke Pare kemungkinan sepadan:
 
-**Anda sudah belajar bertahun-tahun tapi tetap tidak bisa berbicara.** Ini masalah paling umum, dan biasanya bukan masalah materi—melainkan kurangnya kesempatan produksi. Lingkungan Pare memberi kesempatan itu secara intensif.
+**Anda sudah belajar bertahun-tahun tapi tetap tidak bisa berbicara.** Ini masalah paling umum, dan biasanya masalahnya kekurangan kesempatan memakai bahasa itu sendiri, bukan kekurangan materi. Lingkungan Pare memberi kesempatan itu secara intensif.
 
 **Anda butuh perubahan dalam waktu terbatas.** Kalau Anda punya tenggat—sebelum wawancara kerja, sebelum tes—intensitas terkonsentrasi lebih efektif daripada belajar santai berbulan-bulan.
 

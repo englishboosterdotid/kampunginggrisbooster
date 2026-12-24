@@ -27,27 +27,27 @@ const salsaExperience=[
  {period:'2019–2020',role:'English Tutor',org:'The Golden Institute'},
 ];
 const principles=[
- {icon:'mic',title:'Praktik menjawab',body:'Peserta dilatih menjawab pertanyaan nyata, bukan hanya memahami rumus.'},
- {icon:'users',title:'Kelas kecil',body:'Program utama maksimal 8 peserta agar koreksi tidak berhenti sebagai komentar umum.'},
+ {icon:'mic',title:'Praktik menjawab',body:'Peserta latihan menjawab pertanyaan interview yang sebenarnya, sambil memperbaiki grammar yang dipakai di jawaban itu.'},
+ {icon:'users',title:'Kelas kecil',body:'Program utama maksimal 8 peserta, supaya setiap peserta kebagian menjawab dan mendapat koreksi langsung.'},
  {icon:'shield',title:'Jujur soal batas',body:'Kami tidak menjanjikan pekerjaan, ballot, visa, skor resmi, atau hasil pihak ketiga.'},
 ];
 ---
-<BaseLayout title="Tentang English Booster Pare" description="English Booster Pare adalah wajah LKP English Booster di Kampung Inggris Pare dengan fokus speaking kerja, WHV-Ready, rombongan sekolah, dan skor karier." path="/tentang" schema={[breadcrumbSchema([{name:'Beranda',path:'/'},{name:'Tentang',path:'/tentang'}])]}>
-<PageHero eyebrow="Tentang" title="Berani bicara. Siap interview. Skor aman." description="English Booster Pare membantu peserta menyiapkan kemampuan yang benar-benar dinilai: cara menjawab, kesiapan interview, dan jarak menuju target skor." crumbs={[{name:'Tentang',path:'/tentang'}]}/>
+<BaseLayout title="Tentang English Booster Pare" description="Tentang English Booster Pare, kursus bahasa Inggris LKP English Booster di Kampung Inggris, Pare: speaking kerja dan interview, WHV-Ready, rombongan sekolah, dan skor karier." path="/tentang" schema={[breadcrumbSchema([{name:'Beranda',path:'/'},{name:'Tentang',path:'/tentang'}])]}>
+<PageHero eyebrow="Tentang" title="Tentang English Booster Pare" description="Kami membantu peserta latihan menjawab interview kerja, persiapan WHV, dan mengejar skor TOEIC/TOEFL — dengan kelas kecil dan progres yang bisa dilihat dari rekaman dan rubrik speaking." crumbs={[{name:'Tentang',path:'/tentang'}]}/>
 <section class="container-x py-16"><div class="grid items-center gap-12 lg:grid-cols-2">
 <div class="overflow-hidden rounded-[1.75rem] border border-line shadow-soft"><ResponsiveImage src="/images/about.jpg" alt="Peserta dan pendamping English Booster Pare berfoto bersama di area belajar Kampung Inggris" sizes="(max-width:1024px) 100vw, 520px" loading="lazy" class="aspect-[4/3] w-full object-cover"/></div>
-<div><span class="eyebrow">Cara kami bekerja</span><h2 class="section-title mt-4 text-navy-900">Target dulu, program kemudian</h2><div class="mt-5 space-y-4 text-[15px] leading-relaxed text-muted"><p>Program utama kami adalah Speaking for Work & Interview dan WHV-Ready. Rombongan sekolah melayani kebutuhan kelompok, sedangkan Skor Karier TOEIC/TOEFL menjadi sprint pendukung untuk tenggat seleksi.</p><p>Hospitality dan kapal pesiar tidak dicampur ke program root. Program itu berada di SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar agar peserta mendapat kurikulum dan pendampingan yang sesuai.</p><p>English Booster Test disiapkan sebagai produk simulasi/diagnosis di englishbooster.id, bukan katalog kursus kedua dan bukan tes resmi.</p></div>
+<div><span class="eyebrow">Cara kami bekerja</span><h2 class="section-title mt-4 text-navy-900">Target dulu, program kemudian</h2><div class="mt-5 space-y-4 text-[15px] leading-relaxed text-muted"><p>Program utama kami adalah Speaking for Work & Interview dan WHV-Ready. Rombongan sekolah melayani kebutuhan kelompok, sedangkan Skor Karier TOEIC/TOEFL menjadi sprint pendukung untuk tenggat seleksi.</p><p>Program hospitality dan kapal pesiar tidak kami jalankan di English Booster. Program itu ada di SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar, dengan kurikulum dan pendampingan khusus hospitality.</p><p>English Booster Test sedang disiapkan sebagai simulasi dan diagnosis TOEFL, TOEIC, dan IELTS di englishbooster.id. Hasilnya perkiraan skor, bukan skor resmi.</p></div>
 <div class="mt-7 grid gap-4 sm:grid-cols-2"><div class="rounded-2xl border border-line bg-cream p-5"><p class="text-xs font-bold uppercase tracking-wide text-muted">Alamat</p><p class="mt-2 text-sm font-bold leading-relaxed text-navy-900">{fullAddress}</p></div><div class="rounded-2xl border border-line bg-cream p-5"><p class="text-xs font-bold uppercase tracking-wide text-muted">Legalitas</p><p class="mt-2 text-sm font-bold leading-relaxed text-navy-900">LKP English Booster<br/>Izin {site.permit}</p><a href="/legalitas" class="mt-3 inline-flex text-sm font-extrabold text-crimson-600">Lihat legalitas →</a></div></div></div>
 </div></section>
 <section class="bg-cream py-16"><div class="container-x"><div class="grid gap-5 md:grid-cols-3">{principles.map(p=><article class="card p-7"><span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-crimson-400"><Icon name={p.icon} size={21}/></span><h2 class="mt-5 text-lg font-extrabold text-navy-900">{p.title}</h2><p class="mt-3 text-sm leading-relaxed text-muted">{p.body}</p></article>)}</div></div></section>
 <section id="tim" class="bg-navy-900 py-16 sm:py-20" aria-labelledby="tim-title">
 <div class="container-x">
 <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-crimson-400"><span class="h-0.5 w-7 rounded bg-crimson-500" aria-hidden="true"></span>Tim kami</span>
-<h2 id="tim-title" class="section-title mt-4 text-white">Tim di balik English Booster</h2>
+<h2 id="tim-title" class="section-title mt-4 text-white">Pimpinan dan pengajar</h2>
 <p class="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/65">Profil pimpinan dan pengajar English Booster Pare.</p>
 
 <article class="mt-10 grid overflow-hidden rounded-[1.75rem] bg-white shadow-soft md:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
-<img src="/images/team/arif-kuswanto-founder-ceo.jpg" alt="Arif Kuswanto, Founder & Chief Executive Officer English Booster, berfoto dengan kaos navy" width="464" height="449" loading="lazy" decoding="async" class="h-72 w-full object-cover object-[50%_18%] md:h-full md:min-h-[460px]"/>
+<img src="/images/team/arif-kuswanto-founder-ceo.jpg" alt="Arif Kuswanto, Founder & Chief Executive Officer English Booster, berfoto dengan kaos navy" width="480" height="600" loading="lazy" decoding="async" class="aspect-[4/5] w-full self-start object-cover object-center"/>
 <div class="p-6 sm:p-8 lg:p-10">
 <h3 class="text-2xl font-extrabold text-navy-900 sm:text-3xl">Arif Kuswanto, S.Pd</h3>
 <p class="mt-3"><span class="chip chip-crimson">Founder &amp; Chief Executive Officer</span></p>
@@ -65,16 +65,16 @@ const principles=[
 
 <div class="mt-5 grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
 <article class="grid overflow-hidden rounded-[1.75rem] bg-white shadow-soft sm:grid-cols-[190px_1fr]">
-<img src="/images/team/titis-rizky-ade-cfo.jpg" alt="Titis Rizky Ade, Chief Financial Officer English Booster, tersenyum mengenakan hijab hitam" width="464" height="450" loading="lazy" decoding="async" class="h-64 w-full object-cover object-[50%_15%] sm:h-full"/>
+<img src="/images/team/titis-rizky-ade-cfo.jpg" alt="Titis Rizky Ade, Chief Financial Officer English Booster, tersenyum mengenakan hijab hitam" width="480" height="600" loading="lazy" decoding="async" class="aspect-[4/5] w-full self-start object-cover object-center"/>
 <div class="flex flex-col justify-center p-6 sm:p-7">
 <h3 class="text-xl font-extrabold text-navy-900 sm:text-2xl">Titis Rizky Ade</h3>
 <p class="mt-3"><span class="chip chip-crimson">Chief Financial Officer</span></p>
-<p class="mt-4 text-[15px] leading-relaxed text-muted">Mengelola keuangan lembaga dan memastikan operasional berjalan lancar. Profesionalisme dan ketelitiannya membantu menjaga kepercayaan siswa dan mitra.</p>
+<p class="mt-4 text-[15px] leading-relaxed text-muted">Mengelola keuangan dan administrasi pembayaran lembaga.</p>
 </div>
 </article>
 
 <article class="grid overflow-hidden rounded-[1.75rem] bg-white shadow-soft sm:grid-cols-[210px_1fr]">
-<img src="/images/team/salsabila-maulida-english-teacher.jpg" alt="Salsabila Maulida (Ms. Salsa), English Teacher English Booster, mengenakan hijab hitam dan seragam berlogo English Booster" width="744" height="818" loading="lazy" decoding="async" class="h-64 w-full object-cover object-[50%_12%] sm:h-full"/>
+<img src="/images/team/salsabila-maulida-english-teacher.jpg" alt="Salsabila Maulida (Ms. Salsa), English Teacher English Booster, mengenakan hijab hitam dan seragam berlogo English Booster" width="480" height="600" loading="lazy" decoding="async" class="aspect-[4/5] w-full self-start object-cover object-center"/>
 <div class="p-6 sm:p-7">
 <h3 class="text-xl font-extrabold text-navy-900 sm:text-2xl">Salsabila Maulida, S.Pd (Ms. Salsa)</h3>
 <p class="mt-3"><span class="chip chip-crimson">English Teacher</span></p>

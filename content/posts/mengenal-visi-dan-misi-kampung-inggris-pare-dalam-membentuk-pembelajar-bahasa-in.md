@@ -31,7 +31,7 @@ Untuk memahami bagaimana ini bekerja dalam praktik, lihat [sistem belajar di Par
 
 Prinsip ini jarang ditulis di brosur, tapi terlihat dalam cara lembaga memperlakukan kesalahan.
 
-Di Pare, kesalahan diperlakukan sebagai bagian normal dari proses—bukan sebagai kekurangan. Ini bukan sekadar keramahan; ia punya dasar praktis: orang yang takut salah tidak akan berbicara, dan orang yang tidak berbicara tidak akan berkembang.
+Di Pare, kesalahan diperlakukan sebagai bagian normal dari proses—bukan sebagai kekurangan. Sikap ini punya dasar praktis: orang yang takut salah tidak akan berbicara, dan orang yang tidak berbicara tidak akan berkembang.
 
 Konsekuensinya: lingkungan belajar dirancang agar peserta merasa boleh salah. Kelas dengan peserta dari level serupa membantu, karena tidak ada yang merasa paling buruk di ruangan.
 

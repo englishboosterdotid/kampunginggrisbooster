@@ -57,7 +57,7 @@ Untuk kata yang lebih bervariasi—supaya Anda tidak selalu mengatakan "good" at
 
 Angka yang sering dianjurkan adalah 10–20 kata sehari, tetapi angka itu menyesatkan karena mengasumsikan semua kata setara.
 
-Pendekatan yang lebih realistis: **5 kata aktif per minggu**. Aktif berarti Anda bisa memakainya dalam kalimat lisan tanpa berpikir, bukan sekadar mengenalinya saat membaca.
+Pendekatan yang lebih realistis: **5 kata aktif per minggu**. Aktif berarti Anda bisa memakainya dalam kalimat lisan tanpa berpikir lama, bukan cuma mengenalinya saat membaca.
 
 Lima kata per minggu berarti sekitar 260 kata per tahun. Terdengar sedikit, tetapi 260 kata yang benar-benar aktif jauh lebih berdaya guna daripada 2.000 kata yang hanya Anda kenali pasif. Percakapan sehari-hari sebagian besar dibangun dari kata-kata yang sangat sering muncul, dan kata-kata itu jumlahnya tidak banyak.
 

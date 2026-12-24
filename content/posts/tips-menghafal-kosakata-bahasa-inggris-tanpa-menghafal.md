@@ -59,7 +59,7 @@ Prinsip yang dikenal sebagai *input yang bisa dipahami*: materi yang 90–95% An
 
 Kalau terlalu mudah, tidak ada kata baru. Kalau terlalu sulit, Anda berhenti karena frustrasi. Titik tengahnya adalah tempat kosakata tumbuh paling cepat—Anda memahami alurnya, tetapi tetap bertemu kata yang belum dikenal, dan Anda bisa menebak artinya dari konteks.
 
-Untuk pemula, artikel berita pendek atau cerita pendek lebih baik daripada novel. Untuk level menengah, artikel opini bagus karena memaksa Anda mengikuti argumen, bukan hanya fakta.
+Untuk pemula, artikel berita pendek atau cerita pendek lebih baik daripada novel. Untuk level menengah, artikel opini bagus karena memaksa Anda mengikuti argumennya, bukan cuma faktanya.
 
 ## Teknik 5: Ucapkan, jangan hanya baca
 
@@ -89,7 +89,7 @@ Kalau Anda baru mulai dan belum tahu harus mulai dari kata apa, ada [panduan len
 
 Dan kalau Anda ingin kosakata yang langsung terpakai dalam percakapan, lihat [kosakata bahasa Inggris yang sering digunakan dalam percakapan](/blog/kosakata-bahasa-inggris-yang-sering-digunakan-dalam-percakapan).
 
-Bagi yang belajar di Pare, lingkungannya adalah alat bantu terbaik: kata yang Anda pelajari pagi bisa langsung Anda pakai sore harinya di asrama. Itu pengulangan berjarak yang terjadi secara alami—gratis, dan lebih efektif daripada jadwal mana pun.
+Bagi yang belajar di Pare, lingkungannya membantu sekali: kata yang Anda pelajari pagi bisa langsung Anda pakai sore harinya di asrama. Itu pengulangan berjarak yang terjadi secara alami—gratis, dan lebih efektif daripada jadwal mana pun.
 
 ## Bacaan lanjutan
 

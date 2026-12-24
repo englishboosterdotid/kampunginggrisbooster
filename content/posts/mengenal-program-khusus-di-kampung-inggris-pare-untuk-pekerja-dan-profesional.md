@@ -27,7 +27,7 @@ Empat hal, dan semuanya praktis:
 
 Kalau Anda bekerja dan butuh bahasa Inggris, kemungkinan besar yang Anda perlukan salah satu atau beberapa dari ini:
 
-**Rapat.** Bukan hanya berbicara, tapi mengikuti alur diskusi cepat, menangkap keputusan, dan menyampaikan pendapat tanpa mendominasi atau menghilang.
+**Rapat.** Mengikuti alur diskusi cepat, menangkap keputusan, dan menyampaikan pendapat tanpa mendominasi atau menghilang.
 
 **Email dan pesan tertulis.** Ini yang paling sering dipakai dan paling sering diabaikan dalam pelatihan. Satu email yang nadanya terlalu keras bisa menimbulkan masalah yang tidak perlu.
 
@@ -43,7 +43,7 @@ Tiga pilihan, dengan konsekuensi masing-masing:
 
 **Blok akhir pekan.** Beberapa lembaga menyediakan program yang berjalan di akhir pekan agar pekerja bisa ikut tanpa cuti. Konsekuensinya: total jam lebih sedikit, jadi hasilnya lebih lambat.
 
-**Program korporat.** Kalau perusahaan Anda mengirim beberapa karyawan sekaligus, materi bisa disesuaikan dengan industri Anda. Ini biasanya memberikan hasil terbaik karena konteksnya persis pekerjaan Anda.
+**Program korporat.** Kalau perusahaan Anda mengirim beberapa karyawan sekaligus, materi bisa disesuaikan dengan industri Anda. Ini biasanya paling terasa manfaatnya karena konteksnya persis pekerjaan Anda.
 
 Untuk gambaran program yang tersedia secara umum, lihat [mengenal program kursus di Kampung Inggris Pare](/blog/mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare).
 
@@ -61,7 +61,7 @@ Untuk gambaran program yang tersedia secara umum, lihat [mengenal program kursus
 
 Tidak selalu. Untuk kebutuhan kerja yang spesifik, kursus daring dengan guru yang memahami bidang Anda bisa lebih efisien—tidak perlu cuti, tidak perlu biaya perjalanan.
 
-Tapi ada satu hal yang sulit didapat secara daring: **lingkungan yang memaksa praktik terus-menerus**. Kalau kelemahan Anda adalah membeku saat harus bicara, tinggal sebulan di Pare memberi Anda ratusan kesempatan berbicara yang tidak bisa ditiru satu sesi daring per minggu.
+Tapi ada satu hal yang sulit didapat secara daring: **lingkungan yang memaksa praktik terus-menerus**. Kalau kelemahan Anda adalah membeku saat harus bicara, tinggal sebulan di Pare memberi Anda kesempatan berbicara tiap hari yang sulit ditiru satu sesi daring per minggu.
 
 Untuk memahami kapan datang ke Pare masuk akal, lihat [kenapa Pare jadi pilihan utama](/blog/kampung-inggris-pare-mengapa-ini-menjadi-pilihan-utama-untuk-belajar-bahasa-ingg) dan [berapa biaya belajar di Pare](/blog/berapa-biaya-belajar-di-kampung-inggris-pare-simak-rinciannya-di-sini).
 
@@ -70,6 +70,11 @@ Untuk memahami kapan datang ke Pare masuk akal, lihat [kenapa Pare jadi pilihan 
 Program untuk pekerja dan profesional berbeda dari program umum dalam empat hal: konteks materi diambil dari situasi kerja, formatnya padat karena waktu terbatas, menulis diajarkan secara spesifik, dan penekanannya pada kejelasan bukan kesempurnaan.
 
 Sebelum mendaftar, pastikan materinya benar-benar dari konteks kerja dan ada latihan menulis serta simulasi rapat. Tanpa keduanya, Anda hanya akan mengulang program umum dengan nama yang berbeda.
+
+
+## Untuk kebutuhan kerja yang spesifik
+
+Kalau targetmu rapat, email, presentasi, atau interview, ceritakan situasi kerjamu ke [admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20pekerja%20dan%20butuh%20bahasa%20Inggris%20untuk%20...%20Jadwal%20kosong%20saya%20...). Materi dan jadwal bisa dibicarakan menyesuaikan jam kerja, online maupun offline. Bertanya dulu tidak wajib daftar.
 
 ## Bacaan lanjutan
 

@@ -25,7 +25,7 @@ Empat penyebab, dan hanya satu yang soal kosakata:
 
 ## Latihan 1: Dictation
 
-Ini latihan paling tidak menyenangkan dan paling efektif.
+Ini latihan yang paling tidak menyenangkan, dan justru karena itu hasilnya terasa.
 
 Pilih audio pendek—30 sampai 60 detik—dengan transkrip. Dengarkan satu kalimat, jeda, tulis apa yang Anda dengar. Ulangi sampai tiga kali. Baru setelah itu bandingkan dengan transkrip.
 

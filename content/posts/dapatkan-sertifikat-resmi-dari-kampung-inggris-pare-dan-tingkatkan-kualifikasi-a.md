@@ -78,3 +78,7 @@ Sebelum mendaftar, tanyakan empat hal: apakah sertifikat menyebut level, apakah 
 Dan yang paling penting: prioritaskan kemampuan di atas dokumen. Sertifikat yang mengikuti kemampuan akan selalu lebih bernilai daripada sertifikat yang mendahuluinya. Untuk memilih program, baca [cara memilih kursus di Pare](/blog/cara-memilih-kursus-di-kampung-inggris-pare-yang-tepat-sesuai-kebutuhan-anda).
 
 Belum menentukan kelasnya? Bandingkan target dan durasi tiap kelas di [daftar program English Booster](/program) sebelum mendaftar.
+
+## Butuh sertifikat untuk keperluan apa?
+
+Sebutkan instansi atau keperluanmu ke [admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20butuh%20sertifikat%20bahasa%20Inggris%20untuk%20...%20Boleh%20info%20program%20dan%20ketentuannya%3F). Admin bantu jelaskan sertifikat apa yang kamu terima setelah menyelesaikan program dan penilaian sesuai ketentuan, dan kapan kamu justru butuh tes resmi seperti TOEFL/IELTS.

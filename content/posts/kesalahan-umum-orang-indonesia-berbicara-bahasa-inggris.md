@@ -80,7 +80,7 @@ Bahasa Indonesia jarang mengucapkan konsonan di akhir kata dengan tegas. Bahasa 
 *worked* vs *work*
 *asked* vs *ask*
 
-Masalahnya bukan aksen, melainkan **kejelasan**. Pendengar tidak mengenali kata yang konsonannya hilang.
+Masalah utamanya **kejelasan**, bukan aksen. Pendengar tidak mengenali kata yang konsonannya hilang.
 
 **Perbaikan:** latihan membaca nyaring. Untuk tekniknya, ada [manfaat latihan membaca nyaring](/blog/manfaat-latihan-membaca-nyaring-untuk-kemampuan-berbicara-bahasa-inggris).
 
@@ -100,7 +100,7 @@ Bahasa Indonesia punya pola intonasi yang berbeda dari bahasa Inggris. Akibatnya
 
 Kalimat *"I didn't say he stole the money"* punya tujuh arti berbeda tergantung kata yang ditekankan. Tanpa intonasi, pendengar kehilangan informasi itu.
 
-**Perbaikan:** shadowing—meniru rekaman dengan tempo dan intonasi yang sama, bukan hanya kata-katanya. Untuk latihannya, ada [cara meningkatkan speaking tanpa partner](/blog/cara-meningkatkan-speaking-tanpa-partner).
+**Perbaikan:** shadowing—meniru rekaman dengan tempo dan intonasi yang sama, jangan cuma kata-katanya. Untuk latihannya, ada [cara meningkatkan speaking tanpa partner](/blog/cara-meningkatkan-speaking-tanpa-partner).
 
 ## Yang perlu diingat
 

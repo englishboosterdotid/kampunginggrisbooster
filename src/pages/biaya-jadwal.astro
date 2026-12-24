@@ -33,10 +33,15 @@ const schema = [
 >
   <PageHero
     eyebrow="Biaya program"
-    title="Biaya online & offline, per jumlah pertemuan"
-    description="Kelas reguler 90 menit/pertemuan, maksimal 8 peserta. Private 60 menit/sesi untuk 1 peserta. English Camp rombongan 2 minggu tersedia Standard, VIP, dan VVIP per siswa melalui proposal."
+    title="Biaya program, jelas per jumlah pertemuan"
+    description="Bandingkan biaya online dan offline di bawah, lalu chat admin untuk jadwal terdekat. Kelas reguler 90 menit per pertemuan, maksimal 8 peserta; private 60 menit per sesi untuk 1 peserta. English Camp rombongan 2 minggu per siswa melalui proposal tertulis."
     crumbs={[{ name: 'Biaya & Jadwal', path: '/biaya-jadwal' }]}
-  />
+  >
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <a href={waLink()} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17} />Tanya jadwal via WhatsApp</a>
+      <a href="/cek-level" class="btn btn-outline">Cek Level Dulu</a>
+    </div>
+  </PageHero>
   <section class="container-x space-y-10 py-16">
     {programs.map((p) => (
       <article class="rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
@@ -64,7 +69,7 @@ const schema = [
     ))}
     <p class="text-xs leading-relaxed text-muted">
       Tidak ada jaminan diterima kerja, lolos ballot/visa, atau skor resmi. English Booster Test
-      adalah simulasi/prediction dan diagnosis, bukan tes resmi. Semua program mendapat sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan. Program offline individu sudah termasuk camp dan merchandise kaos, tote bag, dan gantungan kunci; program online tidak termasuk camp dan merchandise fisik. Makan peserta individu hanya by request dengan biaya dan ketentuan tertulis. English Camp rombongan 2 minggu sudah termasuk makan 3×, tea break 2×, laundry, modul, dan merchandise kaos, notebook, gantungan kunci, serta tote bag; harganya menyesuaikan request dan jumlah peserta dan transport belum termasuk. Jadwal dan proposal dikonfirmasi tertulis sebelum pembayaran.
+      adalah simulasi/prediction dan diagnosis, bukan tes resmi. Semua program mendapat sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan. Program offline individu sudah termasuk camp dan merchandise kaos, tote bag, dan gantungan kunci; program online tidak termasuk camp dan merchandise fisik. Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan tertulis. English Camp rombongan 2 minggu sudah termasuk makan 3×, tea break 2×, laundry, modul, dan merchandise kaos, notebook, gantungan kunci, serta tote bag; harganya menyesuaikan permintaan dan jumlah peserta dan transport belum termasuk. Jadwal dan proposal dikonfirmasi tertulis sebelum pembayaran.
     </p>
   </section>
   <Downloads />

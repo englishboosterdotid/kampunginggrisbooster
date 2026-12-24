@@ -49,7 +49,7 @@ Perhatikan pada contoh di atas: "at five in the morning" — *at* untuk jam, *in
 
 ## Kata penghubung urutan
 
-Agar cerita Anda mengalir, bukan sekadar daftar kalimat terpisah, gunakan penghubung:
+Agar cerita Anda mengalir dan tidak terasa seperti daftar kalimat terpisah, gunakan penghubung:
 
 - **first** / **first of all** — memulai
 - **then** / **after that** — melanjutkan

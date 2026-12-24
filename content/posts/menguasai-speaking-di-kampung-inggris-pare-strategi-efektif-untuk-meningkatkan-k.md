@@ -45,7 +45,7 @@ Kalau fondasi grammar Anda masih rapuh, lihat [memahami 16 tenses tanpa menghafa
 
 ### Tiga: shadowing untuk pelafalan
 
-Pilih satu audio pendek—30 sampai 60 detik—dari penutur asli yang kecepatannya bisa Anda ikuti. Dengarkan sekali. Lalu ucapkan bersamaan dengan audio, menirukan irama dan intonasinya, bukan hanya katanya.
+Pilih satu audio pendek—30 sampai 60 detik—dari penutur asli yang kecepatannya bisa Anda ikuti. Dengarkan sekali. Lalu ucapkan bersamaan dengan audio, menirukan irama dan intonasinya juga, jangan cuma katanya.
 
 Yang diperbaiki shadowing bukan kosakata, tapi **musik** bahasa: di mana tekanan jatuh, di mana jeda, bagaimana kalimat naik dan turun. Inilah yang membuat orang terdengar fasih meski kosakatanya sederhana, dan terdengar kaku meski kosakatanya luas.
 
@@ -84,6 +84,11 @@ Kalau Anda datang ke Pare, waktu Anda mahal. Tiga hal yang layak diprioritaskan:
 Menguasai speaking bukan soal menambah kosakata atau menghafal lebih banyak aturan. Ia soal **frekuensi produksi**: berapa kali Anda benar-benar membuka mulut dan menyusun kalimat, setiap hari, selama berbulan-bulan.
 
 Empat latihan di atas—rekaman mingguan, satu struktur sampai otomatis, shadowing, dan bicara bersuara—bisa Anda mulai hari ini tanpa biaya. Yang ditawarkan Pare adalah lingkungan yang membuat keempatnya terjadi lebih sering. Untuk memahami sistemnya secara utuh, baca [sistem belajar di Kampung Inggris Pare](/blog/mengenal-sistem-belajar-di-kampung-inggris-pare-yang-membuat-anda-cepat-fasih).
+
+
+## Latihan sendiri mentok di koreksi
+
+Shadowing dan rekaman membantu, tapi kesalahan yang tidak kamu sadari butuh telinga orang lain. Kalau mau latihan bicara dengan koreksi langsung, [chat admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20mau%20latihan%20speaking.%20Kondisi%20saya%20sekarang%20...%2C%20target%20saya%20...) dan ceritakan targetmu — interview, kerja, atau percakapan umum.
 
 ## Bacaan lanjutan
 

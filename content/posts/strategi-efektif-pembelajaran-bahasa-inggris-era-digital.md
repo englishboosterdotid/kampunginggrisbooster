@@ -49,7 +49,7 @@ AI adalah alat yang sangat berguna kalau dipakai dengan tepat, dan sangat menyes
 
 **Yang bekerja baik:**
 
-Meminta AI mengoreksi tulisan Anda dan menjelaskan kesalahannya—bukan hanya memperbaikinya. Minta alasannya, lalu pelajari polanya.
+Meminta AI mengoreksi tulisan Anda sekaligus menjelaskan kesalahannya, jangan terima hasil perbaikannya saja. Minta alasannya, lalu pelajari polanya.
 
 Meminta AI membuat latihan percakapan dengan skenario tertentu—wawancara kerja, memesan makanan, berdebat. Ini memberi Anda latihan produksi tanpa rasa malu.
 
@@ -89,7 +89,7 @@ Dan untuk sisi produksi yang sering terlewat, [menguasai speaking di Kampung Ing
 
 Era digital membuat **input** menjadi sangat mudah dan murah. Itu keuntungan nyata, dan Anda sebaiknya memanfaatkannya sebaik mungkin.
 
-Tetapi era digital tidak membuat **produksi** menjadi mudah. Berbicara masih menuntut keberanian, kesalahan, dan orang sungguhan yang menunggu jawaban Anda. Tidak ada aplikasi yang bisa menggantikan itu, karena bagian tersulit dari berbicara bukanlah pengetahuan—melainkan keberanian.
+Tetapi era digital tidak membuat **produksi** menjadi mudah. Berbicara masih menuntut keberanian, kesalahan, dan orang sungguhan yang menunggu jawaban Anda. Tidak ada aplikasi yang bisa menggantikan itu, karena bagian tersulit dari berbicara adalah keberanian membuka mulut, bukan pengetahuan.
 
 ## Bacaan lanjutan
 

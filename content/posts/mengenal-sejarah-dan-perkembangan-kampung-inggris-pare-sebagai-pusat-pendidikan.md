@@ -25,7 +25,7 @@ Begitu satu lembaga berjalan, tiga hal terjadi bersamaan.
 
 **Pertama, lulusan membuka lembaga sendiri.** Ini pola yang berulang. Orang yang belajar di Pare, merasa metodenya bekerja, lalu memutuskan mengajar di sana. Setiap lembaga baru menambah pilihan, dan pilihan menambah peserta.
 
-**Kedua, peserta menetap lebih lama.** Karena biaya hidup murah dan banyak pilihan program, orang bisa tinggal berbulan-bulan—bukan hanya mengikuti satu kelas singkat. Peserta yang menetap menciptakan permintaan untuk kos, warung makan, dan jasa lain.
+**Kedua, peserta menetap lebih lama.** Karena biaya hidup murah dan banyak pilihan program, orang bisa tinggal berbulan-bulan, jauh lebih lama dari satu kelas singkat. Peserta yang menetap menciptakan permintaan untuk kos, warung makan, dan jasa lain.
 
 **Ketiga, ekosistem pendukung tumbuh.** Kos-kosan, warung, laundry, penyewaan sepeda, percetakan. Semua ini awalnya melayani peserta kursus, lalu menjadi bagian dari daya tarik Pare itu sendiri.
 
@@ -35,9 +35,9 @@ Hasilnya adalah lingkaran yang menguatkan diri: makin banyak lembaga, makin bany
 
 Kursus bahasa Inggris ada di mana-mana, termasuk di kota besar dengan fasilitas jauh lebih lengkap. Tapi Pare punya sesuatu yang tidak dimiliki kota: **kepadatan**.
 
-Dalam radius beberapa ratus meter, ada ratusan lembaga dan ribuan orang yang sedang belajar bahasa Inggris. Ini menciptakan lingkungan di mana bahasa Inggris menjadi bahasa sehari-hari—bukan karena aturan, tapi karena kepadatan orang yang memakainya.
+Dalam radius beberapa ratus meter, lembaga kursus berderet dan peserta belajar datang dari berbagai daerah. Ini menciptakan lingkungan di mana bahasa Inggris menjadi bahasa sehari-hari—bukan karena aturan, tapi karena kepadatan orang yang memakainya.
 
-Di kota besar, Anda bisa mengikuti kursus terbaik lalu pulang ke lingkungan berbahasa Indonesia. Di Pare, Anda pulang ke lingkungan yang sama-sama berbahasa Inggris.
+Di kota besar, Anda bisa ikut kursus bagus lalu pulang ke lingkungan berbahasa Indonesia. Di Pare, Anda pulang ke lingkungan yang sama-sama berbahasa Inggris.
 
 ## Perkembangan dalam dua dekade terakhir
 
@@ -53,7 +53,7 @@ Perubahan ketiga: **jangkauan peserta meluas**. Dulu mayoritas peserta adalah ma
 
 Pertumbuhan cepat juga membawa masalah.
 
-**Kualitas tidak seragam.** Dengan ratusan lembaga, standarnya bervariasi. Sebagian sangat baik, sebagian biasa saja. Karena itu, memilih berdasarkan nama besar saja tidak cukup—Anda perlu bertanya langsung.
+**Kualitas tidak seragam.** Dengan lembaga sebanyak itu, standarnya bervariasi. Sebagian sangat baik, sebagian biasa saja. Karena itu, memilih berdasarkan nama besar saja tidak cukup—Anda perlu bertanya langsung.
 
 **Persaingan harga.** Sebagian lembaga bersaing di harga, yang kadang berarti memangkas jam pengajaran atau memperbesar kelas. Ini merugikan peserta yang tidak memeriksa detailnya.
 
@@ -63,7 +63,7 @@ Pertumbuhan cepat juga membawa masalah.
 
 Beberapa kota mencoba membuat "kampung bahasa Inggris" sendiri. Hasilnya jarang menyamai Pare.
 
-Alasannya bukan pada metode pengajaran—metode bisa disalin. Yang tidak bisa disalin adalah **ekosistem**: ratusan lembaga yang bersaing, ribuan peserta yang tinggal berbulan-bulan, dan infrastruktur kos serta warung yang terbentuk selama puluhan tahun.
+Alasannya bukan pada metode pengajaran—metode bisa disalin. Yang tidak bisa disalin adalah **ekosistem**: lembaga yang saling bersaing, peserta yang tinggal berbulan-bulan, dan infrastruktur kos serta warung yang terbentuk selama puluhan tahun.
 
 Anda tidak bisa membangun itu dengan kebijakan atau anggaran. Ia tumbuh dari waktu.
 
@@ -71,4 +71,4 @@ Anda tidak bisa membangun itu dengan kebijakan atau anggaran. Ia tumbuh dari wak
 
 Pare berkembang dari desa agraris biasa menjadi pusat pendidikan bahasa Inggris karena tiga hal: biaya hidup murah yang memungkinkan peserta bertahan lama, efek berantai lulusan yang membuka lembaga sendiri, dan ekosistem pendukung yang tumbuh bersamanya.
 
-Yang membuatnya bertahan bukan satu lembaga hebat, tapi kepadatan—ribuan orang yang sedang belajar bahasa Inggris di area yang sama. Untuk memahami apa yang ditawarkan hari ini, baca [kenapa Pare jadi pilihan utama](/blog/kampung-inggris-pare-mengapa-ini-menjadi-pilihan-utama-untuk-belajar-bahasa-ingg) dan [panduan lengkap mengenal Pare](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).
+Yang membuatnya bertahan bukan satu lembaga hebat, tapi kepadatan orang yang sedang belajar bahasa Inggris di area yang sama. Untuk memahami apa yang ditawarkan hari ini, baca [kenapa Pare jadi pilihan utama](/blog/kampung-inggris-pare-mengapa-ini-menjadi-pilihan-utama-untuk-belajar-bahasa-ingg) dan [panduan lengkap mengenal Pare](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).

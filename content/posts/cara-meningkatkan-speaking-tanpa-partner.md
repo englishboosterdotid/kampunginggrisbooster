@@ -13,7 +13,7 @@ Sebagian latihan berbicara justru lebih baik dilakukan sendirian, karena Anda bi
 
 ## Latihan 1: Shadowing
 
-Teknik paling efektif untuk kelancaran, dan tidak butuh siapa pun.
+Teknik ini langsung melatih kelancaran, dan tidak butuh siapa pun.
 
 Caranya: ambil rekaman pendek—30 sampai 60 detik—dari penutur asli. Dengarkan sekali. Lalu putar lagi dan **ucapkan bersamaan** dengan rekaman itu, meniru tempo, intonasi, dan jedanya.
 

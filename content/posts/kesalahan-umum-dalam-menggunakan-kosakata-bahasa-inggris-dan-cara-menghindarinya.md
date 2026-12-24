@@ -104,7 +104,7 @@ Ini sumber kesalahan yang paling sulit dideteksi sendiri, karena terasa logis.
 
 **Baca dengan mata pencari kolokasi.** Saat membaca bahasa Inggris, perhatikan kata mana yang muncul bersama kata lain. "Heavy rain", bukan "big rain". "Strong coffee", bukan "powerful coffee".
 
-**Minta koreksi pada yang alami, bukan hanya yang benar.** Ketika seseorang mengoreksi Anda, tanyakan: "Apakah itu salah, atau hanya terdengar aneh?" Perbedaannya penting.
+**Minta koreksi sampai terdengar alami, jangan berhenti di benar.** Ketika seseorang mengoreksi Anda, tanyakan: "Apakah itu salah, atau hanya terdengar aneh?" Perbedaannya penting.
 
 **Rekam dan bandingkan dengan penutur asli.** Ucapkan kalimat Anda, lalu dengarkan cara penutur asli mengatakan hal yang sama. Perbedaan yang Anda dengar biasanya ada pada kolokasi.
 

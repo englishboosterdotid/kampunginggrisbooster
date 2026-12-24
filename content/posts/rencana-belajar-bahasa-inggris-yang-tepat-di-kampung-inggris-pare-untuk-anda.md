@@ -37,7 +37,7 @@ Dari situ Anda tahu apakah masalah utama Anda di kelancaran, pengucapan, atau st
 
 Ini terbalik dari kebiasaan orang. Kebanyakan memilih durasi sesuai anggaran, lalu menyesuaikan target—dan hasilnya selalu mengecewakan.
 
-Urutan yang benar: target menentukan durasi, durasi menentukan anggaran. Kalau anggaran tidak cukup untuk durasi yang dibutuhkan, pilihannya bukan memotong durasi, melainkan menunda keberangkatan atau memilih program yang lebih murah per jam.
+Urutan yang benar: target menentukan durasi, durasi menentukan anggaran. Kalau anggaran tidak cukup untuk durasi yang dibutuhkan, pilihannya: tunda keberangkatan, atau pilih program yang lebih murah per jam. Memotong durasi biasanya mengorbankan target.
 
 Sebagai patokan kasar:
 - **Percakapan dasar** (dari pasif ke berani bicara): 3–4 minggu
@@ -68,7 +68,7 @@ Contoh ritme yang masuk akal:
 
 **Sabtu:** evaluasi. Rekam diri lima menit dengan topik baru, bandingkan dengan rekaman minggu lalu.
 
-**Minggu:** istirahat atau aktivitas santai berbahasa Inggris—menonton, olahraga bersama. Ini bukan pemborosan; kelelahan adalah penyebab drop-out nomor satu.
+**Minggu:** istirahat atau aktivitas santai berbahasa Inggris—menonton, olahraga bersama. Ini bukan pemborosan; kelelahan adalah alasan orang berhenti yang paling sering muncul.
 
 Yang penting bukan jumlah jamnya, tetapi bahwa pola ini bisa Anda jalankan selama berbulan-bulan. Rencana yang realistis dan dijalankan mengalahkan rencana ideal yang ditinggalkan di minggu kedua.
 
@@ -105,3 +105,7 @@ Untuk sisi latihan mandiri setelah pulang, ada [cara meningkatkan speaking tanpa
 **Menunggu "siap" untuk mulai berbicara.** Tidak ada titik siap. Anda mulai sekarang dengan kemampuan yang ada.
 
 Untuk memilih program yang sesuai rencana Anda, ada [mengenal program kursus yang ditawarkan di Kampung Inggris Pare](/blog/mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare). Dan kalau ini kunjungan pertama, mulai dari [panduan lengkap mengenal Kampung Inggris Pare untuk pemula](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).
+
+## Rencanamu sudah ada, tinggal dicek
+
+Kirim target, durasi, dan anggaran kasarmu ke [admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20rencana%20belajar%20saya%3A%20target%20...%2C%20durasi%20...%2C%20anggaran%20sekitar%20...%20Boleh%20minta%20masukan%3F). Admin bantu cek apakah urutannya masuk akal sebelum kamu berangkat atau daftar.

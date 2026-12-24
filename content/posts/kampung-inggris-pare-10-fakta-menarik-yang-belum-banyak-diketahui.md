@@ -39,7 +39,7 @@ Pola ini masuk akal. Pare memberi intensitas yang sulit ditiru di rumah, dan int
 
 Tidak ada peraturan daerah yang mewajibkan Anda berbahasa Inggris di Pare. Yang ada adalah aturan asrama dan norma sosial.
 
-Efeknya nyata tetapi tidak merata. Di asrama tertentu, berbahasa Indonesia bisa dikenai denda ringan. Di tempat lain, aturan itu hanya formalitas. Sebelum memilih tempat tinggal, tanyakan seberapa ketat penegakannya—bukan hanya apakah aturannya ada.
+Efeknya nyata tetapi tidak merata. Di asrama tertentu, berbahasa Indonesia bisa dikenai denda ringan. Di tempat lain, aturan itu hanya formalitas. Sebelum memilih tempat tinggal, tanyakan seberapa ketat penegakannya, jangan berhenti di pertanyaan apakah aturannya ada.
 
 ## 6. Kosakata yang dipakai sehari-hari sangat terbatas
 
@@ -57,7 +57,7 @@ Karena itu, membandingkan harga kursus saja menyesatkan. Hitung total pengeluara
 
 Mitos yang paling mahal: "makin banyak kelas, makin cepat fasih." Kenyataannya, peserta yang mengambil kelas pagi, siang, sore, dan malam biasanya bertahan dua minggu lalu kehadirannya turun.
 
-Yang berkorelasi dengan kemajuan bukan jumlah kelas, melainkan **konsistensi** dan **seberapa sering bahasa Inggris dipakai di luar kelas**. Itu sebabnya [sistem belajar di Pare](/blog/mengenal-sistem-belajar-di-kampung-inggris-pare-yang-membuat-anda-cepat-fasih) menekankan praktik, bukan teori.
+Yang paling berhubungan dengan kemajuan adalah **konsistensi** dan **seberapa sering bahasa Inggris dipakai di luar kelas** — jumlah kelas saja tidak cukup. Itu sebabnya [sistem belajar di Pare](/blog/mengenal-sistem-belajar-di-kampung-inggris-pare-yang-membuat-anda-cepat-fasih) menekankan praktik, bukan teori.
 
 ## 9. Pare tidak cocok untuk semua orang
 
@@ -74,10 +74,10 @@ Cara menilai apakah ini tempat yang tepat untuk Anda ada di [cara memilih kursus
 
 Fakta terakhir ini yang paling menentukan, dan paling sering diabaikan.
 
-Dua orang bisa mengikuti program yang sama, dengan pengajar yang sama, selama sebulan—dan hasilnya bisa sangat berbeda. Pembeda utamanya bukan bakat, melainkan apa yang mereka lakukan setelah kelas selesai.
+Dua orang bisa mengikuti program yang sama, dengan pengajar yang sama, selama sebulan—dan hasilnya bisa sangat berbeda. Pembeda utamanya adalah apa yang mereka lakukan setelah kelas selesai.
 
 Yang pulang ke kamar dan membuka ponsel dalam bahasa Indonesia tidak akan berubah banyak. Yang duduk di warung dan memaksa diri mengobrol bahasa Inggris selama satu jam akan berubah banyak.
 
-Kalau Anda ingin melihat bagaimana pengalaman ini dirasakan peserta, ada [testimoni alumni Kampung Inggris Pare](/blog/testimoni-alumni-kampung-inggris-pare-pengalaman-yang-mengubah-hidup).
+Kalau Anda ingin tahu cara menilai cerita pengalaman peserta dengan kritis, ada [panduan membaca testimoni Kampung Inggris Pare](/blog/testimoni-alumni-kampung-inggris-pare-pengalaman-yang-mengubah-hidup).
 
 Dan kalau ini kunjungan pertama Anda, mulai dari [panduan lengkap mengenal Kampung Inggris Pare untuk pemula](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula) agar urutan langkahnya jelas.

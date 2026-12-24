@@ -17,9 +17,9 @@ Tiga alasan struktural, bukan karena kualitasnya lebih rendah.
 
 **Biaya operasional yang rendah.** Pare adalah kawasan desa. Sewa bangunan, listrik, dan biaya hidup jauh lebih murah daripada di kota. Penghematan itu sebagian diteruskan ke harga.
 
-**Skala besar.** Ratusan lembaga beroperasi dalam radius beberapa kilometer, dengan ribuan peserta setiap bulan. Biaya tetap tersebar ke jumlah peserta yang besar.
+**Skala besar.** Banyak lembaga beroperasi dalam radius beberapa kilometer dan peserta datang silih berganti tiap periode. Biaya tetap tersebar ke jumlah peserta yang besar.
 
-**Model kelas kelompok.** Kelas di Pare biasanya berisi 10–15 orang, bukan kelas privat. Dengan model ini, biaya per peserta turun drastis tanpa menurunkan kualitas pengajaran.
+**Model kelas kelompok.** Kelas kelompok di Pare umumnya lebih besar dari kelas privat; tanyakan jumlah peserta maksimalnya sebelum mendaftar, karena angka itu menentukan giliran bicaramu. Dengan model ini, biaya per peserta turun drastis tanpa menurunkan kualitas pengajaran.
 
 Yang perlu dipahami: **murah bukan berarti lebih buruk**. Dalam banyak kasus, jam belajar di Pare justru lebih banyak daripada kursus mahal di kota, karena intensitasnya memang lebih tinggi.
 
@@ -92,6 +92,11 @@ Beberapa cara yang praktis:
 Untuk memilih program yang tepat sebelum memikirkan harga, ada [cara memilih kursus di Kampung Inggris Pare yang tepat sesuai kebutuhan Anda](/blog/cara-memilih-kursus-di-kampung-inggris-pare-yang-tepat-sesuai-kebutuhan-anda) dan [mengenal program kursus yang ditawarkan di Kampung Inggris Pare](/blog/mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare).
 
 Dan kalau Anda perlu memastikan apa saja yang harus dibawa agar tidak perlu membeli tambahan di Pare, ada [panduan mendaftar kursus di Kampung Inggris Pare langkah demi langkah](/blog/panduan-mendaftar-kursus-di-kampung-inggris-pare-langkah-demi-langkah).
+
+
+## Bandingkan dengan kebutuhanmu, bukan brosurnya
+
+Kirim target dan jadwal kosongmu ke [WhatsApp admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20mau%20bandingkan%20program%20dan%20biayanya.%20Target%20saya%20...%2C%20jadwal%20kosong%20saya%20...). Admin akan sebutkan format yang cocok, jumlah pertemuan, dan total biayanya secara tertulis sebelum kamu memutuskan.
 
 ## Bacaan lanjutan
 

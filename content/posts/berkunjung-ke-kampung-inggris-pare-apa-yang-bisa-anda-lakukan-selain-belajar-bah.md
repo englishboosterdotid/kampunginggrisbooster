@@ -55,11 +55,11 @@ Kalau Anda tinggal di Pare sebulan, ini yang benar-benar bisa dinikmati tanpa me
 
 **Berjalan keliling saat sore.** Area Pare kecil, dan berjalan tanpa tujuan adalah cara mengenal tempat.
 
-**Nongkrong di warung kopi.** Banyak percakapan bahasa Inggris terbaik terjadi di sini, bukan di kelas.
+**Nongkrong di warung kopi.** Banyak percakapan bahasa Inggris yang paling hidup justru terjadi di sini, di luar kelas.
 
 **Olahraga.** Banyak peserta berolahraga pagi bersama. Ini juga menjaga energi untuk belajar. Untuk memahami perannya terhadap motivasi, lihat [meningkatkan bahasa Inggris melalui olahraga](/blog/meningkatkan-kemampuan-bahasa-inggris-melalui-olahraga).
 
-**Mengunjungi tempat kursus lain.** Kalau Anda penasaran, Anda boleh datang dan bertanya. Ini cara terbaik membandingkan sebelum memutuskan.
+**Mengunjungi tempat kursus lain.** Kalau Anda penasaran, Anda boleh datang dan bertanya. Ini cara yang masuk akal untuk membandingkan sebelum memutuskan.
 
 ## Ekspektasi yang perlu diluruskan
 
@@ -79,7 +79,7 @@ Kalau Anda mengantar anak dan ingin menilai tempatnya, tiga hal ini layak diperh
 
 **Bicara dengan peserta yang sedang belajar.** Mereka memberi gambaran paling jujur, bukan pengelola.
 
-**Pastikan ada pendampingan di luar jam kelas.** Untuk peserta di bawah umur, ini penting—bukan hanya soal keamanan, tapi juga soal siapa yang memastikan mereka benar-benar berlatih.
+**Pastikan ada pendampingan di luar jam kelas.** Untuk peserta di bawah umur, ini penting untuk keamanan, sekaligus untuk memastikan mereka benar-benar berlatih di luar kelas.
 
 ## Kesimpulan
 

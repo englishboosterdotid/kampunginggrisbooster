@@ -101,6 +101,6 @@ Kalau Anda punya waktu terbatas, urutannya:
 
 Untuk membangun dasar sebelum masuk ke kategori, ada [panduan lengkap kosakata bahasa Inggris untuk pemula](/blog/panduan-lengkap-kosakata-bahasa-inggris-untuk-pemula).
 
-Dan untuk kata-kata penghubung yang membuat kalimat Anda mengalir—bukan hanya benar—lihat [kosakata bahasa Inggris yang sering digunakan dalam percakapan](/blog/kosakata-bahasa-inggris-yang-sering-digunakan-dalam-percakapan).
+Dan untuk kata-kata penghubung yang membuat kalimat Anda mengalir dan terdengar wajar, lihat [kosakata bahasa Inggris yang sering digunakan dalam percakapan](/blog/kosakata-bahasa-inggris-yang-sering-digunakan-dalam-percakapan).
 
 Kalau Anda ingin melihat kata-kata ini dipakai dalam konteks harian yang lebih utuh, ada [kosakata bahasa Inggris sehari-hari dan artinya](/blog/kosakata-bahasa-inggris-sehari-hari-dan-artinya).

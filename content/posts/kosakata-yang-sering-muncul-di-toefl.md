@@ -89,7 +89,7 @@ Perhatikan **compare** vs **contrast**: *compare* mencakup persamaan dan perbeda
 
 **Belajar dari bacaan asli.** Baca artikel jurnal populer atau berita sains. Kata-kata di atas muncul di sana secara alami, dengan konteks yang benar.
 
-**Latih mengenali arah hubungan, bukan hanya arti.** Banyak soal TOEFL tidak menanyakan arti kata, melainkan hubungan yang dinyatakan kata itu—sebab-akibat, kontras, atau penekanan.
+**Latih mengenali arah hubungan antaride, jangan berhenti di arti kata.** Banyak soal TOEFL menanyakan hubungan yang dinyatakan kata itu: sebab-akibat, kontras, atau penekanan.
 
 Untuk teknik menghafal yang lebih umum, ada [tips menghafal kosakata bahasa Inggris tanpa menghafal](/blog/tips-menghafal-kosakata-bahasa-inggris-tanpa-menghafal).
 
@@ -100,6 +100,11 @@ Satu hal yang perlu ditegaskan: TOEFL tidak lulus hanya dengan kosakata. Reading
 Kosakata adalah bahan bakar, bukan mesin. Kalau Anda ingin gambaran menyeluruh tentang ujian ini dan cara mempersiapkannya, lihat [persiapkan diri Anda untuk IELTS atau TOEFL dengan kursus di Kampung Inggris Pare](/blog/persiapkan-diri-anda-untuk-ielts-atau-toefl-dengan-kursus-di-kampung-inggris-par).
 
 Dan kalau Anda sedang mempertimbangkan belajar intensif untuk persiapan ujian, [mengenal program kursus yang ditawarkan di Kampung Inggris Pare](/blog/mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare) menjelaskan program mana yang dirancang untuk tujuan ini—karena tidak semua program di Pare menyiapkan ujian, dan memilih yang salah akan membuang waktu Anda.
+
+
+## Kosakata saja tidak menaikkan skor
+
+Kalau tenggat tesmu sudah dekat, kirim skor terakhir dan targetmu ke [admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20mau%20persiapan%20TOEFL.%20Skor%20terakhir%20saya%20...%2C%20target%20saya%20...%2C%20tenggat%20saya%20...). Admin bantu susun urutan latihan per bagian, jauh di atas sekadar daftar kata.
 
 ## Bacaan lanjutan
 

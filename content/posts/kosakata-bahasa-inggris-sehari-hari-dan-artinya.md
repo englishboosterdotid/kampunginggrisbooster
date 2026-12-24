@@ -7,133 +7,36 @@ seo_title: 120 Kosakata Bahasa Inggris Sehari-hari dan Artinya
 seo_description: Daftar kosakata bahasa Inggris sehari-hari yang paling sering dipakai, lengkap arti dan contoh kalimat. Dikelompokkan per situasi agar mudah dihafal.
 ---
 
-Kebanyakan daftar kosakata gagal karena isinya kata yang benar tapi jarang dipakai—*ubiquitous*, *meticulous*, *adamant*. Kata-kata itu ada di kamus, bukan di percakapan. Daftar ini sebaliknya: hanya kata dan frasa yang muncul berulang kali dalam obrolan biasa, dikelompokkan per situasi supaya bisa langsung dipakai.
+Menguasai bahasa Inggris tidak selalu dimulai dari daftar kata yang panjang. Justru kosakata bahasa Inggris sehari-hari — kata-kata yang paling sering muncul dalam percakapan — adalah fondasi yang paling cepat terasa manfaatnya. Artikel ini merangkum kata-kata tersebut beserta artinya, contoh kalimatnya, dan cara melatihnya sedikit demi sedikit, termasuk kosakata musim libur yang bisa langsung kamu pakai minggu ini.
 
-Kalau Anda baru mulai, jangan hafalkan semuanya sekaligus. Ambil satu kelompok per minggu. Untuk strategi menghafal yang tidak membosankan, lihat [tips menghafal kosakata tanpa menghafal](/blog/tips-menghafal-kosakata-bahasa-inggris-tanpa-menghafal).
+## Kata sapaan dan percakapan dasar
 
-## Menyapa dan membuka percakapan
+Sapaan adalah pintu masuk setiap percakapan. *Hello* dan *hi* berarti halo, *good morning* berarti selamat pagi, dan *how are you?* berarti apa kabarmu. Jawaban yang paling umum adalah *I'm fine, thank you* (saya baik-baik saja, terima kasih). Untuk berterima kasih gunakan *thank you* atau *thanks*, dan balas dengan *you're welcome* (sama-sama). Kata *please* (tolong/silakan) dan *excuse me* (permisi) membuat permintaanmu terdengar jauh lebih sopan.
 
-Ini bagian yang paling sering dipakai, jadi paling layak dihafal sampai otomatis.
+Contohnya: *Excuse me, could you help me, please?* — Permisi, bisakah Anda membantu saya? Satu kalimat pendek ini membuka hampir semua percakapan dengan orang yang belum kamu kenal.
 
-| Inggris | Arti | Catatan |
-|---|---|---|
-| How's it going? | Bagaimana kabarnya? | Lebih santai dari *how are you* |
-| What's up? | Ada apa? / Gimana? | Sapaan, bukan pertanyaan serius |
-| Long time no see | Lama tak jumpa | Tidak baku, tapi sangat umum |
-| How have you been? | Bagaimana kabarmu selama ini? | Dipakai setelah lama tidak bertemu |
-| I'm good, thanks | Baik, terima kasih | Jawaban paling wajar |
-| Not bad | Lumayan | Jawaban netral yang jujur |
-| See you around | Sampai jumpa | Untuk perpisahan tidak resmi |
-| Take care | Hati-hati / jaga diri | Perpisahan hangat |
+## Kata untuk aktivitas sehari-hari
 
-Perhatikan *how's it going*—bukan *how is it going* dalam pengucapan cepat. Orang asli menyingkat hampir semua sapaan. Kalau Anda mengucapkan setiap kata dengan jelas, terdengar kaku, bukan salah.
+Beberapa kata kerja yang paling sering dipakai antara lain *eat* (makan), *drink* (minum), *go* (pergi), *come* (datang), *buy* (membeli), *meet* (bertemu), dan *learn* (belajar). Pasangkan dengan kata benda di sekitarmu: *breakfast* (sarapan), *lunch* (makan siang), *dinner* (makan malam), *home* (rumah), *office* (kantor), dan *friend* (teman).
 
-## Di rumah dan kehidupan sehari-hari
+Contohnya: *I learn English with my friend every day.* — Saya belajar bahasa Inggris bersama teman saya setiap hari. Kalimat sederhana seperti ini melatih pola kalimat sekaligus kosakata.
 
-| Inggris | Arti |
-|---|---|
-| Wake up | Bangun tidur |
-| Get up | Beranjak dari tempat tidur |
-| Take a shower | Mandi |
-| Get dressed | Berpakaian |
-| Have breakfast | Sarapan |
-| Do the dishes | Mencuci piring |
-| Do the laundry | Mencuci pakaian |
-| Tidy up | Merapikan |
-| Take out the trash | Membuang sampah |
-| Run errands | Mengurus keperluan di luar |
+## Kosakata musim libur yang langsung bisa dipakai
 
-Bedakan *wake up* dan *get up*. Anda bisa bangun (terjaga) tapi tetap di kasur—itu *wake up* tanpa *get up*. Kesalahan ini sangat umum dan langsung terasa janggal.
+Musim libur enak untuk menambah kosakata, karena kata yang ditemui di momen nyata lebih mudah menempel. Tiga kata yang bisa langsung kamu pakai: *getaway* (liburan singkat untuk menyegarkan pikiran), *luggage* (bagasi yang dibawa bepergian), dan *souvenir* (oleh-oleh untuk orang tersayang).
 
-Untuk melihat semua ini dalam kalimat utuh, ada contoh [schedule kegiatan sehari-hari dalam bahasa Inggris](/blog/contoh-schedule-kegiatan-sehari-hari-dalam-bahasa-inggris).
+Contoh kalimatnya: *We planned a short getaway this weekend* (kami merencanakan liburan singkat akhir pekan ini), *Don't forget your luggage* (jangan lupa bagasimu), dan *I bought a souvenir for my mother* (saya membeli oleh-oleh untuk ibu saya). Ucapkan ketiga kalimat itu keras-keras, lalu ganti kata terakhirnya dengan versimu sendiri.
 
-## Di tempat kerja
+Untuk bekal perjalanan yang lebih lengkap, kamu juga bisa membuka [kosakata bahasa Inggris berdasarkan kategori, termasuk kategori perjalanan](https://kampunginggrisbooster.com/blog/kosakata-bahasa-inggris-berdasarkan-kategori-makanan-pekerjaan-perjalanan-dan-la) dan memilih kata-kata yang paling relevan dengan rencana liburanmu.
 
-| Inggris | Arti |
-|---|---|
-| Deadline | Tenggat waktu |
-| Meeting | Rapat |
-| Reschedule | Menjadwalkan ulang |
-| Follow up | Menindaklanjuti |
-| In charge of | Bertanggung jawab atas |
-| Work from home | Bekerja dari rumah |
-| Take a day off | Ambil cuti sehari |
-| Overtime | Lembur |
-| Hand in | Menyerahkan |
-| Get back to you | Akan menghubungi Anda kembali |
+## Cara melatihnya tanpa terasa seperti kelas
 
-*Get back to you* adalah frasa penyelamat. Kalau Anda belum punya jawaban, kalimat "Let me get back to you on that" jauh lebih profesional daripada diam atau menjawab asal.
+Pertama, pilih sedikit kata saja setiap hari — tiga kata yang benar-benar dipakai lebih baik daripada tiga puluh kata yang hanya dibaca. Kedua, ucapkan keras-keras, jangan cuma di dalam hati; kebiasaan ini sejalan dengan [manfaat latihan membaca nyaring untuk kemampuan berbicara bahasa Inggris](https://kampunginggrisbooster.com/blog/manfaat-latihan-membaca-nyaring-untuk-kemampuan-berbicara-bahasa-inggris). Ketiga, buat satu kalimat pendek dari setiap kata baru dan tuliskan di catatan ponselmu.
 
-## Di toko dan restoran
+Bila kamu ingin daftar kata yang lebih terarah untuk pemula, panduan [kosakata bahasa Inggris untuk pemula](https://kampunginggrisbooster.com/blog/panduan-lengkap-kosakata-bahasa-inggris-untuk-pemula) bisa menjadi lanjutan yang tepat setelah artikel ini. Dan bila kamu sering kesulitan menghafal, ada [tips menghafal kosakata bahasa Inggris tanpa menghafal](https://kampunginggrisbooster.com/blog/tips-menghafal-kosakata-bahasa-inggris-tanpa-menghafal) yang membahas cara belajar yang lebih alami.
 
-| Inggris | Arti |
-|---|---|
-| How much is this? | Berapa harganya? |
-| Do you have this in a different size? | Ada ukuran lain? |
-| Can I get the bill, please? | Boleh minta tagihannya? |
-| I'm just looking | Saya hanya melihat-lihat |
-| For here or to go? | Makan di sini atau dibungkus? |
-| Could I have the menu? | Boleh minta menunya? |
-| It's on me | Saya yang traktir |
-| Keep the change | Kembaliannya ambil saja |
+## Berlatih kosakata dengan pendampingan tutor
 
-*For here or to go* adalah pertanyaan kasir yang akan Anda dengar terus di luar negeri. Menyiapkan jawabannya lebih awal menghindari momen canggung di depan antrean.
+Kosakata akan jauh lebih cepat menempel bila ada yang mengarahkan dan mengoreksi ucapanmu. English Booster di Kampung Inggris memfasilitasi format private satu peserta satu tutor serta rombongan kecil bersama teman, sekolah, kampus, atau komunitasmu, online maupun offline. Materi dan jadwal dibicarakan menyesuaikan kebutuhanmu, tanpa patokan durasi yang kaku.
 
-## Menyatakan pendapat dan perasaan
-
-| Inggris | Arti | Nuansa |
-|---|---|---|
-| I reckon | Menurut saya | Kasual, khas Inggris/Britania |
-| In my opinion | Menurut pendapat saya | Lebih formal |
-| I'm not sure about that | Saya kurang yakin | Menolak dengan halus |
-| That makes sense | Itu masuk akal | Setuju |
-| I see your point, but… | Saya paham, tapi… | Menolak tanpa menyerang |
-| Fair enough | Wajar / oke lah | Menerima argumen |
-| I'm gutted | Saya kecewa berat | Sangat kasual |
-| I'm over the moon | Saya senang sekali | Sangat kasual |
-
-Untuk percakapan yang lebih panjang dan situasional, ada [kosakata yang sering digunakan dalam percakapan](/blog/kosakata-bahasa-inggris-yang-sering-digunakan-dalam-percakapan).
-
-## Kata kerja yang selalu muncul
-
-Sepuluh verba ini menutupi sebagian besar percakapan harian:
-
-**get** — kata paling fleksibel dalam bahasa Inggris. *Get tired* (lelah), *get better* (membaik), *get it* (mengerti), *get there* (sampai). Jangan terjemahkan sebagai "mendapat" terus-menerus.
-
-**take** — *take a break*, *take a look*, *take time*, *take a seat*.
-
-**make** — *make a decision*, *make sense*, *make a mistake*, *make an effort*.
-
-**have** — *have a look*, *have fun*, *have a chat*, *have to* (harus).
-
-**go** — *go shopping*, *go out*, *go wrong*, *go ahead*.
-
-**come** — *come along*, *come up with*, *come back*.
-
-**put** — *put off* (menunda), *put up with* (menahan), *put on* (memakai).
-
-**turn** — *turn on/off*, *turn up* (datang), *turn out* (ternyata).
-
-**keep** — *keep going*, *keep in touch*, *keep up*.
-
-**run** — *run out of* (kehabisan), *run late* (terlambat), *run into* (bertemu tak sengaja).
-
-Perhatikan pola: hampir semuanya berubah arti saat ditambah partikel. Ini *phrasal verb*, dan inilah yang membuat kosakata Inggris terasa sulit—bukan karena jumlah katanya, tapi karena satu kata punya banyak arti.
-
-## Cara memakai daftar ini dengan benar
-
-Membaca daftar tidak membuat kata masuk ke memori aktif. Yang membuatnya masuk adalah **mengambil kata itu saat berbicara**, bukan saat membaca.
-
-Tiga langkah yang bekerja:
-
-**Pertama, pilih lima kata** dari satu kelompok. Bukan dua puluh. Lima.
-
-**Kedua, tulis satu kalimat sendiri** untuk setiap kata, tentang hidup Anda. Bukan kalimat dari kamus. "I ran out of coffee this morning" akan menempel; "I ran out of sugar" tidak, karena tidak ada yang nyata di dalamnya.
-
-**Ketiga, ucapkan kalimat itu besok.** Kalau tidak diucapkan, kata itu akan hilang dalam tiga hari. Kalau diucapkan, ia mulai berpindah dari "kenal" ke "pakai".
-
-Untuk kata-kata yang lebih spesifik per bidang, lihat [kosakata bahasa Inggris berdasarkan kategori](/blog/kosakata-bahasa-inggris-berdasarkan-kategori-makanan-pekerjaan-perjalanan-dan-la).
-
-## Kesimpulan
-
-Kosakata sehari-hari bukan soal jumlah, tapi soal frekuensi pakai. Tiga ratus kata yang benar-benar Anda gunakan lebih berharga daripada tiga ribu kata yang hanya Anda kenali. Mulai dari sapaan dan kata kerja serbaguna seperti *get*, *take*, *make*—ketiganya saja sudah membuka sebagian besar percakapan. Untuk pemula yang ingin urutan belajar yang lebih terstruktur, ada [panduan lengkap kosakata bahasa Inggris untuk pemula](/blog/panduan-lengkap-kosakata-bahasa-inggris-untuk-pemula).
+Ceritakan targetmu lewat WhatsApp 0822-3105-0500 atau isi formulir di [halaman pendaftaran English Booster](https://kampunginggrisbooster.com/pendaftaran). Selamat berlibur, dan selamat menambah kosakata baru!

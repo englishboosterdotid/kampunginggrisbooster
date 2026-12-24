@@ -41,29 +41,29 @@ export const testimonials = [
   },
 ];
 export const features = [
-  { icon: 'users', title: 'Kelas kecil yang benar-benar bicara', body: 'Kelas program utama dibatasi maksimal 8 peserta agar setiap orang mendapat giliran menjawab dan dikoreksi.' },
-  { icon: 'mic', title: 'Mock interview awal–akhir', body: 'Progres tidak hanya dirasakan. Rekaman awal dan akhir dibandingkan dengan rubrik speaking.' },
-  { icon: 'book', title: 'CV bahasa Inggris', body: 'Pengalaman peserta disusun menjadi CV yang ringkas, jujur, dan siap dibahas saat interview.' },
-  { icon: 'shield', title: 'Tanpa janji pihak ketiga', body: 'Kami menyiapkan kemampuan dan berkas. Keputusan perusahaan, ballot, visa, dan tes resmi tidak kami janjikan.' },
+  { icon: 'users', title: 'Kelas maksimal 8 peserta', body: 'Setiap peserta dapat giliran menjawab dan koreksi langsung di tiap pertemuan.' },
+  { icon: 'mic', title: 'Mock interview awal–akhir', body: 'Rekaman mock interview awal dan akhir dibandingkan dengan rubrik speaking, jadi progresmu terlihat jelas.' },
+  { icon: 'book', title: 'CV bahasa Inggris', body: 'Pengalamanmu disusun jadi CV bahasa Inggris yang ringkas dan siap kamu jelaskan saat interview.' },
+  { icon: 'shield', title: 'Tidak ada janji diterima kerja', body: 'Kami bantu persiapanmu: speaking, skor, CV, dan dokumen. Keputusan perusahaan, ballot, visa, dan tes resmi ada di pihak masing-masing.' },
   { icon: 'award', title: 'Laporan progres', body: 'Peserta menerima catatan kekuatan, kelemahan, dan latihan berikutnya setelah evaluasi.' },
-  { icon: 'globe', title: 'Online/hybrid dan Pare', body: 'Format dipilih mengikuti program dan jadwal cohort yang dikonfirmasi admin.' },
+  { icon: 'globe', title: 'Online atau datang ke Pare', body: 'Program individu tersedia online dan offline di Kampung Inggris, Pare. Jadwal kelas dikonfirmasi admin sebelum kamu membayar.' },
 ];
 export const steps = [
-  { step: '01', title: 'Cek Level', body: 'Ceritakan target dan tenggatmu. Admin membantu memetakan level awal dan program yang masuk akal.' },
+  { step: '01', title: 'Cek Level', body: 'Ceritakan target dan tenggatmu lewat WhatsApp. Admin memetakan level awalmu dan menyarankan program yang sesuai.' },
   { step: '02', title: 'Pilih program', body: 'Speaking kerja, WHV-Ready, rombongan sekolah, atau sprint skor karier.' },
   { step: '03', title: 'Latihan terarah', body: 'Kelas kecil, tugas speaking, mock interview, dan koreksi pada kelemahan utama.' },
-  { step: '04', title: 'Bukti proses', body: 'Rekaman awal–akhir, rubrik, CV, atau laporan diagnosis sesuai program.' },
+  { step: '04', title: 'Lihat progresmu', body: 'Rekaman awal–akhir, rubrik, CV, atau laporan diagnosis sesuai program.' },
 ];
 export const faqs = [
   { q: 'Program apa yang menjadi fokus English Booster Pare?', a: 'Program utama kami Speaking for Work & Interview dan WHV-Ready. Rombongan sekolah melayani kebutuhan kelompok, sedangkan Skor Karier TOEIC/TOEFL adalah sprint pendukung untuk tenggat seleksi.' },
-  { q: 'Apakah harga di website sudah final?', a: 'Harga kelas reguler dan private adalah harga tunggal per peserta untuk jumlah pertemuan dan mode (online/offline) yang dipilih. Semua program mendapat sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan. Semua program offline sudah termasuk camp dan merchandise kaos, tote bag, dan gantungan kunci; program online tidak termasuk camp dan merchandise fisik. Makan peserta individu hanya by request dengan biaya dan ketentuan yang dikonfirmasi tertulis, sedangkan transport belum termasuk. Kelas online termasuk modul dan rekaman sesuai ketentuan program. English Camp rombongan 2 minggu berharga per siswa menurut tier Standard, VIP, atau VVIP dan menyesuaikan request serta jumlah peserta; Career English Day adalah harga mulai per rombongan. Harga final rombongan ditulis dalam proposal dan tidak melalui checkout. Jadwal dan fasilitas termasuk dikonfirmasi tertulis sebelum pembayaran.' },
+  { q: 'Apakah harga di website sudah final?', a: 'Harga kelas reguler dan private sudah tetap per peserta, sesuai jumlah pertemuan dan mode (online/offline) yang dipilih. Semua program mendapat sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan. Semua program offline sudah termasuk camp dan merchandise kaos, tote bag, dan gantungan kunci; program online tidak termasuk camp dan merchandise fisik. Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis, sedangkan transport belum termasuk. Kelas online termasuk modul dan rekaman sesuai ketentuan program. English Camp rombongan 2 minggu berharga per siswa menurut tier Standard, VIP, atau VVIP dan menyesuaikan permintaan dan jumlah peserta; Career English Day adalah harga mulai per rombongan. Harga final rombongan ditulis dalam proposal dan tidak melalui checkout. Jadwal dan fasilitas termasuk dikonfirmasi tertulis sebelum pembayaran.' },
   { q: 'Apakah ada kelas private?', a: 'Ada. Private 60 menit/sesi untuk 1 peserta dengan jadwal fleksibel mengikuti kesepakatan, tersedia online dan offline untuk Foundation, Speaking, WHV-Ready, dan Skor Karier. Private membantu persiapan terarah, tetapi tidak menjanjikan skor, kelulusan interview, visa, atau pekerjaan.' },
   { q: 'Apakah ada jaminan diterima kerja atau lolos WHV?', a: 'Tidak. Kami membantu persiapan speaking, skor, CV, dan checklist. Keputusan perusahaan, ballot, visa, dan penyelenggara tes resmi berada di luar kewenangan kami.' },
   { q: 'Apa itu English Booster Test?', a: 'Produk simulasi/diagnosis TOEFL, TOEIC, dan IELTS yang sedang disiapkan di englishbooster.id. Hasilnya berupa prediction dan diagnosis, bukan skor resmi.' },
-  { q: 'Saya ingin kerja hospitality atau kapal pesiar. Ke mana?', a: 'Arahkan ke SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar di sail.englishbooster.id atau WhatsApp 082231050400. English Booster Pare tidak menjual program kapal pesiar sebagai program root.' },
+  { q: 'Saya ingin kerja hospitality atau kapal pesiar. Ke mana?', a: 'Program hospitality dan kapal pesiar ada di SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar: sail.englishbooster.id atau WhatsApp 082231050400.' },
   { q: 'Apakah merchandise termasuk biaya program?', a: 'Ya, untuk program offline individu English Booster: peserta mendapat kaos, tote bag, dan gantungan kunci. English Camp rombongan juga mendapat notebook. Program online tidak termasuk merchandise fisik.' },
   { q: 'Apakah semua program mendapat sertifikat?', a: 'Ya. Semua program English Booster, online maupun offline, mendapat sertifikat setelah peserta menyelesaikan program dan penilaian sesuai ketentuan.' },
-  { q: 'Apakah camp dan makan termasuk?', a: 'Camp sudah termasuk untuk program offline reguler dan private. English Camp rombongan 2 minggu termasuk camp English area, Wi-Fi, modul, merchandise, outing standard, kelas pendamping gratis, makan 3×, tea break 2×, dan laundry, dengan 5 kelas per hari atau sesuai request (Senin–Kamis belajar, Jumat exam). Makan peserta individu hanya by request dengan biaya dan ketentuan tertulis. Transport belum termasuk.' },
+  { q: 'Apakah camp dan makan termasuk?', a: 'Camp sudah termasuk untuk program offline reguler dan private. English Camp rombongan 2 minggu termasuk camp English area, Wi-Fi, modul, merchandise, outing standard, kelas pendamping gratis, makan 3×, tea break 2×, dan laundry, dengan 5 kelas per hari atau sesuai permintaan sekolah (Senin–Kamis belajar, Jumat exam). Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan tertulis. Transport belum termasuk.' },
 ];
 export const merchandise = [
   { name: 'Kaos English Booster', image: '/images/merchandise/kaos-english-booster.webp', alt: 'Kaos navy merchandise English Booster dengan logo merah dan putih' },

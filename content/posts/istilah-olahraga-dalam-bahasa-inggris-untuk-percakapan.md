@@ -6,7 +6,8 @@ excerpt: Pelajari istilah olahraga dalam bahasa Inggris untuk percakapan sehari-
 seo_title: Istilah Olahraga Bahasa Inggris
 seo_description: Pelajari istilah olahraga dalam bahasa Inggris untuk percakapan sehari-hari dengan contoh dan tips praktis
 ---
-Olahraga adalah salah satu aspek penting dalam kehidupan sehari-hari, tidak hanya untuk kesehatan fisik tetapi juga untuk membangun hubungan sosial dan mental. Ketika berbicara tentang olahraga dalam bahasa Inggris, kamu perlu memahami berbagai istilah yang terkait dengan berbagai jenis olahraga, peralatan, dan aktivitas.
+
+Olahraga baik untuk kesehatan fisik, dan sering jadi cara paling gampang mengobrol dengan orang baru. Ketika berbicara tentang olahraga dalam bahasa Inggris, kamu perlu memahami berbagai istilah yang terkait dengan berbagai jenis olahraga, peralatan, dan aktivitas.
 
 ## Mengenal Istilah Olahraga
 
@@ -17,17 +18,17 @@ Mengenal istilah olahraga dalam bahasa Inggris bisa dimulai dengan mempelajari n
 - Tennis
 - Swimming
 
-> "Olahraga adalah cara terbaik untuk meningkatkan kesehatan dan membangun hubungan sosial."
+> Istilah olahraga paling cepat menempel kalau langsung dipakai saat main atau nonton bareng, bukan dihafal dari daftar.
 
 ## Istilah Peralatan Olahraga
 
 Istilah peralatan olahraga juga sangat penting untuk dipahami. Contohnya, jika kamu ingin bermain sepak bola, kamu perlu tahu istilah-istilah seperti cleats (sepatu sepak bola), shin guards (pelindung betis), dan jersey (kaos olahraga). Dengan memahami istilah-istilah ini, kamu bisa berkomunikasi lebih efektif dengan teman-teman atau lawan mainmu.
 
-Istilah peralatan olahraga tidak hanya terbatas pada sepak bola, tetapi juga mencakup berbagai jenis olahraga lainnya. Misalnya, dalam bola basket, kamu perlu tahu istilah-istilah seperti hoop (ring basket), backboard (papan belakang), dan court (lapangan basket).
+Istilah peralatan olahraga ada di semua cabang, bukan cuma sepak bola. Misalnya, dalam bola basket, kamu perlu tahu istilah-istilah seperti hoop (ring basket), backboard (papan belakang), dan court (lapangan basket).
 
 ## Tips Praktis Belajar Istilah Olahraga
 
-Belajar istilah olahraga dalam bahasa Inggris bisa menjadi lebih menyenangkan dan efektif dengan beberapa tips praktis. Pertama, kamu bisa mulai dengan mempelajari istilah-istilah dasar yang terkait dengan olahraga favoritmu. Kedua, kamu bisa mencari contoh kalimat yang menggunakan istilah-istilah tersebut, sehingga kamu bisa memahami konteks penggunaannya.
+Cara paling gampang: mulai dari olahraga favoritmu, pelajari istilah dasarnya, lalu cari contoh kalimatnya supaya kamu tahu istilah itu dipakai dalam situasi apa.
 
 - Pelajari istilah dasar
 - Cari contoh kalimat

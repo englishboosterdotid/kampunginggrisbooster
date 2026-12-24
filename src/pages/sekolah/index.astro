@@ -21,10 +21,14 @@ const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english
 >
   <PageHero
     eyebrow="Untuk rombongan"
-    title="English Camp rombongan 2 minggu, proposal tertulis"
-    description="Pilih Camp Standard, VIP, atau VVIP per siswa. Harga menyesuaikan request dan jumlah peserta, lalu dikunci dalam proposal sebelum sekolah membayar. Transport belum termasuk."
+    title="English Camp 2 minggu untuk rombongan sekolah"
+    description="Siswa belajar 5 kelas per hari, makan 3×, dan tinggal di camp English area. Pilih Standard, VIP, atau VVIP per siswa; harga finalnya kami tulis di proposal sebelum sekolah membayar. Transport belum termasuk."
     crumbs={[{ name: 'Untuk Sekolah', path: '/sekolah' }]}
-  />
+  >
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <a href={waLink('[EB-B] Halo English Booster, kami ingin meminta proposal English Camp rombongan 2 minggu. Sekolah: ... Jumlah siswa: ... Tanggal: ... Pilihan tier: Standard/VIP/VVIP ...')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17} />Minta Proposal via WhatsApp</a>
+    </div>
+  </PageHero>
 
   <section class="container-x py-16">
     <div class="grid gap-5 lg:grid-cols-3">
@@ -43,7 +47,7 @@ const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english
             <p class="mt-4 text-sm font-bold text-navy-800">{tier.room}</p>
             <p class="mt-1.5 text-sm leading-relaxed text-muted">{tier.facilities}.</p>
             <p class="mt-3 text-sm leading-relaxed text-muted">
-              Fasilitas bersama camp tetap termasuk; lihat rincian di bawah.
+              Fasilitas bersama untuk semua tier ada di rincian di bawah.
             </p>
           </article>
         );
@@ -64,8 +68,8 @@ const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english
           Mulai {formatPrice(career.price)} per rombongan · min. 50 peserta
         </p>
         <p class="mt-2 text-sm leading-relaxed text-muted">
-          Sesi pengenalan speaking untuk kerja dan interview bagi siswa yang mulai memikirkan
-          kuliah, magang, atau pekerjaan. Rundown dan harga final melalui proposal.
+          Sesi latihan speaking untuk kerja dan interview bagi siswa yang akan kuliah, magang, atau
+          bekerja. Rundown dan harga final kami tulis di proposal.
         </p>
       </article>
 
@@ -90,8 +94,9 @@ const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english
       <div>
         <h2 class="text-2xl font-extrabold">Minta proposal</h2>
         <p class="mt-2 text-sm text-white/65">
-          Kirim nama sekolah, jenjang/jurusan, jumlah siswa, tanggal, pilihan tier, dan request
-          khusus. Rombongan tidak melalui checkout; harga final tertulis di proposal.
+          Chat WhatsApp dan kirim nama sekolah, jenjang/jurusan, jumlah siswa, tanggal, pilihan tier,
+          dan permintaan khusus. Kami balas dengan proposal berisi rundown dan harga final;
+          rombongan tidak melalui checkout.
         </p>
       </div>
       <div class="flex flex-wrap gap-3">

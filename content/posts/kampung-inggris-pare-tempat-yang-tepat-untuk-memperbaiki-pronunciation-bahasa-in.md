@@ -43,7 +43,7 @@ Langkahnya:
 
 **Dua, dengarkan sekali tanpa berbicara.** Pahami isinya.
 
-**Tiga, ucapkan bersamaan dengan audio.** Tirukan irama, tekanan, dan jedanya—bukan hanya katanya. Kalau Anda tertinggal, mundurkan dan ulangi.
+**Tiga, ucapkan bersamaan dengan audio.** Tirukan irama, tekanan, dan jedanya juga, jangan cuma katanya. Kalau Anda tertinggal, mundurkan dan ulangi.
 
 **Empat, rekam diri Anda** dan bandingkan dengan aslinya. Ini bagian yang paling tidak nyaman dan paling berguna.
 

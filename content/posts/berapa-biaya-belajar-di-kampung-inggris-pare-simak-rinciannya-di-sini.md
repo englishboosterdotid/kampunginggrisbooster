@@ -87,6 +87,10 @@ Untuk membandingkan pilihan lembaga, ada panduan [cara memilih kursus di Kampung
 
 ## Kesimpulan
 
-Biaya belajar di Pare bukan satu angka, melainkan jumlah dari kursus, akomodasi, makan, transportasi, dan pos-pos kecil yang sering luput. Yang membuat anggaran meleset biasanya bukan biaya kursusnya, tapi makan dan uang saku yang tidak dihitung serius.
+Biaya belajar di Pare adalah gabungan beberapa pos: kursus, akomodasi, makan, transportasi, dan pos kecil yang sering luput. Yang membuat anggaran meleset biasanya bukan biaya kursusnya, tapi makan dan uang saku yang tidak dihitung serius.
 
 Mintalah rincian tertulis dari lembaga yang Anda pertimbangkan—apa yang termasuk dan apa yang tidak. Lembaga yang transparan soal ini biasanya juga transparan soal hal lain.
+
+## Mau rincian untuk programmu?
+
+Sebutkan targetmu (speaking kerja, interview, TOEFL/TOEIC, atau rombongan), pilihan online/offline, dan perkiraan mulai kapan. [Chat admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20mau%20tanya%20rincian%20biaya.%20Target%20saya%20...%2C%20saya%20pilih%20online/offline%2C%20rencana%20mulai%20...) — admin bantu hitungkan pos yang termasuk dan yang belum, supaya tidak ada biaya kaget. Bertanya dulu tidak wajib daftar.

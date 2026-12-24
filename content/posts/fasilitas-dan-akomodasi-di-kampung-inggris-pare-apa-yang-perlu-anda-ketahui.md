@@ -59,7 +59,7 @@ Satu catatan: harga sering berbeda antara musim ramai dan musim sepi. Libur seko
 
 Ini faktor yang paling menentukan pengalaman Anda, dan paling sering diabaikan.
 
-Teman sekamar yang serius belajar akan menarik Anda naik. Teman sekamar yang datang untuk bersenang-senang akan menarik Anda turun. Anda tidak selalu bisa memilih, tetapi Anda bisa memengaruhi: tanyakan ke pengelola asrama apakah kamar bisa diisi berdasarkan level atau tujuan, dan jangan ragu meminta pindah kamar kalau situasinya benar-benar tidak kondusif.
+Teman sekamar yang serius belajar akan menarik Anda naik. Teman sekamar yang datang untuk bersenang-senang akan menarik Anda turun. Anda tidak selalu bisa memilih, tetapi Anda bisa memengaruhi: tanyakan ke pengelola asrama apakah kamar bisa diisi berdasarkan level atau tujuan, dan mintalah pindah kamar kalau situasinya benar-benar mengganggu belajar.
 
 Yang perlu dihindari: kamar yang seluruh penghuninya berasal dari daerah atau bahasa yang sama dengan Anda. Dalam situasi itu, aturan bahasa apa pun akan runtuh dalam dua hari.
 
@@ -84,3 +84,7 @@ Yang paling penting: **ukuran kelas**. Kelas dengan 20 orang memberi Anda jauh l
 Untuk membandingkan program dan memilih yang sesuai kebutuhan, ada [mengenal program kursus yang ditawarkan di Kampung Inggris Pare](/blog/mengenal-program-kursus-yang-ditawarkan-di-kampung-inggris-pare) dan [cara memilih kursus di Kampung Inggris Pare](/blog/cara-memilih-kursus-di-kampung-inggris-pare-yang-tepat-sesuai-kebutuhan-anda).
 
 Kalau Anda baru pertama kali dan belum tahu urutan yang harus dilakukan, mulai dari [panduan lengkap mengenal Kampung Inggris Pare untuk pemula](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).
+
+## Tanyakan yang termasuk, sebelum bayar
+
+Untuk program offline English Booster, tanyakan rincian camp, jadwal, dan fasilitas yang termasuk secara tertulis ke [admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20mau%20tanya%20program%20offline%2C%20camp%2C%20dan%20fasilitas%20yang%20termasuk.%20Rencana%20mulai%20saya%20...). Jadi kamu bisa bandingkan dengan opsi kos/asrama lain tanpa menebak.

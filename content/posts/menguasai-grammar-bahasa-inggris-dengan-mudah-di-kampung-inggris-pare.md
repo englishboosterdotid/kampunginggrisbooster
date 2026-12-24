@@ -43,7 +43,7 @@ Grammar yang dipelajari hanya dengan membaca dan mengerjakan soal akan tetap pas
 
 Sebaliknya, ketika Anda berbicara dan langsung dikoreksi, otak Anda menerima umpan balik di saat yang tepat—ketika kesalahannya baru saja terjadi. Umpan balik seperti ini jauh lebih efektif daripada mengerjakan 50 soal.
 
-Di Pare, inilah keunggulan utamanya: koreksi terjadi sepanjang hari, bukan hanya di kelas. Teman sekamar mengoreksi, pengajar mengoreksi, bahkan percakapan di warung menjadi latihan. Untuk gambaran tentang lingkungan ini, lihat [bergabung dengan komunitas Kampung Inggris Pare](/blog/bergabung-dengan-komunitas-kampung-inggris-pare-praktik-bahasa-inggris-setiap-ha).
+Di Pare, inilah keunggulan utamanya: koreksi terjadi sepanjang hari, jauh di luar jam kelas. Teman sekamar mengoreksi, pengajar mengoreksi, bahkan percakapan di warung menjadi latihan. Untuk gambaran tentang lingkungan ini, lihat [bergabung dengan komunitas Kampung Inggris Pare](/blog/bergabung-dengan-komunitas-kampung-inggris-pare-praktik-bahasa-inggris-setiap-ha).
 
 ## Tiga kesalahan yang membuat progres macet
 
@@ -59,7 +59,7 @@ Di Pare, inilah keunggulan utamanya: koreksi terjadi sepanjang hari, bukan hanya
 
 **Menulis jurnal harian.** Tiga kalimat setiap hari tentang apa yang Anda lakukan. Sederhana, tetapi memaksa Anda memakai berbagai bentuk secara aktif.
 
-**Membaca dengan sadar struktur.** Saat membaca bahasa Inggris, perhatikan bukan hanya artinya, tetapi mengapa penulis memilih bentuk tertentu. Ini membangun intuisi.
+**Membaca dengan sadar struktur.** Saat membaca bahasa Inggris, perhatikan artinya, lalu tanya kenapa penulis memilih bentuk itu. Ini membangun intuisi.
 
 **Merekam diri sendiri.** Rekam Anda berbicara satu menit, dengarkan, catat kesalahannya. Ini terasa tidak nyaman, tetapi sangat efektif karena Anda mendengar kesalahan yang biasanya tidak Anda sadari.
 

@@ -19,7 +19,7 @@ Jawaban yang jujur: durasi bergantung pada **jarak antara titik awal dan target 
 
 **Target.** Bukan "ingin lancar", tetapi situasi konkret: wawancara kerja, presentasi, skor IELTS tertentu, atau obrolan sehari-hari.
 
-**Intensitas.** Berapa jam sehari Anda benar-benar memakai bahasa Inggris—bukan hanya berada di kelas.
+**Intensitas.** Berapa jam sehari Anda benar-benar memakai bahasa Inggris, di luar jam duduk di kelas.
 
 Dari tiga variabel itu, durasi bisa diperkirakan. Tanpa ketiganya, angka apa pun hanya tebakan.
 
@@ -28,10 +28,10 @@ Dari tiga variabel itu, durasi bisa diperkirakan. Tanpa ketiganya, angka apa pun
 Ini rentang kasar dari pengalaman, bukan janji:
 
 **Dari pasif ke berani berbicara — 3 sampai 4 minggu.**
-Cocok untuk Anda yang bisa membaca bahasa Inggris tetapi membeku saat harus bicara. Yang dibangun di sini bukan kosakata baru, melainkan keberanian dan otomatisasi. Ini perubahan yang paling cepat terjadi.
+Cocok untuk Anda yang bisa membaca bahasa Inggris tetapi membeku saat harus bicara. Yang dibangun di tahap ini adalah keberanian bicara dan otomatisasi kalimat yang sudah Anda tahu. Perubahan ini biasanya terasa lebih dulu daripada tambahan kosakata.
 
 **Dari berani bicara ke lancar untuk kerja — 6 sampai 8 minggu.**
-Butuh kosakata bidang, struktur kalimat yang lebih panjang, dan kemampuan bertahan dalam percakapan profesional. Jauh lebih lama karena yang dilatih bukan lagi keberanian, melainkan presisi.
+Butuh kosakata bidang, struktur kalimat yang lebih panjang, dan kemampuan bertahan dalam percakapan profesional. Jauh lebih lama, karena latihannya bergeser dari keberanian ke presisi.
 
 **Persiapan ujian dengan target skor — 8 sampai 12 minggu.**
 Sangat bervariasi. Kalau jarak skor Anda 0,5 band, empat minggu cukup. Kalau 2 band, siapkan tiga bulan atau lebih. Untuk gambaran ujiannya, ada [panduan IELTS untuk pemula](/blog/panduan-ielts-untuk-pemula).
@@ -55,7 +55,7 @@ Beberapa sinyal yang jelas:
 
 **Anda masih menerjemahkan dalam kepala.** Kalau setiap kalimat masih melewati bahasa Indonesia dulu, otomatisasi belum terbentuk. Ini butuh waktu lebih, bukan kelas lebih.
 
-**Anda menghindari situasi berbicara.** Kalau Anda memilih diam saat ada kesempatan mengobrol, masalahnya bukan durasi kursus melainkan keberanian—dan itu hanya berubah dengan praktik, bukan dengan menambah jam kelas.
+**Anda menghindari situasi berbicara.** Kalau Anda memilih diam saat ada kesempatan mengobrol, masalahnya ada di keberanian, dan itu berubah lewat praktik bicara, bukan lewat menambah jam kelas.
 
 ## Tanda Anda sudah cukup (untuk sekarang)
 
@@ -65,7 +65,7 @@ Beberapa sinyal yang jelas:
 
 **Anda tahu apa yang harus diperbaiki selanjutnya.** Ini yang paling penting. Kalau Anda sudah bisa mendengar kesalahan sendiri, Anda tidak lagi butuh pengajar untuk menunjukkannya—Anda butuh waktu dan praktik.
 
-Titik berhenti yang sehat bukan "sudah sempurna", melainkan "sudah bisa melanjutkan sendiri".
+Titik berhenti yang sehat adalah saat Anda sudah bisa melanjutkan belajar sendiri, jauh sebelum sempurna.
 
 ## Kombinasi durasi yang sering lebih efektif
 
@@ -90,3 +90,7 @@ Peserta yang mengambil program sebulan tetapi hanya memakai bahasa Inggris di da
 Durasi membeli kesempatan. Praktik yang mengubahnya menjadi kemampuan. Untuk sisi praktik sosialnya, ada [bergabung dengan komunitas Kampung Inggris Pare](/blog/bergabung-dengan-komunitas-kampung-inggris-pare-praktik-bahasa-inggris-setiap-ha).
 
 Dan untuk menghitung total biaya sesuai durasi pilihan Anda, ada [berapa biaya belajar di Kampung Inggris Pare](/blog/berapa-biaya-belajar-di-kampung-inggris-pare-simak-rinciannya-di-sini).
+
+## Belum yakin butuh berapa lama?
+
+Ceritakan titik awal dan targetmu, misalnya "paham bacaan tapi beku saat interview, tesnya dua bulan lagi". [Chat admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20mau%20tanya%20durasi%20kursus%20yang%20masuk%20akal.%20Kondisi%20saya%20sekarang%20...%2C%20target%20saya%20...) — admin bantu petakan durasi dan formatnya. Bertanya dulu tidak wajib daftar.

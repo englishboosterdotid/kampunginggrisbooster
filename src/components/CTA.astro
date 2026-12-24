@@ -15,8 +15,8 @@ export interface Props {
 }
 
 const {
-  title = 'Berani bicara. Siap interview. Skor aman.',
-  description = 'Ceritakan target dan tenggatmu. Admin membantu memilih jalur yang masuk akal sebelum kamu membayar.',
+  title = 'Masih ragu program mana yang cocok?',
+  description = 'Ceritakan target dan tenggatmu lewat WhatsApp. Admin akan menjelaskan pilihan program, jadwal, dan biayanya. Bertanya dulu tidak wajib daftar.',
   primaryLabel = 'Konsultasi via WhatsApp',
   primaryHref,
   secondaryLabel = 'Lihat Semua Program',
@@ -66,9 +66,9 @@ const href = whatsapp ? waLink(message) : (primaryHref ?? '/pendaftaran');
       </div>
 
       <p class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/50">
-        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Kode jalur tercatat</span>
-        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Harga tertulis</span>
-        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Tanpa janji pihak ketiga</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Harga tertulis sebelum bayar</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Jadwal dikonfirmasi admin</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="check-circle" size={13} class="text-crimson-400" /> Tanpa janji diterima kerja atau lolos visa</span>
       </p>
     </div>
   </div>

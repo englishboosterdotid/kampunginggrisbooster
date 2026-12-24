@@ -195,7 +195,7 @@ const schema = [
         <!-- Curriculum -->
         <h2 class="mt-14 text-xl font-extrabold text-navy-900 sm:text-2xl">Rincian kurikulum</h2>
         <p class="mt-2 text-sm text-muted">
-          Struktur materi disusun bertahap — setiap pekan punya fokus yang jelas.
+          Materi dibagi per tahap, dari yang paling dasar sampai simulasi akhir.
         </p>
 
         <ol class="relative mt-8">
@@ -221,7 +221,7 @@ const schema = [
               <Icon name="award" size={21} />
             </span>
             <div>
-              <h2 class="text-base font-extrabold text-navy-900">Target capaian</h2>
+              <h2 class="text-base font-extrabold text-navy-900">Setelah program selesai</h2>
               <p class="mt-1.5 text-sm leading-relaxed text-navy-800">{program.outcome}</p>
             </div>
           </div>
@@ -293,7 +293,7 @@ const schema = [
   <h2 class="text-xl font-extrabold text-navy-900 sm:text-2xl">Biaya {program.name}</h2>
   <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
     {rombongan.length
-      ? 'English Camp rombongan 2 minggu dihitung per siswa dengan pilihan Standard, VIP, dan VVIP. Harga menyesuaikan request dan jumlah peserta, lalu dikunci dalam proposal. Career English Day tetap tersedia mulai per rombongan. Transport belum termasuk.'
+      ? 'English Camp rombongan 2 minggu dihitung per siswa dengan pilihan Standard, VIP, dan VVIP. Harga menyesuaikan permintaan dan jumlah peserta, lalu ditulis sebagai harga final dalam proposal. Career English Day tetap tersedia mulai per rombongan. Transport belum termasuk.'
       : 'Online dan offline ditampilkan terpisah. Setiap paket mempunyai harga tunggal untuk jumlah pertemuan/sesi yang tertulis, bukan rentang harga.'}
   </p>
   <div class="mt-6 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
@@ -307,7 +307,7 @@ const schema = [
       <div class="flex items-end justify-between gap-6">
         <div>
           <span class="eyebrow">Program Lain</span>
-          <h2 class="mt-3 text-2xl font-extrabold text-navy-900 sm:text-3xl">Mungkin ini juga cocok</h2>
+          <h2 class="mt-3 text-2xl font-extrabold text-navy-900 sm:text-3xl">Program lain di English Booster</h2>
         </div>
         <a href="/program" class="hidden shrink-0 text-sm font-bold text-brand-600 hover:text-brand-700 sm:inline-flex sm:items-center sm:gap-1">
           Semua program

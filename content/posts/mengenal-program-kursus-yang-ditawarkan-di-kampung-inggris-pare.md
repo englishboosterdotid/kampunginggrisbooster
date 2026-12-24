@@ -45,7 +45,7 @@ Kesalahan umum: orang mengira program speaking akan menaikkan skor TOEFL. Tidak.
 
 ## Program intensif
 
-Kata "intensif" tidak menunjuk materi tertentu, melainkan **jumlah jam**. Program intensif biasanya berisi kelas pagi, sore, dan malam.
+Kata "intensif" menunjuk **jumlah jam**, bukan materi tertentu. Program intensif biasanya berisi kelas pagi, sore, dan malam.
 
 Karena namanya hanya menunjuk intensitas, isinya bisa program percakapan, grammar, atau campuran. Jadi selalu tanyakan: intensif dalam hal apa?
 
@@ -89,6 +89,11 @@ Jawaban atas empat pertanyaan ini lebih menentukan hasil Anda daripada nama prog
 Program di Pare pada dasarnya ada empat jenis: percakapan, grammar, persiapan tes, dan program khusus—dengan "intensif" sebagai penanda jumlah jam, bukan materi. Salah memilih jenis adalah pemborosan terbesar, lebih besar daripada selisih biaya antarprogram.
 
 Tentukan dulu bukti keberhasilan yang Anda kejar, lalu pilih jenis program yang mengukur hal itu. Kalau masih ragu soal tempatnya, ada [panduan lengkap mengenal Kampung Inggris Pare](/blog/panduan-lengkap-mengenal-kampung-inggris-pare-untuk-pemula).
+
+
+## Masih bingung pilih program?
+
+Sebutkan kebutuhanmu dalam satu kalimat — kerja, interview, skor tes, atau rombongan sekolah — lewat [WhatsApp admin English Booster](https://wa.me/6282231050500?text=Halo%20admin%20English%20Booster%2C%20saya%20bingung%20pilih%20program.%20Kebutuhan%20saya%20...). Admin bantu arahkan ke program yang relevan, bukan yang paling mahal.
 
 ## Bacaan lanjutan
 

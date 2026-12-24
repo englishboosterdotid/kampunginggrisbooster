@@ -42,7 +42,7 @@ const isActive = (href: string) => href === '/' ? currentPath === '/' : currentP
       </button>
     </div>
   </div>
-  <div id="mobile-menu" class="eb-mobile-panel hidden max-h-[calc(100vh-72px)] overflow-y-auto border-t border-line bg-white xl:hidden">
+  <div id="mobile-menu" class="eb-mobile-panel absolute inset-x-0 top-full hidden border-t border-line bg-white shadow-lift xl:hidden">
     <nav class="container-x flex flex-col gap-1 py-4" aria-label="Navigasi seluler">
       {navigation.map((item) => item.children ? (
         <details class="rounded-xl border border-line/70 px-3 py-1">
@@ -64,9 +64,11 @@ const isActive = (href: string) => href === '/' ? currentPath === '/' : currentP
   const openIcon=toggle?.querySelector<HTMLElement>('.menu-open-icon'); const closeIcon=toggle?.querySelector<HTMLElement>('.menu-close-icon');
   const onScroll=()=>{const s=window.scrollY>12; header?.classList.toggle('is-scrolled',s); header?.classList.toggle('theme-dark',!!header?.classList.contains('is-overlay')&&!s);};
   onScroll(); window.addEventListener('scroll',onScroll,{passive:true});
-  const setMenu=(open:boolean)=>{toggle?.setAttribute('aria-expanded',String(open)); toggle?.setAttribute('aria-label',open?'Tutup menu':'Buka menu'); panel?.classList.toggle('hidden',!open); openIcon?.classList.toggle('hidden',open); closeIcon?.classList.toggle('hidden',!open); document.body.style.overflow=open?'hidden':'';};
-  toggle?.addEventListener('click',()=>setMenu(toggle.getAttribute('aria-expanded')!=='true'));
+  const isOpen=()=>toggle?.getAttribute('aria-expanded')==='true';
+  const setMenu=(open:boolean)=>{toggle?.setAttribute('aria-expanded',String(open)); toggle?.setAttribute('aria-label',open?'Tutup menu':'Buka menu'); panel?.classList.toggle('hidden',!open); openIcon?.classList.toggle('hidden',open); closeIcon?.classList.toggle('hidden',!open); document.body.classList.toggle('eb-nav-open',open);};
+  toggle?.addEventListener('click',()=>setMenu(!isOpen()));
   panel?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
-  window.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+  document.addEventListener('click',e=>{if(!isOpen())return; const t=e.target as Node; if(panel?.contains(t)||toggle?.contains(t))return; setMenu(false);});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){setMenu(false); toggle?.focus();}});
   window.addEventListener('resize',()=>{if(window.innerWidth>=1280)setMenu(false)});
 </script>

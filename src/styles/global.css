@@ -528,3 +528,18 @@
     background: var(--color-brand-50);
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
   }
+
+/* Nav mobile 2026-12-25: panel di dalam header fixed (selalu di viewport
+   setelah scroll), scroll internal, tanpa kunci overflow body yang bisa
+   menggeser posisi scroll di HP. Float WA/back-to-top disembunyikan
+   selama menu terbuka agar tidak menutupi CTA panel. */
+.eb-mobile-panel {
+  max-height: calc(100vh - 72px);
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body.eb-nav-open .eb-float-stack { display: none !important; }

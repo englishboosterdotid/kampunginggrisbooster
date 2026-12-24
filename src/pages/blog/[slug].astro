@@ -99,7 +99,7 @@ const schema = post
   description={post.seo_description || post.excerpt}
   path={`/blog/${post.slug}`}
   image={shareImage || undefined}
-  imageAlt={post.cover_alt || post.title}
+  imageAlt={post.cover_alt || `Thumbnail artikel ${post.title}`}
   type="article"
   publishedTime={publishedISO}
   modifiedTime={updatedISO}
@@ -178,7 +178,7 @@ const schema = post
         <figure class="mx-auto max-w-4xl overflow-hidden rounded-2xl border border-line shadow-lift">
           <img
             src={cover}
-            alt={post.cover_alt || post.title}
+            alt={post.cover_alt || `Cover artikel ${post.title}`}
             width="1200"
             height="630"
             fetchpriority="high"

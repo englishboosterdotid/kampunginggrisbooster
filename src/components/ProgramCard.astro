@@ -40,7 +40,7 @@ const c = tone[program.color];
     </span>
   )}
 
-  <img src={program.image} alt="" loading="lazy" class="-mx-6 -mt-6 mb-6 aspect-[16/9] w-[calc(100%+3rem)] max-w-none object-cover sm:-mx-7 sm:-mt-7 sm:w-[calc(100%+3.5rem)]" />
+  <img src={program.image} alt={program.imageAlt} loading="lazy" class="-mx-6 -mt-6 mb-6 aspect-[16/9] w-[calc(100%+3rem)] max-w-none object-cover sm:-mx-7 sm:-mt-7 sm:w-[calc(100%+3.5rem)]" />
   <p class="mb-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-600">{program.track} · {program.focusShare}</p>
   <div class:list={['flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105', c.bg, c.text]}>
     <Icon name={iconMap[program.icon]} size={24} strokeWidth={1.9} />

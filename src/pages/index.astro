@@ -18,7 +18,7 @@ let latestPosts: Awaited<ReturnType<typeof getPublishedPosts>> = [];
 try { latestPosts = await getPublishedPosts(getDb(Astro.locals), 3); } catch { latestPosts = []; }
 const schema = [faqSchema(faqs), breadcrumbSchema([{name:'Beranda',path:'/'}]), ...programs.map(p=>courseSchema({name:p.name,description:p.description,price:p.price,duration:p.duration,level:p.level}))];
 ---
-<BaseLayout title="English Booster Pare — Berani Bicara, Siap Interview, Skor Aman" description={site.description} path="/" schema={schema} image="/images/og-default.jpg" headerOverlay>
+<BaseLayout title="English Booster Pare — Berani Bicara, Siap Interview, Skor Aman" description={site.description} path="/" schema={schema} image="/images/og-default.jpg" imageAlt="English Booster Pare — Berani bicara, siap interview, skor aman" headerOverlay>
   <section class="relative overflow-hidden bg-navy-900 pb-24 pt-[104px]">
     <div class="container-x relative grid items-center gap-14 lg:grid-cols-[1.05fr_.95fr]">
       <div class="max-w-2xl">
@@ -35,7 +35,7 @@ const schema = [faqSchema(faqs), breadcrumbSchema([{name:'Beranda',path:'/'}]), 
         </ul>
       </div>
       <div class="relative overflow-hidden rounded-[2rem] border border-white/12 shadow-2xl">
-        <ResponsiveImage src="/images/hero.jpg" alt="Peserta English Booster berlatih speaking dan interview" sizes="(max-width:1024px) 100vw, 520px" loading="eager" fetchpriority="high" class="aspect-[5/6] w-full object-cover"/>
+        <ResponsiveImage src="/images/hero.jpg" alt="Tutor mendampingi peserta English Booster Pare berlatih speaking untuk interview kerja" sizes="(max-width:1024px) 100vw, 520px" loading="eager" fetchpriority="high" class="aspect-[5/6] w-full object-cover"/>
         <div class="absolute inset-x-4 bottom-4 rounded-2xl bg-navy-950/85 p-5 text-white backdrop-blur">
           <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-400">Bukti proses, bukan janji kosong</p>
           <p class="mt-2 text-sm leading-relaxed text-white/75">Rekaman awal → latihan terarah → mock interview akhir → rubrik + CV.</p>

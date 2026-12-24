@@ -35,7 +35,7 @@ const date = formatDate(post.published_at ?? post.created_at);
     {cover ? (
       <img
         src={cover}
-        alt={post.cover_alt || post.title}
+        alt={post.cover_alt || `Thumbnail artikel ${post.title}`}
         width={featured ? 900 : 640}
         height={featured ? 480 : 400}
         loading={index < 3 ? 'eager' : 'lazy'}

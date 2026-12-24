@@ -22,9 +22,9 @@ export const faqs = [
   { q: 'Apakah merchandise termasuk biaya program?', a: 'Kaos, tote bag, dan gantungan kunci adalah merchandise English Booster. Ketersediaan dan ketentuannya mengikuti program/periode dan dikonfirmasi admin; kami tidak mengklaimnya gratis.' },
 ];
 export const merchandise = [
-  { name: 'Kaos English Booster', image: '/images/merchandise/kaos-english-booster.jpg', alt: 'Kaos navy English Booster' },
-  { name: 'Tote bag English Booster', image: '/images/merchandise/tote-bag-english-booster.jpg', alt: 'Tote bag English Booster' },
-  { name: 'Gantungan kunci English Booster', image: '/images/merchandise/gantungan-kunci-english-booster.jpg', alt: 'Gantungan kunci English Booster' },
+  { name: 'Kaos English Booster', image: '/images/merchandise/kaos-english-booster.jpg', alt: 'Kaos navy merchandise English Booster dengan logo merah dan putih' },
+  { name: 'Tote bag English Booster', image: '/images/merchandise/tote-bag-english-booster.jpg', alt: 'Tote bag merchandise English Booster untuk peserta kursus di Kampung Inggris Pare' },
+  { name: 'Gantungan kunci English Booster', image: '/images/merchandise/gantungan-kunci-english-booster.jpg', alt: 'Gantungan kunci merchandise English Booster berwarna navy dan merah' },
 ];
 export const downloads = [
   { name: 'Flyer English Booster Pare', href: '/downloads/flyer-english-booster-pare.pdf', note: 'PDF 1 halaman' },

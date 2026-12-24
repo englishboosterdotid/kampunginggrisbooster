@@ -8,10 +8,10 @@ import Downloads from '../components/Downloads.astro';
 import { breadcrumbSchema } from '../lib/seo';
 
 const photos = [
-  { src: '/images/gallery-1.jpg', alt: 'Kelas speaking English Booster dengan peserta duduk melingkar', tag: 'Kelas', span: 'col-span-2 row-span-2' },
-  { src: '/images/gallery-2.jpg', alt: 'Peserta berdiskusi kelompok dalam kelas bahasa Inggris', tag: 'Kelas', span: '' },
-  { src: '/images/gallery-4.jpg', alt: 'Tutor mendampingi peserta berlatih berbicara bahasa Inggris', tag: 'Aktivitas', span: '' },
-  { src: '/images/gallery-3.jpg', alt: 'Gedung dan area belajar English Booster di Kampung Inggris Pare', tag: 'Fasilitas', span: 'col-span-2' },
+  { src: '/images/gallery-1.jpg', alt: 'Peserta kelas speaking English Booster berlatih berbicara di depan teman sekelas', tag: 'Kelas', span: 'col-span-2 row-span-2' },
+  { src: '/images/gallery-2.jpg', alt: 'Empat peserta berdiskusi kelompok sambil mencatat materi bahasa Inggris', tag: 'Kelas', span: '' },
+  { src: '/images/gallery-4.jpg', alt: 'Tutor mendampingi peserta English Booster berlatih speaking dan menjawab pertanyaan', tag: 'Aktivitas', span: '' },
+  { src: '/images/gallery-3.jpg', alt: 'Peserta berfoto bersama di depan bangunan area belajar English Booster Pare', tag: 'Fasilitas', span: 'col-span-2' },
 ];
 
 const tags = ['Semua', 'Kelas', 'Aktivitas', 'Fasilitas'];
@@ -23,6 +23,7 @@ const tags = ['Semua', 'Kelas', 'Aktivitas', 'Fasilitas'];
   path="/galeri"
   schema={[breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Galeri', path: '/galeri' }])]}
   image="/images/gallery-1.jpg"
+  imageAlt="Peserta kelas speaking English Booster berlatih berbicara di depan teman sekelas"
 >
   <PageHero
     eyebrow="Galeri"

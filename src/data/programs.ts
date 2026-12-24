@@ -104,7 +104,7 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Mock interview akhir', detail: 'Simulasi penuh, penilaian rubrik, perbaikan CV, dan rencana latihan setelah program.' },
     ],
     outcome: 'Peserta mempunyai rekaman awal–akhir, rubrik, CV bahasa Inggris, dan laporan progres sebagai bukti proses belajar.',
-    includes: ['Reguler maks. 8 peserta atau private 1 peserta','Mock interview awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres','Kelas online: modul dan rekaman sesuai ketentuan program'],
+    includes: ['Reguler maks. 8 peserta atau private 1 peserta','Mock interview awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres','Kelas online: modul dan rekaman sesuai ketentuan program','Sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Program offline: merchandise kaos, tote bag, dan gantungan kunci','Program online tidak termasuk merchandise fisik'],
     excludes: ['Jaminan diterima kerja','Biaya tes resmi','Kelas offline belum termasuk camp/asrama, makan, dan transport'],
     variants: [
       ...reguler('speaking', [[8, 499000], [12, 699000], [20, 999000]], [[8, 699000], [12, 999000], [20, 1499000]]),
@@ -127,7 +127,7 @@ export const programs: Program[] = [
       { week: 'Fase 4', focus: 'Simulasi & checklist akhir', detail: 'Mock test/interview, evaluasi jarak ke target, dan daftar tindak lanjut.' },
     ],
     outcome: 'Peserta memahami jarak ke target skor, mempunyai rencana persiapan, dan lebih siap mengikuti proses WHV tanpa janji hasil pihak ketiga.',
-    includes: ['Audit kelayakan','Checklist dokumen','Latihan skor dan speaking kerja','Evaluasi progres','Kelas online: modul dan rekaman sesuai ketentuan program'],
+    includes: ['Audit kelayakan','Checklist dokumen','Latihan skor dan speaking kerja','Evaluasi progres','Kelas online: modul dan rekaman sesuai ketentuan program','Sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Program offline: merchandise kaos, tote bag, dan gantungan kunci','Program online tidak termasuk merchandise fisik'],
     excludes: ['Jaminan ballot atau visa','Jaminan pekerjaan','Biaya tes resmi, paspor, medikal, dan pengajuan visa','Kelas offline belum termasuk camp/asrama, makan, dan transport'],
     variants: [
       ...reguler('whv', [[12, 1699000], [20, 2499000]], [[12, 1999000], [20, 2999000]]),
@@ -150,7 +150,7 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Interview', detail: 'Menyiapkan jawaban kerja yang ringkas dan jelas.' },
     ],
     outcome: 'Peserta mengetahui kelemahan utama, jarak ke target, dan langkah latihan berikutnya sebelum tes resmi.',
-    includes: ['Diagnosis awal','Latihan terarah','Simulasi/prediction bila paket dipilih','Mock interview pendukung','Kelas online: modul dan rekaman sesuai ketentuan program'],
+    includes: ['Diagnosis awal','Latihan terarah','Simulasi/prediction bila paket dipilih','Mock interview pendukung','Kelas online: modul dan rekaman sesuai ketentuan program','Sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Program offline: merchandise kaos, tote bag, dan gantungan kunci','Program online tidak termasuk merchandise fisik'],
     excludes: ['Skor resmi','Jaminan lolos seleksi','Biaya pendaftaran tes resmi','Kelas offline belum termasuk camp/asrama, makan, dan transport'],
     variants: [
       ...reguler('skor', [[8, 599000], [12, 849000], [20, 1249000]], [[8, 799000], [12, 1099000], [20, 1599000]]),
@@ -173,7 +173,7 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Cek kesiapan', detail: 'Menilai apakah peserta siap masuk program utama atau perlu penguatan lagi.' },
     ],
     outcome: 'Peserta lebih siap mengikuti kelas speaking kerja dan interview.',
-    includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan','Kelas online: modul dan rekaman sesuai ketentuan program'],
+    includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan','Kelas online: modul dan rekaman sesuai ketentuan program','Sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Program offline: merchandise kaos, tote bag, dan gantungan kunci','Program online tidak termasuk merchandise fisik'],
     excludes: ['Jaminan naik level dalam waktu tertentu','Biaya program lanjutan','Kelas offline belum termasuk camp/asrama, makan, dan transport'],
     variants: [
       ...reguler('foundation', [[8, 399000], [12, 549000], [20, 799000]], [[8, 549000], [12, 749000], [20, 1099000]]),
@@ -196,7 +196,7 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Laporan', detail: 'Dokumentasi dan ringkasan kegiatan untuk sekolah.' },
     ],
     outcome: 'Sekolah menerima proposal tertulis sebelum memutuskan, bukan harga lisan yang berubah di tengah jalan.',
-    includes: ['Proposal tertulis','Rundown kegiatan','Dokumentasi sesuai kesepakatan'],
+    includes: ['Proposal tertulis','Rundown kegiatan','Dokumentasi sesuai kesepakatan','Sertifikat setelah menyelesaikan kegiatan dan penilaian sesuai ketentuan','Program offline: merchandise kaos, tote bag, dan gantungan kunci untuk peserta'],
     excludes: ['Transportasi dari kota asal kecuali tertulis di proposal','Akomodasi/konsumsi di luar rincian proposal'],
     variants: [
       {

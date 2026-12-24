@@ -10,9 +10,11 @@ export interface Props {
   initials: string;
   color?: 'blue' | 'red' | 'teal' | 'navy';
   index?: number;
+  image?: string;
+  imageAlt?: string;
 }
 
-const { name, role, program, quote, rating, initials, color = 'blue', index = 0 } = Astro.props;
+const { name, role, program, quote, rating, initials, color = 'blue', index = 0, image, imageAlt } = Astro.props;
 
 const avatarTone = {
   blue: 'bg-brand-500',
@@ -37,18 +39,22 @@ const avatarTone = {
   </blockquote>
 
   <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-5">
-    <span
-      class:list={[
-        'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white',
-        avatarTone,
-      ]}
-      aria-hidden="true"
-    >
-      {initials}
-    </span>
+    {image ? (
+      <img src={image} alt={imageAlt ?? name} width="345" height="351" loading="lazy" decoding="async" class="h-12 w-12 shrink-0 rounded-full object-cover" />
+    ) : (
+      <span
+        class:list={[
+          'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white',
+          avatarTone,
+        ]}
+        aria-hidden="true"
+      >
+        {initials}
+      </span>
+    )}
     <div class="min-w-0">
-      <p class="truncate text-sm font-bold text-navy-900">{name}</p>
-      <p class="truncate text-xs text-muted">{role}</p>
+      <p class="text-sm font-bold leading-snug text-navy-900">{name}</p>
+      <p class="text-xs leading-snug text-muted">{role}</p>
       <p class="mt-1 inline-block rounded-md bg-cream px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted">
         {program}
       </p>

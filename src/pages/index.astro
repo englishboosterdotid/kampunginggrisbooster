@@ -8,9 +8,10 @@ import PostCard from '../components/PostCard.astro';
 import FAQ from '../components/FAQ.astro';
 import CTA from '../components/CTA.astro';
 import Downloads from '../components/Downloads.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
 import ResponsiveImage from '../components/ResponsiveImage.astro';
 import { programs } from '../data/programs';
-import { features, steps, faqs } from '../data/content';
+import { features, steps, faqs, testimonials } from '../data/content';
 import { site, waLink, sailWaLink } from '../lib/site';
 import { getDb, getPublishedPosts } from '../lib/db';
 import { faqSchema, courseSchema, breadcrumbSchema } from '../lib/seo';
@@ -56,7 +57,7 @@ const schema = [faqSchema(faqs), breadcrumbSchema([{name:'Beranda',path:'/'}]), 
     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{programs.map((p,i)=><ProgramCard program={p} index={i}/>)}</div>
   </div></section>
   <section class="container-x py-16 sm:py-20">
-    <SectionHeading eyebrow="Cara kerja" title="Yang dinilai adalah kemampuanmu menjawab" description="Kami tidak memakai alumni, rating, atau garansi yang belum bisa dibuktikan sebagai bahan promosi."/>
+    <SectionHeading eyebrow="Cara kerja" title="Yang dinilai adalah kemampuanmu menjawab" description="Latihan terarah dengan bukti proses, tanpa janji hasil pihak ketiga."/>
     <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{features.map(f=><article class="card p-6"><span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600"><Icon name={f.icon} size={21}/></span><h3 class="mt-5 font-extrabold text-navy-900">{f.title}</h3><p class="mt-2 text-sm leading-relaxed text-muted">{f.body}</p></article>)}</div>
     <ol class="mt-12 grid gap-4 md:grid-cols-4">{steps.map(s=><li class="rounded-2xl border border-line p-5"><span class="text-sm font-extrabold text-crimson-500">{s.step}</span><h3 class="mt-3 font-extrabold text-navy-900">{s.title}</h3><p class="mt-2 text-sm leading-relaxed text-muted">{s.body}</p></li>)}</ol>
   </section>
@@ -64,6 +65,10 @@ const schema = [faqSchema(faqs), breadcrumbSchema([{name:'Beranda',path:'/'}]), 
     <article class="rounded-3xl border border-white/12 bg-white/[0.04] p-7 sm:p-9"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-400">Produk digital</p><h2 class="mt-3 text-3xl font-extrabold">English Booster Test</h2><p class="mt-4 text-sm leading-relaxed text-white/65">Simulasi dan diagnosis TOEFL, TOEIC, serta IELTS sedang disiapkan di <strong class="text-white">englishbooster.id</strong>. Hasilnya prediction dan diagnosis per bagian, bukan skor resmi.</p><div class="mt-7 flex flex-wrap gap-3"><a href="https://englishbooster.id" class="btn btn-accent">englishbooster.id ↗</a><a href={waLink('[TEST] Halo English Booster, saya ingin bertanya tentang English Booster Test.')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>Tanya Test</a></div></article>
     <article class="rounded-3xl border border-white/12 bg-white/[0.04] p-7 sm:p-9"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-400">Unit program terkait</p><h2 class="mt-3 text-3xl font-extrabold">SAIL Academy Pare</h2><p class="mt-1 font-bold text-white/85">Sekolah Hospitality & Kapal Pesiar</p><p class="mt-4 text-sm leading-relaxed text-white/65">Hospitality dan kapal pesiar: F&B Service, Housekeeping, Marlins, dan interview agen. Bukan sekadar bisa bahasa Inggris. Siap dinilai agen.</p><div class="mt-7 flex flex-wrap gap-3"><a href="https://sail.englishbooster.id" class="btn btn-accent">sail.englishbooster.id ↗</a><a href={sailWaLink()} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>082231050400</a></div></article>
   </div></section>
+  <section class="container-x py-16 sm:py-20">
+    <SectionHeading eyebrow="Testimoni" title="Kata peserta dan rombongan" description="Pengalaman peserta individu, orang tua peserta, dan rombongan mahasiswa yang belajar di English Booster." align="left"/>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{testimonials.map((t,i)=><TestimonialCard {...t} index={i}/>)}</div>
+  </section>
   <Downloads/>
   {latestPosts.length > 0 && <section class="bg-cream py-16 sm:py-20"><div class="container-x"><div class="flex items-end justify-between gap-6"><SectionHeading eyebrow="Panduan" title="Baca sebelum memilih" align="left"/><a href="/blog" class="hidden text-sm font-extrabold text-navy-900 sm:inline-flex">Semua panduan →</a></div><div class="mt-10 grid gap-5 md:grid-cols-3">{latestPosts.map((post,i)=><PostCard post={post} index={i}/>)}</div></div></section>}
   <section class="container-x py-16 sm:py-20"><div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr]"><SectionHeading eyebrow="FAQ" title="Pertanyaan yang perlu dijawab jujur" align="left"/><FAQ items={faqs}/></div></section>

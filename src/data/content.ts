@@ -1,4 +1,45 @@
-export const testimonials: never[] = [];
+export const testimonials = [
+  {
+    name: 'Mr. Saiful',
+    role: 'Dokter Spesialis Kebidanan & Kandungan',
+    program: 'Peserta English Booster',
+    quote: 'Saya benar-benar tidak mengerti akan grammar dan tidak percaya diri untuk berbicara dalam bahasa Inggris. Tapi sekarang saya menjadi mengerti cara pemakaian kata dalam kalimat sesuai waktunya dan lebih percaya diri berbicara bahasa Inggris untuk mendukung karir saya di Australia.',
+    rating: 5,
+    initials: 'S',
+    image: '/images/testimonials/saiful.jpg',
+    imageAlt: 'Mr. Saiful, dokter spesialis kebidanan dan kandungan, peserta English Booster',
+  },
+  {
+    name: 'Mr. Fransisco',
+    role: 'Mahasiswa',
+    program: 'Peserta English Booster',
+    quote: 'Selama mengikuti kelas di English Booster, saya merasa termotivasi dan mendapatkan banyak manfaat. Pesan yang disampaikan jelas dan inspiratif, sementara metode pengajaran interaktif membantu pemahaman saya. Suasana kelas yang ramah membuat saya lebih percaya diri untuk berpartisipasi.',
+    rating: 5,
+    initials: 'F',
+    image: '/images/testimonials/fransisco.jpg',
+    imageAlt: 'Mr. Fransisco, mahasiswa peserta English Booster',
+  },
+  {
+    name: 'Mrs. Nurul Anisa',
+    role: 'Mom & Entrepreneur',
+    program: 'Orang tua peserta',
+    quote: "Finally I can see Altaf can talk 2 way conversation with his teacher just only almost 2 weeks classes with you. I'm proud of you kid!!",
+    rating: 5,
+    initials: 'NA',
+    image: '/images/testimonials/nurul-anisa.jpg',
+    imageAlt: 'Mrs. Nurul Anisa bersama anaknya, orang tua peserta English Booster',
+  },
+  {
+    name: 'Rombongan Universitas Darussalam Gontor Putri',
+    role: 'Mahasiswa',
+    program: 'Rombongan',
+    quote: 'We are so glad that we could learn at English Booster. Thank you to Mr. Arif, as well as all the teachers and staff at EB (English Booster). It was so much fun learning English with EB. We received excellent service and gained a lot of new knowledge to improve our English skills. If we have another opportunity, we would love to learn with EB again for further improvement or to level up our English skills.',
+    rating: 5,
+    initials: 'G',
+    image: '/images/testimonials/rombongan-gontor-putri.jpg',
+    imageAlt: 'Rombongan mahasiswa Universitas Darussalam Gontor Putri menerima kenang-kenangan di English Booster',
+  },
+];
 export const features = [
   { icon: 'users', title: 'Kelas kecil yang benar-benar bicara', body: 'Kelas program utama dibatasi maksimal 8 peserta agar setiap orang mendapat giliran menjawab dan dikoreksi.' },
   { icon: 'mic', title: 'Mock interview awal–akhir', body: 'Progres tidak hanya dirasakan. Rekaman awal dan akhir dibandingkan dengan rubrik speaking.' },

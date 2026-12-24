@@ -6,7 +6,9 @@ import FAQ from '../components/FAQ.astro';
 import Downloads from '../components/Downloads.astro';
 import ResponsiveImage from '../components/ResponsiveImage.astro';
 import { site, fullAddress, waLink } from '../lib/site';
-import { faqs } from '../data/content';
+import { faqs, testimonials } from '../data/content';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { breadcrumbSchema } from '../lib/seo';
 const founderExperience=[
  {period:'2024–sekarang',role:'Founder',org:'English Booster'},
@@ -88,6 +90,10 @@ const principles=[
 </article>
 </div>
 </div>
+</section>
+<section class="container-x py-16 sm:py-20">
+<SectionHeading eyebrow="Testimoni" title="Kata peserta dan rombongan" description="Pengalaman peserta individu, orang tua peserta, dan rombongan mahasiswa yang belajar di English Booster." align="left"/>
+<div class="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{testimonials.map((t,i)=><TestimonialCard {...t} index={i}/>)}</div>
 </section>
 <Downloads/>
 <section id="faq" class="container-x py-16"><div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr]"><div><span class="eyebrow">FAQ</span><h2 class="section-title mt-4 text-navy-900">Pertanyaan umum</h2><a href={waLink()} target="_blank" rel="noopener" class="btn mt-7 bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>Chat 082231050500</a></div><FAQ items={faqs}/></div></section>

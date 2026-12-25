@@ -710,9 +710,9 @@ function catalogSeedRows(): CatalogSeed[] {
         minimum: v.minimum ?? (fullCamp && program.intakeFullCamp ? 8 : null),
         duration_label: v.durationLabel ?? null,
         description: waitlist
-          ? 'Daftar tunggu full camp untuk intake berikutnya. Intake 11 Januari 2027 program ini hanya Main 1–2/hari, private, atau online. Opsi ekspansi internal: aktifkan hanya bila permintaan daftar tunggu, tutor, dan ruang/kamar terkonfirmasi tertulis serta disetujui Sifa (lihat Pengaturan > Intake 11 Januari 2027).'
+          ? 'Harga per peserta. Full camp daftar tunggu; intake 11 Jan 2027 pilih Main 1–2/hari, private, atau online.'
           : fullCamp && program.intakeFullCamp
-            ? 'Full camp intake 11 Januari 2027, minimum 8 peserta per kelas (maks. 8). Pendaftaran/cek level ditutup 8 Januari 2027. Jadwal Senin–Kamis: camp pagi gabungan 05.30–06.15, Foundation main 08.00–12.00, Speaking Kerja main 13.00–17.00, camp malam gabungan 19.00–20.00; Jumat pagi exam bergantian.'
+            ? 'Harga per peserta. Full camp intake 11 Jan 2027, min. 8 peserta/kelas; daftar & cek level sampai 8 Jan 2027.'
             : null,
         active: waitlist ? 0 : 1,
       });
@@ -794,9 +794,9 @@ async function seedIntake20270111(db: OpsDb) {
   }
 
   const waitlistNote =
-    'Daftar tunggu full camp untuk intake berikutnya. Intake 11 Januari 2027 program ini hanya Main 1–2/hari, private, atau online. Opsi ekspansi internal: aktifkan hanya bila permintaan daftar tunggu, tutor, dan ruang/kamar terkonfirmasi tertulis serta disetujui Sifa (lihat Pengaturan > Intake 11 Januari 2027).';
+    'Harga per peserta. Full camp daftar tunggu; intake 11 Jan 2027 pilih Main 1–2/hari, private, atau online.';
   const fullCampNote =
-    'Full camp intake 11 Januari 2027, minimum 8 peserta per kelas (maks. 8). Pendaftaran/cek level ditutup 8 Januari 2027. Jadwal Senin–Kamis: camp pagi gabungan 05.30–06.15, Foundation main 08.00–12.00, Speaking Kerja main 13.00–17.00, camp malam gabungan 19.00–20.00; Jumat pagi exam bergantian.';
+    'Harga per peserta. Full camp intake 11 Jan 2027, min. 8 peserta/kelas; daftar & cek level sampai 8 Jan 2027.';
 
   await db.batch([
     db
@@ -900,6 +900,17 @@ async function seedIntake20270111(db: OpsDb) {
     .run();
 }
 
+async function cleanupCatalogDescriptions(db: OpsDb) {
+  const key = 'catalog_description_cleanup_20261225';
+  const marker = await db.prepare(`SELECT value FROM settings WHERE key = ? LIMIT 1`).bind(key).first<{ value: string }>();
+  if (marker?.value) return;
+  await db.batch([
+    db.prepare(`UPDATE ops_catalog SET description = 'Harga per peserta. Full camp intake 11 Jan 2027, min. 8 peserta/kelas; daftar & cek level sampai 8 Jan 2027.', updated_at = datetime('now') WHERE description LIKE 'Full camp intake 11 Januari 2027, minimum 8 peserta per kelas%'`),
+    db.prepare(`UPDATE ops_catalog SET description = 'Harga per peserta. Full camp daftar tunggu; intake 11 Jan 2027 pilih Main 1–2/hari, private, atau online.', updated_at = datetime('now') WHERE description LIKE 'Daftar tunggu full camp untuk intake berikutnya%'`),
+    db.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES (?, '1')`).bind(key),
+  ]);
+}
+
 /**
  * Migrasi aditif idempoten. Aman dipanggil tiap request:
  * 1) backup sekali (IF NOT EXISTS) sebelum perubahan apa pun,
@@ -986,6 +997,7 @@ async function ensureOpsInner(db: OpsDb): Promise<void> {
 
   await seedCatalogIfEmpty(db);
   await seedIntake20270111(db);
+  await cleanupCatalogDescriptions(db);
 }
 
 /* ------------------------------------------------------------------ */

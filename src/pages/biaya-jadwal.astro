@@ -6,7 +6,7 @@ import Downloads from '../components/Downloads.astro';
 import PriceTable from '../components/PriceTable.astro';
 import IntakeBanner from '../components/IntakeBanner.astro';
 import { programs } from '../data/programs';
-import { INTAKE_DEADLINE, INTAKE_START, dpSummary, intakeGateSummary, intakeScheduleSummary, intakeWaitlistSummary, policyShortSummary } from '../data/policy';
+import { dpSummary, intakeGateSummary, policyShortSummary } from '../data/policy';
 import { waLink } from '../lib/site';
 import { breadcrumbSchema, courseSchema } from '../lib/seo';
 
@@ -36,7 +36,7 @@ const schema = [
   <PageHero
     eyebrow="Biaya program"
     title="Biaya program: online per pertemuan, offline per durasi"
-    description={`Intake berikutnya mulai ${INTAKE_START}, pendaftaran dan cek level ditutup ${INTAKE_DEADLINE}. Full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas. ${intakeScheduleSummary} ${intakeWaitlistSummary} Online reguler 90 menit per pertemuan bergilir Senin–Kamis 19.00–20.30 WIB. Private 60 menit per sesi. English Camp rombongan melalui proposal tertulis.`}
+    description="Semua harga per peserta. Online dihitung per pertemuan, offline per durasi dan intensitas Main class per hari. Rincian jadwal intake, fasilitas, dan DP ada di bawah."
     crumbs={[{ name: 'Biaya & Jadwal', path: '/biaya-jadwal' }]}
   >
     <div class="mt-7 flex flex-wrap justify-center gap-3">
@@ -71,28 +71,15 @@ const schema = [
       </article>
     ))}
     <article class="rounded-3xl border border-line bg-cream/60 p-6 sm:p-8">
-      <h2 class="text-lg font-extrabold text-navy-900">Jadwal intake, refund &amp; reschedule</h2>
-      <p class="mt-2 text-sm leading-relaxed text-muted">
-        Intake berikutnya mulai <strong class="text-navy-900">{INTAKE_START}</strong>; pendaftaran dan cek
-        level ditutup <strong class="text-navy-900">{INTAKE_DEADLINE}</strong>. Full camp hanya Foundation
-        Speaking dan Speaking for Work &amp; Interview, minimum 8 peserta per kelas.
-        {intakeScheduleSummary} {intakeWaitlistSummary}
-        Online reguler bergilir Senin–Kamis 19.00–20.30 WIB, tiap program 1× seminggu.
-        Sertifikat diterbitkan bila kehadiran minimal 75% dan mengikuti exam akhir/mock assessment.
-        Upgrade intensitas berlaku mulai Senin berikutnya dengan selisih prorata; downgrade berlaku
-        periode berikutnya.
-      </p>
+      <h2 class="text-lg font-extrabold text-navy-900">Pembayaran, refund &amp; reschedule</h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted">{dpSummary}</p>
       <p class="mt-3 text-sm leading-relaxed text-muted">{intakeGateSummary}</p>
-      <p class="mt-3 text-sm leading-relaxed text-muted">{dpSummary}</p>
       <p class="mt-3 text-xs leading-relaxed text-muted">
         {policyShortSummary}{' '}
         <a href="/syarat-ketentuan" class="font-bold text-brand-600 hover:underline">Baca Syarat &amp; Ketentuan lengkap</a>.
       </p>
     </article>
-    <p class="text-xs leading-relaxed text-muted">
-      Tidak ada jaminan diterima kerja, lolos ballot/visa, atau skor resmi. English Booster Test
-      adalah simulasi/prediction dan diagnosis, bukan tes resmi. Program offline individu termasuk modul dan sertifikat fisik setelah menyelesaikan program dan penilaian; merchandise kaos, tote bag, dan gantungan kunci termasuk pada paket camp mulai 1 bulan, selain itu add-on Rp99.000, dan camp adalah add-on untuk Main 1–5 (sudah termasuk pada harga full camp). Program online termasuk modul dan e-sertifikat; sertifikat fisik (hard certificate) bisa dikirim dengan ongkos kirim ditanggung peserta, tanpa camp dan merchandise fisik. Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis. English Camp rombongan 2 minggu sudah termasuk makan 3×, tea break 2×, laundry, modul, sertifikat fisik, dan merchandise kaos, notebook, gantungan kunci, serta tote bag; harganya menyesuaikan permintaan dan jumlah peserta dan transport belum termasuk. Jadwal dan proposal dikonfirmasi tertulis sebelum pembayaran.
-    </p>
+    <p class="text-xs leading-relaxed text-muted">Tidak ada jaminan diterima kerja, lolos ballot/visa, atau skor resmi. Jadwal dan proposal dikonfirmasi tertulis sebelum pembayaran.</p>
   </section>
   <Downloads />
 </BaseLayout>

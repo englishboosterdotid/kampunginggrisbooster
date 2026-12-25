@@ -6,7 +6,6 @@ import CTA from '../../components/CTA.astro';
 import ProgramCard from '../../components/ProgramCard.astro';
 import PriceTable from '../../components/PriceTable.astro';
 import { programs, formatPrice, offlineIntakeLabel, priceSummary, startingReguler, type Program } from '../../data/programs';
-import { intakeGateSummary } from '../../data/policy';
 import { courseSchema, breadcrumbSchema } from '../../lib/seo';
 import { waLink, site } from '../../lib/site';
 
@@ -148,12 +147,11 @@ const schema = [
               ))}
             </dl>
           )}
-          <p class="mt-2 text-xs text-white/50">{program.priceNote}. Rincian semua paket di bawah.</p>
           {onlineStart && offlineStart ? (
-            <div class="mt-4 space-y-1.5 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/65">
-              <p><strong class="font-bold text-white">Online:</strong> modul &amp; e-sertifikat termasuk; sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta. Tanpa camp &amp; merchandise fisik.</p>
-              {program.intakeNote && <p><strong class="font-bold text-white">Intake 11 Jan 2027:</strong> {program.intakeNote}</p>}
-              <p><strong class="font-bold text-white">Offline:</strong> modul & sertifikat fisik termasuk, merchandise termasuk pada paket camp mulai 1 bulan (selain itu add-on Rp99.000). Makan individu tidak termasuk.</p>
+            <div class="mt-4 space-y-2 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/65">
+              <p><strong class="font-bold text-white">Semua harga per peserta.</strong> Rincian durasi dan intensitas ada di bagian Biaya.</p>
+              <p><strong class="font-bold text-white">Online:</strong> modul + e-sertifikat. Sertifikat fisik bisa dikirim, ongkir ditanggung peserta.</p>
+              <p><strong class="font-bold text-white">Offline:</strong> modul + sertifikat fisik. Paket camp mulai 1 bulan termasuk merchandise; makan individu tidak termasuk.</p>
             </div>
           ) : (
             <p class="mt-4 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/65">
@@ -183,13 +181,12 @@ const schema = [
           <p class="mt-5 flex items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] text-white/60">
             <Icon name="shield" size={14} class="shrink-0 text-teal-400" />
             <span>
-              Harga, jadwal, termasuk, dan belum termasuk dikonfirmasi tertulis. Intake berikutnya
-              Senin, 11 Januari 2027 (daftar &amp; cek level ditutup Jumat, 8 Januari 2027).
-              {program.intakeFullCamp === true && <> Full camp program ini minimum 8 peserta per kelas. {intakeGateSummary}</>}
-              {program.intakeFullCamp === false && <> Full camp program ini masuk daftar tunggu intake berikutnya; intake 11 Januari pilih Main 1–2/hari, private, atau online.</>}
-              {' '}Program offline bisa DP 30% (min. Rp250.000) atau lunas; kursi/camp terkunci setelah DP
-              terverifikasi, sisa paling lambat 8 Januari 2027.
-              <a href="/syarat-ketentuan" class="font-bold text-white underline underline-offset-2">Refund &amp; reschedule</a>
+              <strong class="font-bold text-white">Intake 11 Januari 2027:</strong>
+              {program.intakeFullCamp === true
+                ? <> full camp dibuka, minimum 8 peserta/kelas. Daftar &amp; cek level sampai 8 Januari 2027.</>
+                : <> tersedia Main 1–2/hari, private, atau online. Full camp masuk daftar tunggu.</>}
+              {' '}Offline bisa DP 30% (min. Rp250.000) atau lunas.
+              <a href="/syarat-ketentuan" class="font-bold text-white underline underline-offset-2">Ketentuan lengkap</a>
             </span>
           </p>
         </div>
@@ -266,11 +263,11 @@ const schema = [
               <>
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-muted">Online mulai {onlineStart.sessions} pertemuan</span>
-                  <span class="font-extrabold text-navy-900">{formatPrice(onlineStart.price)}</span>
+                  <span class="text-right font-extrabold text-navy-900">{formatPrice(onlineStart.price)}<span class="block text-[11px] font-medium text-muted">per peserta</span></span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-muted">{offlineIntakeLabel(program)}</span>
-                  <span class="font-extrabold text-navy-900">{formatPrice(offlineStart.price)}</span>
+                  <span class="text-right font-extrabold text-navy-900">{formatPrice(offlineStart.price)}<span class="block text-[11px] font-medium text-muted">per peserta</span></span>
                 </div>
               </>
             ) : rombongan.map((v) => (
@@ -291,9 +288,7 @@ const schema = [
 
           {onlineStart && offlineStart ? (
             <p class="mt-5 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">
-              <strong class="font-bold text-navy-900">Online</strong> termasuk modul &amp; e-sertifikat (sertifikat fisik: ongkir peserta), tanpa camp &amp; merchandise fisik.
-              {program.intakeNote && <><strong class="font-bold text-navy-900"> Intake 11 Jan 2027:</strong> {program.intakeNote}</>}
-              <strong class="font-bold text-navy-900"> Offline</strong> modul & sertifikat fisik termasuk, merchandise termasuk pada paket camp mulai 1 bulan (selain itu add-on Rp99.000). Makan individu tidak termasuk.
+              Semua harga per peserta. Offline bisa DP 30% (min. Rp250.000) atau lunas; rincian paket dan fasilitas ada di bagian Biaya.
             </p>
           ) : (
             <p class="mt-5 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">
@@ -326,7 +321,7 @@ const schema = [
   <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
     {rombongan.length
       ? 'English Camp rombongan 2 minggu dihitung per siswa dengan pilihan Standard, VIP, dan VVIP. Harga menyesuaikan permintaan dan jumlah peserta, lalu ditulis sebagai harga final dalam proposal. Career English Day tetap tersedia mulai per rombongan. Transport belum termasuk.'
-      : program.intakeFullCamp === false ? 'Online dihitung per pertemuan. Intake 11 Januari 2027 program ini tersedia offline Main 1–2/hari, private, atau online; harga full camp di bawah adalah daftar tunggu untuk intake berikutnya dan belum bisa dibayar untuk intake ini.' : 'Online dihitung per pertemuan. Full camp intake 11 Januari 2027 untuk program ini adalah Main 4/hari + camp pagi & malam, minimum 8 peserta per kelas, pendaftaran dan cek level ditutup 8 Januari 2027.'}
+      : program.intakeFullCamp === false ? 'Semua harga per peserta. Online dihitung per pertemuan; offline per durasi. Pada intake 11 Januari 2027 pilih Main 1–2/hari, private, atau online—full camp masuk daftar tunggu.' : 'Semua harga per peserta. Online dihitung per pertemuan; offline per durasi dan intensitas Main class per hari.'}
   </p>
   <div class="mt-6 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
     <PriceTable program={program} hideTitle />

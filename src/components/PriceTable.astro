@@ -42,49 +42,24 @@ const uid = `calc-${program.slug}`;
   {offline.length > 0 && (
     <div>
       <h4 class="text-sm font-extrabold uppercase tracking-wide text-navy-900">
-        {waitlistFullCamp
-          ? 'Offline di Pare · intake 11 Jan 2027: Main 1–2/hari, private, atau online'
-          : 'Offline di Pare · full camp intake 11 Jan 2027 (Main 4/hari)'}
+        {waitlistFullCamp ? 'Offline di Pare · pilihan Main 1–5/hari' : 'Offline di Pare · full camp Main 4/hari'}
       </h4>
-      <p class="mt-1 text-xs leading-relaxed text-muted">
-        {waitlistFullCamp ? (
-          <>
-            Pada intake <strong class="font-bold text-navy-900">Senin, 11 Januari 2027</strong> program ini
-            tersedia sebagai <strong class="font-bold text-navy-900">Main 1–2/hari, private, atau online</strong>.
-            Harga full camp Main 4/hari di bawah adalah harga
-            <strong class="font-bold text-navy-900"> daftar tunggu untuk intake berikutnya</strong>, bukan
-            untuk dibayar pada intake 11 Januari. Pendaftaran dan cek level intake ini ditutup
-            Jumat, 8 Januari 2027.
-          </>
-        ) : (
-          <>
-            Full camp intake <strong class="font-bold text-navy-900">Senin, 11 Januari 2027</strong> dibuka
-            untuk program ini, <strong class="font-bold text-navy-900">minimum 8 peserta per kelas</strong>
-            (maks. 8 peserta). Senin–Kamis: camp pagi gabungan 05.30–06.15,
-            {program.slug === 'foundation-speaking' ? ' main class Foundation 08.00–12.00' : ' main class Speaking Kerja 13.00–17.00'},
-            camp malam gabungan 19.00–20.00; Jumat pagi exam bergantian per kelas.
-            Pendaftaran dan cek level ditutup Jumat, 8 Januari 2027. Bila pada 8 Januari kelas
-            belum mencapai 8 peserta, peserta memilih dengan persetujuannya: dialihkan ke
-            Main 1–2/hari atau private, pindah intake berikutnya, menunggu kelas ditunda,
-            atau refund sesuai kebijakan refund yang berlaku.
-          </>
-        )}
-        {' '}Harga per peserta; paket camp termasuk camp, modul, dan sertifikat fisik,
-        merchandise termasuk mulai 1 bulan. Bisa DP 30% (minimal Rp250.000) atau lunas;
-        kursi/camp terkunci setelah DP terverifikasi dan sisa paling lambat 3 hari sebelum
-        kelas mulai.
-      </p>
+      <div class="mt-2 grid gap-2 text-xs leading-relaxed text-muted sm:grid-cols-3">
+        <p class="rounded-xl bg-cream/70 px-3 py-2"><strong class="font-bold text-navy-900">Jadwal intake</strong><br />{waitlistFullCamp ? '11 Jan 2027: Main 1–2/hari, private, atau online. Full camp daftar tunggu.' : `11 Jan 2027 · min. 8 peserta/kelas · main class ${program.slug === 'foundation-speaking' ? '08.00–12.00' : '13.00–17.00'} · camp 05.30 & 19.00 · exam Jumat.`}</p>
+        <p class="rounded-xl bg-cream/70 px-3 py-2"><strong class="font-bold text-navy-900">Harga per peserta</strong><br />Paket camp termasuk camp, modul, dan sertifikat fisik. Merchandise termasuk mulai 1 bulan.</p>
+        <p class="rounded-xl bg-cream/70 px-3 py-2"><strong class="font-bold text-navy-900">Pembayaran</strong><br />DP 30% (min. Rp250.000) atau lunas. Sisa paling lambat 3 hari sebelum kelas mulai.</p>
+      </div>
       <div class="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {recommended.map((v) => (
           <div class="min-w-0 rounded-2xl border-2 border-crimson-500/60 bg-crimson-500/[0.04] p-3.5">
             <p class="text-[11px] font-extrabold uppercase tracking-wide text-crimson-600">
-              {v.durationLabel} · {waitlistFullCamp ? 'daftar tunggu' : 'rekomendasi'}
+              {v.durationLabel}{waitlistFullCamp ? ' · daftar tunggu' : ''}
             </p>
             <p class="mt-1 break-words text-base font-extrabold text-navy-900 sm:text-lg">
               {formatPrice(v.price)}
             </p>
             <p class="mt-0.5 text-[11px] leading-relaxed text-muted">
-              {v.totalMeetings} pertemuan · {v.totalHours} jam
+              {v.totalMeetings} pertemuan · {v.totalHours} jam · per peserta
             </p>
           </div>
         ))}
@@ -101,8 +76,8 @@ const uid = `calc-${program.slug}`;
         <p class="text-sm font-extrabold text-navy-900">Pilih intensitas lain</p>
         <p class="mt-0.5 text-xs leading-relaxed text-muted">
           {waitlistFullCamp
-            ? 'Intake 11 Januari 2027 pilih Main 1–2/hari (camp bisa add-on), private, atau online. Main 3–5 + camp adalah full camp daftar tunggu intake berikutnya.'
-            : 'Main 1–2/hari cocok bila jadwal utamamu di lembaga lain. Full camp intake 11 Januari 2027 adalah Main 4/hari + camp pagi & malam; intensitas lain mengikuti konfirmasi tertulis admin sebelum bayar.'}
+            ? 'Pada intake 11 Januari 2027 pilih Main 1–2/hari, private, atau online. Main 3–5 + camp masuk daftar tunggu.'
+            : 'Main 1–2/hari cocok bila kamu juga belajar di lembaga lain. Pilihan lain dikonfirmasi admin sebelum bayar.'}
         </p>
         <div class="mt-3 grid gap-3 sm:grid-cols-3">
           <div class="min-w-0">
@@ -117,7 +92,7 @@ const uid = `calc-${program.slug}`;
             <label for={`${uid}-main`} class="mb-1 block text-xs font-bold text-navy-900">Main class / hari</label>
             <select id={`${uid}-main`} data-calc-main class="w-full min-w-0 rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-navy-900">
               {[1, 2, 3, 4, 5].map((m) => (
-                <option value={m} selected={m === (waitlistFullCamp ? 2 : 4)}>Main {m}/hari{m === 4 && !waitlistFullCamp ? ' (rekomendasi)' : ''}{waitlistFullCamp && m >= 3 ? ' (full camp daftar tunggu)' : ''}</option>
+                <option value={m} selected={m === (waitlistFullCamp ? 2 : 4)}>Main {m}/hari{m === 4 && !waitlistFullCamp ? ' (full camp)' : ''}{waitlistFullCamp && m >= 3 ? ' (full camp daftar tunggu)' : ''}</option>
               ))}
             </select>
           </div>
@@ -150,7 +125,7 @@ const uid = `calc-${program.slug}`;
               <p class="text-xs font-extrabold uppercase tracking-wide text-navy-900">
                 Main {main}/hari
                 {main >= 3 && waitlistFullCamp && <span class="ml-1 normal-case text-crimson-600">· full camp daftar tunggu intake berikutnya</span>}
-                {main === 4 && !waitlistFullCamp && <span class="ml-1 normal-case text-crimson-600">· full camp intake 11 Jan 2027 (6 pertemuan/hari)</span>}
+                {main === 4 && !waitlistFullCamp && <span class="ml-1 normal-case text-crimson-600">· full camp (6 pertemuan/hari)</span>}
               </p>
               <table class="mt-2 w-full table-fixed text-left text-xs sm:text-sm">
                 <thead class="text-[11px] uppercase tracking-wide text-muted">
@@ -177,12 +152,7 @@ const uid = `calc-${program.slug}`;
             </div>
           ))}
           <p class="text-[11px] leading-relaxed text-muted">
-            Camp add-on (tempat tinggal camp + kelas camp pagi &amp; malam): {campAddOnLabel}.
-            Semua pilihan offline termasuk modul dan sertifikat fisik setelah menyelesaikan
-            program dan penilaian. Merchandise kaos, tote bag, dan gantungan kunci termasuk
-            pada paket camp mulai 1 bulan; paket camp 2 minggu dan semua tanpa camp,
-            merchandise add-on Rp99.000. Makan peserta individu tidak termasuk, hanya untuk
-            rombongan atau permintaan khusus dengan biaya tertulis. Transport belum termasuk.
+            Semua harga per peserta. Camp add-on: {campAddOnLabel}. Merchandise add-on Rp99.000 bila belum termasuk paket. Makan individu dan transport tidak termasuk.
           </p>
         </div>
       </details>
@@ -294,15 +264,10 @@ const uid = `calc-${program.slug}`;
   )}
 
   {(online.length > 0 || offline.length > 0 || privates.length > 0) && (
-    <p class="text-xs leading-relaxed text-muted">
-      <strong class="font-bold text-navy-900">Online</strong> termasuk modul, rekaman sesuai
-      ketentuan program, dan e-sertifikat; sertifikat fisik (hard certificate) bisa dikirim
-      dengan ongkos kirim ditanggung peserta, tanpa camp dan merchandise fisik.
-      <strong class="font-bold text-navy-900">Offline</strong> termasuk modul dan sertifikat
-      fisik; merchandise termasuk pada paket camp mulai 1 bulan, selain itu add-on Rp99.000.
-      Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus
-      dengan biaya tertulis, dan transport belum termasuk.
-    </p>
+    <div class="grid gap-3 text-xs leading-relaxed text-muted sm:grid-cols-2">
+      <p class="rounded-2xl border border-line bg-cream/50 p-4"><strong class="font-bold text-navy-900">Online — termasuk</strong><br />Modul, rekaman sesuai ketentuan program, dan e-sertifikat. Sertifikat fisik bisa dikirim, ongkir ditanggung peserta. Tanpa camp dan merchandise fisik.</p>
+      <p class="rounded-2xl border border-line bg-cream/50 p-4"><strong class="font-bold text-navy-900">Offline — termasuk</strong><br />Modul dan sertifikat fisik. Paket camp mulai 1 bulan termasuk merchandise; selain itu add-on Rp99.000. Makan individu dan transport tidak termasuk.</p>
+    </div>
   )}
 </div>
 

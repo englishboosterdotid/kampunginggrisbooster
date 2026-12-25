@@ -97,12 +97,9 @@ const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
         ))}
       </dl>
     )}
-    <span class="mt-2 block text-[11px] text-muted">{program.priceNote}</span>
     {online && offline ? (
-      <span class="mt-3 block space-y-1 border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
-        <span class="block"><strong class="font-bold text-navy-900">Online:</strong> modul &amp; e-sertifikat termasuk; sertifikat fisik bisa dikirim, ongkir ditanggung peserta. Tanpa camp &amp; merchandise fisik.</span>
-        {program.intakeNote && <span class="block"><strong class="font-bold text-navy-900">Intake 11 Jan 2027:</strong> {program.intakeNote}</span>}
-        <span class="block"><strong class="font-bold text-navy-900">Offline:</strong> modul & sertifikat fisik termasuk, merchandise termasuk pada paket camp mulai 1 bulan (selain itu add-on Rp99.000). Makan individu tidak termasuk.</span>
+      <span class="mt-3 block border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
+        Semua harga <strong class="font-bold text-navy-900">per peserta</strong>. Pilihan durasi, intensitas, fasilitas, dan DP ada di detail program.
       </span>
     ) : (
       <span class="mt-3 block border-t border-line pt-3 text-[11px] leading-relaxed text-muted">

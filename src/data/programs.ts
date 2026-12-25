@@ -89,7 +89,7 @@ const offlineMatrix = (
         return {
           id: `${prefix}-offline-main${main}-${camp ? 'camp' : 'tanpa-camp'}-${d.id}`,
           label: camp
-            ? `Offline Main ${main}/hari + Full Camp · ${d.label}`
+            ? `Offline Main ${main}/hari + ${main >= 3 ? 'Full Camp' : 'Camp'} · ${d.label}`
             : `Offline Main ${main}/hari Tanpa Camp · ${d.label}`,
           format: 'Reguler', mode: 'Offline', sessions: totalMeetings, minutes: null,
           participants: 'Main class maks. 8 peserta',

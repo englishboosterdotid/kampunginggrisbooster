@@ -1,0 +1,180 @@
+---
+export const prerender = false;
+
+import Logo from '../../components/Logo.astro';
+import { site } from '../../lib/site';
+import { SITE_CSS } from '../../lib/css-manifest';
+
+/*
+ * Halaman aktivasi akun panel.
+ * Dua pintu saja:
+ *  1. ?token=…  → terima undangan (POST /api/ops/invites/accept)
+ *  2. tanpa token → cek GET /api/auth/first-setup; form owner pertama HANYA
+ *     tampil bila server menyatakan needsSetup (tabel users masih kosong).
+ *     Bila akun admin sudah ada, halaman ini tidak menawarkan buat akun baru —
+ *     pengunjung diarahkan masuk, dan pengguna baru masuk lewat undangan owner.
+ */
+const token = Astro.url.searchParams.get('token') ?? '';
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aktivasi Akun · Admin {site.name}</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="stylesheet" href={SITE_CSS} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="min-h-screen bg-navy-900">
+    <main class="relative flex min-h-screen items-center justify-center px-5 py-12">
+      <div class="w-full max-w-[420px]">
+        <div class="mb-8 text-center">
+          <div class="inline-flex">
+            <Logo size="lg" height={56} />
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white p-7 shadow-2xl sm:p-8" id="setup-card" data-token={token}>
+          <p class="text-sm text-muted" id="setup-loading">Memeriksa…</p>
+          <div id="setup-content"></div>
+        </div>
+
+        <p class="mt-6 text-center text-xs text-white/40">
+          <a href="/admin/login" class="transition-colors hover:text-white/70">Sudah punya akun? Masuk di sini</a>
+        </p>
+      </div>
+    </main>
+
+    <script is:inline>
+      (function () {
+        'use strict';
+        var card = document.getElementById('setup-card');
+        var content = document.getElementById('setup-content');
+        var loading = document.getElementById('setup-loading');
+        var token = card.dataset.token || '';
+
+        function esc(v) {
+          return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function inputField(id, label, type, autocomplete, placeholder) {
+          return '<div><label for="' + id + '" class="mb-1.5 block text-xs font-bold text-navy-900">' + label + '</label>' +
+            '<input id="' + id + '" name="' + id + '" type="' + type + '" required autocomplete="' + autocomplete + '"' +
+            (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
+            ' class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"></div>';
+        }
+        function renderForm(config) {
+          loading.remove();
+          content.innerHTML =
+            '<h1 class="text-xl font-extrabold text-navy-900">' + esc(config.title) + '</h1>' +
+            '<p class="mt-1.5 text-sm text-muted">' + esc(config.description) + '</p>' +
+            '<form id="setup-form" class="mt-6 space-y-4">' +
+              inputField('name', 'Nama lengkap', 'text', 'name', 'Nama Anda') +
+              (config.withEmail ? inputField('email', 'Email', 'email', 'username', 'nama@email.com') : '') +
+              inputField('password', 'Kata sandi', 'password', 'new-password', 'Minimal 10 karakter') +
+              inputField('password2', 'Ulangi kata sandi', 'password', 'new-password', 'Ketik ulang kata sandi') +
+              '<div id="setup-error" class="hidden rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700" role="alert"></div>' +
+              '<button type="submit" class="btn btn-primary w-full">' + esc(config.submitLabel) + '</button>' +
+            '</form>';
+
+          var form = document.getElementById('setup-form');
+          var errorBox = document.getElementById('setup-error');
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            errorBox.classList.add('hidden');
+            var name = document.getElementById('name').value.trim();
+            var password = document.getElementById('password').value;
+            var password2 = document.getElementById('password2').value;
+            function fail(msg) {
+              errorBox.textContent = msg;
+              errorBox.classList.remove('hidden');
+            }
+            if (!name) return fail('Nama wajib diisi.');
+            if (password.length < 10) return fail('Kata sandi minimal 10 karakter.');
+            if (password !== password2) return fail('Ulangi kata sandi tidak sama.');
+
+            var payload = { name: name, password: password };
+            if (config.withEmail) payload.email = document.getElementById('email').value.trim();
+            if (token) payload.token = token;
+
+            var btn = form.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = 'Memproses…';
+            fetch(config.endpoint, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', 'x-requested-with': 'fetch' },
+              body: JSON.stringify(payload),
+            }).then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (json) {
+                if (!res.ok) throw new Error(json.error || 'Gagal membuat akun. Coba lagi.');
+                content.innerHTML =
+                  '<h1 class="text-xl font-extrabold text-navy-900">Akun siap dipakai</h1>' +
+                  '<p class="mt-1.5 text-sm text-muted">Selamat datang, ' + esc(name) + '. Silakan masuk ke panel admin.</p>' +
+                  '<a href="/admin/login" class="btn btn-accent mt-6 w-full">Masuk ke panel</a>';
+              });
+            }).catch(function (err) {
+              btn.disabled = false;
+              btn.textContent = config.submitLabel;
+              fail(err.message);
+            });
+          });
+        }
+        function renderMessage(title, description) {
+          loading.remove();
+          content.innerHTML =
+            '<h1 class="text-xl font-extrabold text-navy-900">' + esc(title) + '</h1>' +
+            '<p class="mt-1.5 text-sm leading-relaxed text-muted">' + esc(description) + '</p>' +
+            '<a href="/admin/login" class="btn btn-primary mt-6 w-full">Masuk ke panel</a>';
+        }
+
+        if (token) {
+          renderForm({
+            title: 'Terima undangan',
+            description: 'Anda diundang masuk ke panel operasional English Booster & SAIL Academy. Isi nama dan buat kata sandi untuk mengaktifkan akun.',
+            submitLabel: 'Aktifkan akun',
+            endpoint: '/api/ops/invites/accept',
+            withEmail: false,
+          });
+          return;
+        }
+
+        fetch('/api/auth/first-setup', { headers: { 'x-requested-with': 'fetch' } })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (json) {
+              if (!res.ok) throw new Error(json.error || 'Tidak bisa memeriksa status setup.');
+              return json;
+            });
+          })
+          .then(function (json) {
+            if (json.needsSetup) {
+              renderForm({
+                title: 'Buat akun owner pertama',
+                description: 'Belum ada akun admin. Akun ini menjadi owner panel dan bisa mengundang pengguna lain.',
+                submitLabel: 'Buat akun owner',
+                endpoint: '/api/auth/first-setup',
+                withEmail: true,
+              });
+            } else {
+              renderMessage(
+                'Akun admin sudah ada',
+                'Halaman ini hanya untuk menerima undangan atau membuat akun pertama. Bila Anda pengguna baru, minta owner mengirimkan link undangan, lalu buka link tersebut.'
+              );
+            }
+          })
+          .catch(function (err) {
+            renderMessage('Tidak bisa memeriksa status', err.message + ' Muat ulang halaman ini, atau masuk bila Anda sudah punya akun.');
+          });
+      })();
+    </script>
+  </body>
+</html>

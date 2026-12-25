@@ -1,0 +1,1470 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+/*
+ * Panel operasional English Booster + SAIL Academy Pare.
+ * Semua data dimuat dari /api/ops/* di sisi klien; halaman ini hanya UI.
+ * Tab disembunyikan menurut role untuk kerapian, tetapi otorisasi
+ * sebenarnya tetap diperiksa server pada setiap request API.
+ */
+const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
+---
+
+<AdminLayout
+  title="Operasional"
+  active="operasional"
+  heading="Operasional"
+  description="Lead, peserta, invoice, jadwal, camp, dan tugas harian"
+>
+  <div id="ops-app" data-role={role}>
+    <div id="ops-tabs" class="ops-tabs" role="tablist" aria-label="Modul operasional"></div>
+    <div id="ops-body" class="ops-body">
+      <p class="ops-loading">Memuat…</p>
+    </div>
+  </div>
+
+  <!-- Modal generik: form tambah/edit, konfirmasi, bukti bayar, aktivitas -->
+  <div id="ops-modal" class="ops-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ops-modal-title">
+    <div class="ops-modal-backdrop" data-close></div>
+    <div class="ops-modal-card">
+      <div class="ops-modal-head">
+        <h2 id="ops-modal-title"></h2>
+        <button type="button" class="ops-icon-btn" data-close aria-label="Tutup">✕</button>
+      </div>
+      <div id="ops-modal-content" class="ops-modal-content"></div>
+    </div>
+  </div>
+
+  <div id="ops-toast" class="ops-toast hidden" role="status" aria-live="polite"></div>
+</AdminLayout>
+
+<style is:global>
+  /* Panel operasional — kelas berawalan ops- agar tidak bentrok dengan site.css.
+     Warna brand: navy #0F1F43, merah #E5212D. */
+  #ops-app { min-width: 0; max-width: 100%; }
+  .ops-tabs {
+    display: flex; gap: 0.375rem; overflow-x: auto; padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch; scrollbar-width: thin; max-width: 100%;
+  }
+  .ops-tab {
+    flex: 0 0 auto; padding: 0.5rem 0.9rem; border-radius: 999px; font-size: 0.8125rem;
+    font-weight: 700; color: #5c6b85; background: #fff; border: 1px solid #e6eaf0; cursor: pointer;
+    white-space: nowrap; transition: background 0.15s, color 0.15s;
+  }
+  .ops-tab:hover { color: #0f1f43; border-color: #c2cce0; }
+  .ops-tab.is-active { background: #0f1f43; color: #fff; border-color: #0f1f43; }
+  .ops-body { margin-top: 0.75rem; min-width: 0; }
+  .ops-loading, .ops-empty { padding: 2.5rem 1rem; text-align: center; color: #5c6b85; font-size: 0.875rem; }
+  .ops-error {
+    padding: 1rem; border: 1px solid #fbd5d7; background: #fdedee; color: #9e1119;
+    border-radius: 0.875rem; font-size: 0.875rem;
+  }
+  .ops-panel { background: #fff; border: 1px solid #e6eaf0; border-radius: 1rem; min-width: 0; }
+  .ops-toolbar {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+    padding: 0.875rem; border-bottom: 1px solid #e6eaf0;
+  }
+  .ops-toolbar .ops-search { flex: 1 1 180px; min-width: 0; }
+  .ops-input, .ops-select, .ops-textarea {
+    width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #e6eaf0; border-radius: 0.625rem;
+    font-size: 0.875rem; color: #0f1f43; background: #fff; min-width: 0;
+  }
+  .ops-input:focus, .ops-select:focus, .ops-textarea:focus {
+    outline: none; border-color: #44608f; box-shadow: 0 0 0 3px rgba(36, 64, 110, 0.12);
+  }
+  .ops-toolbar .ops-select { width: auto; flex: 0 1 auto; }
+  .ops-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+    padding: 0.55rem 0.95rem; border-radius: 0.625rem; font-size: 0.8125rem; font-weight: 700;
+    border: 1px solid #e6eaf0; background: #fff; color: #0f1f43; cursor: pointer; white-space: nowrap;
+  }
+  .ops-btn:hover { border-color: #c2cce0; }
+  .ops-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .ops-btn-primary { background: #0f1f43; border-color: #0f1f43; color: #fff; }
+  .ops-btn-primary:hover { background: #16294f; border-color: #16294f; }
+  .ops-btn-accent { background: #e5212d; border-color: #e5212d; color: #fff; }
+  .ops-btn-accent:hover { background: #c4161f; border-color: #c4161f; }
+  .ops-btn-sm { padding: 0.35rem 0.65rem; font-size: 0.75rem; border-radius: 0.5rem; }
+  .ops-btn-wa { background: rgba(37, 211, 102, 0.12); border-color: transparent; color: #128c4a; }
+  .ops-btn-wa:hover { background: #25d366; color: #fff; border-color: #25d366; }
+  .ops-btn-danger { color: #c4161f; }
+  .ops-btn-danger:hover { background: #fdedee; border-color: #fbd5d7; }
+  .ops-table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .ops-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .ops-table th {
+    text-align: left; padding: 0.65rem 0.875rem; font-size: 0.6875rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.04em; color: #5c6b85;
+    border-bottom: 1px solid #e6eaf0; white-space: nowrap; background: #faf8f4;
+  }
+  .ops-table td {
+    padding: 0.7rem 0.875rem; border-bottom: 1px solid #eef1f7; color: #0f1f43;
+    vertical-align: top; overflow-wrap: anywhere;
+  }
+  .ops-table tr:last-child td { border-bottom: none; }
+  .ops-cell-main { font-weight: 700; }
+  .ops-cell-sub { display: block; font-size: 0.75rem; color: #5c6b85; margin-top: 0.125rem; }
+  .ops-actions { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+  .ops-chip {
+    display: inline-flex; padding: 0.2rem 0.6rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+  }
+  .ops-chip-green { background: #e3faf7; color: #0a7a73; }
+  .ops-chip-amber { background: #fff4e0; color: #9a6206; }
+  .ops-chip-red { background: #fdedee; color: #9e1119; }
+  .ops-chip-blue { background: #eef1f7; color: #24406e; }
+  .ops-chip-gray { background: #eef1f7; color: #5c6b85; }
+  .ops-pager {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between;
+    padding: 0.75rem 0.875rem; font-size: 0.8125rem; color: #5c6b85;
+  }
+  .ops-cards { display: grid; gap: 0.875rem; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+  .ops-card { background: #fff; border: 1px solid #e6eaf0; border-radius: 1rem; padding: 1.1rem; min-width: 0; }
+  .ops-card-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #5c6b85; }
+  .ops-card-value { margin-top: 0.375rem; font-size: 1.625rem; font-weight: 800; color: #0f1f43; overflow-wrap: anywhere; }
+  .ops-card.is-alert { border-color: #fbd5d7; }
+  .ops-card.is-alert .ops-card-value { color: #c4161f; }
+  .ops-section-title { font-size: 0.9375rem; font-weight: 800; color: #0f1f43; margin: 1.5rem 0 0.75rem; }
+  .ops-list { background: #fff; border: 1px solid #e6eaf0; border-radius: 1rem; overflow: hidden; }
+  .ops-list-item { padding: 0.75rem 1rem; border-bottom: 1px solid #eef1f7; font-size: 0.875rem; overflow-wrap: anywhere; }
+  .ops-list-item:last-child { border-bottom: none; }
+
+  /* Modal */
+  .ops-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
+  .ops-modal.hidden { display: none; }
+  .ops-modal-backdrop { position: absolute; inset: 0; background: rgba(7, 16, 38, 0.55); }
+  .ops-modal-card {
+    position: relative; background: #fff; width: 100%; max-width: 640px; max-height: 92dvh;
+    border-radius: 1.25rem 1.25rem 0 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+  @media (min-width: 640px) {
+    .ops-modal { align-items: center; padding: 1.5rem; }
+    .ops-modal-card { border-radius: 1.25rem; }
+  }
+  .ops-modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 1rem 1.25rem; border-bottom: 1px solid #e6eaf0;
+  }
+  .ops-modal-head h2 { font-size: 1rem; font-weight: 800; color: #0f1f43; }
+  .ops-icon-btn {
+    width: 2rem; height: 2rem; border-radius: 0.5rem; border: 1px solid #e6eaf0;
+    background: #fff; color: #5c6b85; cursor: pointer; flex: 0 0 auto;
+  }
+  .ops-modal-content { padding: 1.25rem; overflow-y: auto; min-width: 0; }
+  .ops-form-grid { display: grid; gap: 0.875rem; grid-template-columns: 1fr; }
+  @media (min-width: 560px) {
+    .ops-form-grid { grid-template-columns: 1fr 1fr; }
+    .ops-field-full { grid-column: 1 / -1; }
+  }
+  .ops-field label { display: block; font-size: 0.75rem; font-weight: 700; color: #0f1f43; margin-bottom: 0.35rem; }
+  .ops-field .ops-help { font-size: 0.75rem; color: #5c6b85; margin-top: 0.3rem; line-height: 1.45; }
+  .ops-form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; margin-top: 1.25rem; }
+  .ops-form-error {
+    margin-top: 1rem; padding: 0.75rem; border-radius: 0.625rem; font-size: 0.8125rem;
+    border: 1px solid #fbd5d7; background: #fdedee; color: #9e1119;
+  }
+  .ops-items-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .ops-items-row .ops-item-desc { flex: 1 1 auto; min-width: 0; }
+  .ops-items-row .ops-item-amount { flex: 0 1 150px; min-width: 0; }
+  .ops-proof-img { max-width: 100%; height: auto; border-radius: 0.75rem; border: 1px solid #e6eaf0; }
+  .ops-invite-link {
+    padding: 0.875rem; border: 1px dashed #c2cce0; background: #faf8f4; border-radius: 0.75rem;
+    font-size: 0.8125rem; overflow-wrap: anywhere; color: #0f1f43;
+  }
+  .ops-toast {
+    position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 90;
+    background: #0f1f43; color: #fff; padding: 0.7rem 1.1rem; border-radius: 0.75rem;
+    font-size: 0.875rem; font-weight: 600; box-shadow: 0 16px 40px -12px rgba(7, 16, 38, 0.5);
+    max-width: calc(100vw - 2rem); text-align: center;
+  }
+  .ops-toast.hidden { display: none; }
+  .ops-toast.is-error { background: #c4161f; }
+  .ops-subtabs { display: flex; gap: 0.375rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+  .ops-settings-group { margin-bottom: 1.25rem; }
+  .ops-settings-group > h3 { font-size: 0.875rem; font-weight: 800; color: #0f1f43; margin-bottom: 0.625rem; }
+
+  /* Mobile: tabel jadi kartu per baris, tidak ada scroll horizontal paksa. */
+  @media (max-width: 720px) {
+    .ops-table thead { display: none; }
+    .ops-table, .ops-table tbody, .ops-table tr, .ops-table td { display: block; width: 100%; }
+    .ops-table tr { border-bottom: 1px solid #e6eaf0; padding: 0.625rem 0.875rem; }
+    .ops-table tr:last-child { border-bottom: none; }
+    .ops-table td {
+      border-bottom: none; padding: 0.3rem 0; display: flex; gap: 0.75rem;
+      justify-content: space-between; align-items: flex-start;
+    }
+    .ops-table td::before {
+      content: attr(data-label); flex: 0 0 38%; font-size: 0.6875rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.04em; color: #5c6b85; padding-top: 0.2rem;
+    }
+    .ops-table td.ops-td-actions { justify-content: flex-start; padding-top: 0.625rem; }
+    .ops-table td.ops-td-actions::before { display: none; }
+    .ops-toolbar .ops-select { flex: 1 1 130px; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    'use strict';
+
+    var app = document.getElementById('ops-app');
+    var tabsEl = document.getElementById('ops-tabs');
+    var bodyEl = document.getElementById('ops-body');
+    var modalEl = document.getElementById('ops-modal');
+    var modalTitle = document.getElementById('ops-modal-title');
+    var modalContent = document.getElementById('ops-modal-content');
+    var toastEl = document.getElementById('ops-toast');
+    var role = (app && app.dataset.role) || 'viewer';
+    var KNOWN_ROLES = ['owner', 'admin', 'finance', 'tutor', 'viewer'];
+    if (KNOWN_ROLES.indexOf(role) === -1) role = 'viewer'; // sama seperti normalizeRole di server
+    /* Matriks role mengikuti server: finance tulis invoice/manual saja,
+       tutor tulis absensi saja, viewer hanya membaca. Server tetap penjaga. */
+    function moduleWrite(mod) {
+      if (!mod || mod.readonly) return false;
+      if (role === 'owner' || role === 'admin') return true;
+      if (role === 'finance') return ['invoices', 'manual_payments'].indexOf(mod.key) !== -1;
+      if (role === 'tutor') return mod.key === 'attendance';
+      return false;
+    }
+    function moduleDelete(mod) { return moduleWrite(mod); }
+
+    /* ---------- util ---------- */
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function pick(row, keys) {
+      for (var i = 0; i < keys.length; i++) {
+        var v = row ? row[keys[i]] : null;
+        if (v !== null && v !== undefined && v !== '') return v;
+      }
+      return null;
+    }
+    function fmtMoney(v) {
+      var n = Number(v);
+      if (!isFinite(n)) return '—';
+      return 'Rp' + n.toLocaleString('id-ID');
+    }
+    function fmtDate(v) {
+      if (!v) return '—';
+      var s = String(v).slice(0, 10);
+      var d = new Date(s + 'T00:00:00');
+      if (isNaN(d)) return String(v);
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function fmtDateTime(v) {
+      if (!v) return '—';
+      var d = new Date(String(v).replace(' ', 'T'));
+      if (isNaN(d)) return String(v);
+      return d.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    function waLink(phone) {
+      var digits = String(phone || '').replace(/[^\d]/g, '');
+      if (!digits) return null;
+      if (digits.charAt(0) === '0') digits = '62' + digits.slice(1);
+      return 'https://wa.me/' + digits;
+    }
+    var toastTimer = null;
+    function toast(msg, isError) {
+      toastEl.textContent = msg;
+      toastEl.classList.toggle('is-error', !!isError);
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.add('hidden'); }, 3400);
+    }
+
+    /* Semua mutasi wajib header x-requested-with: fetch (penjaga CSRF di server). */
+    function api(path, options) {
+      options = options || {};
+      var init = { method: options.method || 'GET', headers: { 'x-requested-with': 'fetch' } };
+      if (options.body !== undefined) {
+        init.headers['content-type'] = 'application/json';
+        init.body = JSON.stringify(options.body);
+      }
+      return fetch(path, init).then(function (res) {
+        return res.text().then(function (text) {
+          var json = {};
+          try { json = text ? JSON.parse(text) : {}; } catch (e) { json = {}; }
+          if (!res.ok) throw new Error(json.error || ('Permintaan gagal (' + res.status + ').'));
+          return json;
+        });
+      });
+    }
+    function rowsOf(json) {
+      if (Array.isArray(json)) return { rows: json, total: json.length };
+      var rows = json.rows || json.data || json.users || json.invites || json.items || [];
+      return { rows: Array.isArray(rows) ? rows : [], total: json.total != null ? json.total : rows.length };
+    }
+
+    /* ---------- kamus label ---------- */
+    var BRANDS = [
+      { value: 'english_booster', label: 'English Booster' },
+      { value: 'sail', label: 'SAIL Academy' },
+    ];
+    function brandLabel(v) {
+      var s = String(v || '').toLowerCase();
+      if (s.indexOf('sail') !== -1) return 'SAIL Academy';
+      if (s) return 'English Booster';
+      return '—';
+    }
+    var STATUS_LABEL = {
+      new: 'Baru', contacted: 'Dihubungi', follow_up: 'Follow-up', qualified: 'Minat serius',
+      converted: 'Jadi peserta', enrolled: 'Terdaftar', lost: 'Tidak lanjut', archived: 'Arsip',
+      active: 'Aktif', waiting: 'Menunggu', completed: 'Selesai', paused: 'Jeda',
+      cancelled: 'Dibatalkan', dropped: 'Berhenti', draft: 'Draf', unpaid: 'Belum dibayar',
+      pending: 'Menunggu', partial: 'Sebagian', paid: 'Lunas', overdue: 'Lewat jatuh tempo',
+      refunded: 'Dikembalikan', verified: 'Terverifikasi', approved: 'Disetujui', rejected: 'Ditolak',
+      planned: 'Direncanakan', ongoing: 'Berjalan', scheduled: 'Terjadwal', rescheduled: 'Dijadwal ulang',
+      done: 'Selesai', checked_in: 'Sudah masuk', checked_out: 'Sudah keluar', booked: 'Dipesan',
+      issued: 'Terbit', revoked: 'Dicabut', todo: 'Belum dikerjakan', in_progress: 'Dikerjakan',
+      inactive: 'Tidak aktif', present: 'Hadir', absent: 'Alpa', late: 'Terlambat',
+      menunggu: 'Menunggu', sebagian: 'Dibayar sebagian', lunas: 'Lunas',
+      jatuh_tempo: 'Lewat jatuh tempo', batal: 'Dibatalkan', refund: 'Refund',
+      terdaftar: 'Terdaftar', baru: 'Baru', aktif: 'Aktif', selesai: 'Selesai',
+      proses: 'Diproses', terbuka: 'Terbuka', terlambat: 'Terlambat', tutup: 'Ditutup',
+      excused: 'Izin', sick: 'Sakit', high: 'Tinggi', normal: 'Normal', low: 'Rendah', urgent: 'Mendesak',
+    };
+    function statusLabel(v) {
+      if (!v) return '—';
+      return STATUS_LABEL[String(v).toLowerCase()] || String(v).replace(/_/g, ' ');
+    }
+    function statusTone(v) {
+      var s = String(v || '').toLowerCase();
+      if (['paid', 'verified', 'approved', 'active', 'done', 'completed', 'converted', 'enrolled', 'issued', 'present', 'checked_in', 'lunas', 'terdaftar', 'aktif', 'selesai'].indexOf(s) !== -1) return 'green';
+      if (['overdue', 'rejected', 'cancelled', 'lost', 'revoked', 'absent', 'dropped', 'urgent', 'jatuh_tempo', 'terlambat'].indexOf(s) !== -1) return 'red';
+      if (['pending', 'unpaid', 'waiting', 'todo', 'new', 'follow_up', 'partial', 'late', 'high', 'menunggu', 'sebagian', 'terbuka'].indexOf(s) !== -1) return 'amber';
+      if (['scheduled', 'planned', 'booked', 'contacted', 'qualified', 'in_progress', 'draft', 'baru', 'proses'].indexOf(s) !== -1) return 'blue';
+      return 'gray';
+    }
+    function chip(v) {
+      return '<span class="ops-chip ops-chip-' + statusTone(v) + '">' + esc(statusLabel(v)) + '</span>';
+    }
+    function opts(list) {
+      return list.map(function (o) {
+        return typeof o === 'string' ? { value: o, label: statusLabel(o) } : o;
+      });
+    }
+
+    /* ---------- definisi modul ---------- */
+    var F = {
+      brand: { key: 'brand', label: 'Brand', type: 'select', options: BRANDS },
+      status: function (list) { return { key: 'status', label: 'Status', type: 'select', options: opts(list) }; },
+      notes: { key: 'notes', label: 'Catatan', type: 'textarea', full: true },
+    };
+    function col(label, keys, fmt, subKeys) {
+      return { label: label, keys: Array.isArray(keys) ? keys : [keys], fmt: fmt || 'text', sub: subKeys || null };
+    }
+
+    var MODULES = [
+      { key: 'dashboard', label: 'Dashboard', special: 'dashboard', roles: ['owner', 'admin', 'finance', 'viewer'] },
+      {
+        key: 'leads', label: 'Lead CRM', entity: 'leads', brand: true,
+        roles: ['owner', 'admin', 'viewer'],
+        statuses: ['new', 'contacted', 'follow_up', 'qualified', 'terdaftar', 'lost', 'archived'],
+        columns: [
+          col('Nama', ['name', 'full_name'], 'main', ['program']),
+          col('WhatsApp', ['phone', 'whatsapp'], 'phone'),
+          col('Brand', 'brand', 'brand'),
+          col('Status', 'status', 'status'),
+          col('Follow-up', ['follow_up_date', 'followup_date', 'next_follow_up'], 'followup'),
+          col('Sumber', 'source'),
+          col('Masuk', 'created_at', 'datetime'),
+        ],
+        fields: [
+          { key: 'name', label: 'Nama', type: 'text', required: true },
+          { key: 'phone', label: 'Nomor WhatsApp', type: 'tel', required: true, placeholder: '08…' },
+          { key: 'email', label: 'Email', type: 'email' },
+          F.brand,
+          { key: 'program', label: 'Program yang diminati', type: 'text', placeholder: 'Mis. Speaking Kerja, SAIL F&B Service' },
+          { key: 'source', label: 'Sumber', type: 'select', options: opts([
+            { value: 'whatsapp', label: 'WhatsApp' }, { value: 'instagram', label: 'Instagram' },
+            { value: 'tiktok', label: 'TikTok' }, { value: 'google', label: 'Google' },
+            { value: 'website', label: 'Website' }, { value: 'referral', label: 'Rekomendasi' },
+            { value: 'walk_in', label: 'Datang langsung' }, { value: 'other', label: 'Lainnya' },
+          ]) },
+          F.status(['new', 'contacted', 'follow_up', 'qualified', 'terdaftar', 'lost', 'archived']),
+          { key: 'follow_up_date', label: 'Tanggal follow-up', type: 'date' },
+          { key: 'assigned_to', label: 'PIC', type: 'select', options: opts([
+            { value: '', label: '— Belum ditentukan —' },
+            { value: 'Qomar', label: 'Qomar' }, { value: 'Aga', label: 'Aga' }, { value: 'Titis', label: 'Titis' },
+          ]) },
+          F.notes,
+        ],
+      },
+      {
+        key: 'participants', label: 'Peserta', entity: 'participants', brand: true,
+        roles: ['owner', 'admin', 'finance', 'tutor', 'viewer'],
+        statuses: ['waiting', 'active', 'paused', 'completed', 'dropped', 'cancelled'],
+        columns: [
+          col('Nama', ['name', 'full_name'], 'main', ['program']),
+          col('WhatsApp', ['phone', 'whatsapp'], 'phone'),
+          col('Brand', 'brand', 'brand'),
+          col('Rombongan', ['group_name', 'group']),
+          col('Mulai', ['start_date', 'starts_at'], 'date'),
+          col('Selesai', ['end_date', 'ends_at'], 'date'),
+          col('Status', 'status', 'status'),
+        ],
+        fields: [
+          { key: 'name', label: 'Nama peserta', type: 'text', required: true },
+          { key: 'phone', label: 'Nomor WhatsApp', type: 'tel', placeholder: '08…' },
+          { key: 'email', label: 'Email', type: 'email' },
+          F.brand,
+          { key: 'program', label: 'Program', type: 'text' },
+          { key: 'group_name', label: 'Rombongan / kelas', type: 'text' },
+          { key: 'start_date', label: 'Tanggal mulai', type: 'date' },
+          { key: 'end_date', label: 'Tanggal selesai', type: 'date' },
+          { key: 'tutor', label: 'Tutor', type: 'text' },
+          { key: 'level', label: 'Level', type: 'text', placeholder: 'Mis. Beginner, Intermediate' },
+          { key: 'pic', label: 'PIC', type: 'select', options: opts([
+            { value: '', label: '— Belum ditentukan —' },
+            { value: 'Qomar', label: 'Qomar' }, { value: 'Aga', label: 'Aga' }, { value: 'Titis', label: 'Titis' },
+          ]) },
+          F.status(['waiting', 'active', 'paused', 'completed', 'dropped', 'cancelled']),
+          { key: 'emergency_contact', label: 'Kontak darurat', type: 'text' },
+          F.notes,
+        ],
+      },
+      {
+        key: 'invoices', label: 'Invoice', entity: 'invoices', brand: true,
+        roles: ['owner', 'admin', 'finance', 'viewer'],
+        statuses: ['draft', 'menunggu', 'sebagian', 'lunas', 'jatuh_tempo', 'batal', 'refund'],
+        columns: [
+          col('Invoice', ['invoice_number', 'number', 'code', 'id'], 'main', ['participant_name', 'name']),
+          col('Brand', 'brand', 'brand'),
+          col('Total', ['total_amount', 'total', 'amount'], 'money'),
+          col('Jatuh tempo', ['due_date', 'due_at'], 'date'),
+          col('Status', 'status', 'status'),
+        ],
+        fields: [
+          { key: 'participant_name', label: 'Nama peserta / pembayar', type: 'text', required: true },
+          { key: 'customer_phone', label: 'WhatsApp pembayar', type: 'tel', placeholder: '08…' },
+          { key: 'customer_email', label: 'Email pembayar', type: 'email' },
+          { key: 'participant_id', label: 'ID peserta (bila ada)', type: 'number' },
+          { key: 'discount', label: 'Diskon (Rp)', type: 'number' },
+          F.brand,
+          { key: 'due_date', label: 'Jatuh tempo', type: 'date' },
+          F.status(['draft', 'menunggu', 'sebagian', 'lunas', 'jatuh_tempo', 'batal', 'refund']),
+          { key: 'items', label: 'Rincian tagihan', type: 'items', full: true },
+          F.notes,
+        ],
+      },
+      {
+        key: 'manual_payments', label: 'Pembayaran Manual', entity: 'manual_payments', brand: true,
+        roles: ['owner', 'admin', 'finance'],
+        statuses: ['pending', 'verified', 'rejected'],
+        columns: [
+          col('Pembayar', ['payer_name', 'name', 'participant_name'], 'main', ['bank', 'method']),
+          col('Nominal', 'amount', 'money'),
+          col('Metode', 'method', 'method'),
+          col('Tanggal bayar', ['paid_at', 'payment_date', 'created_at'], 'date'),
+          col('Invoice', 'invoice_id'),
+          col('Status', 'status', 'status'),
+        ],
+        fields: [
+          { key: 'payer_name', label: 'Nama pembayar', type: 'text', required: true },
+          { key: 'invoice_id', label: 'ID invoice', type: 'number' },
+          { key: 'amount', label: 'Nominal (Rp)', type: 'number', required: true },
+          F.brand,
+          { key: 'method', label: 'Metode', type: 'select', options: opts([
+            { value: 'transfer', label: 'Transfer bank' }, { value: 'ewallet', label: 'E-wallet' },
+            { value: 'qris', label: 'QRIS' }, { value: 'cash', label: 'Tunai' }, { value: 'other', label: 'Lainnya' },
+          ]) },
+          { key: 'bank', label: 'Bank / e-wallet', type: 'text', placeholder: 'Mis. BCA, DANA' },
+          { key: 'paid_at', label: 'Tanggal bayar', type: 'date' },
+          F.status(['pending', 'verified', 'rejected']),
+          F.notes,
+        ],
+      },
+      {
+        key: 'groups', label: 'Rombongan', entity: 'groups', brand: true,
+        roles: ['owner', 'admin', 'finance', 'viewer'],
+        statuses: ['planned', 'active', 'completed', 'cancelled'],
+        columns: [
+          col('Rombongan', 'name', 'main', ['institution', 'school']),
+          col('Brand', 'brand', 'brand'),
+          col('Program', 'program'),
+          col('Peserta', ['participant_count', 'participants', 'quota']),
+          col('Mulai', ['start_date', 'starts_at'], 'date'),
+          col('Selesai', ['end_date', 'ends_at'], 'date'),
+          col('Status', 'status', 'status'),
+        ],
+        fields: [
+          { key: 'name', label: 'Nama rombongan', type: 'text', required: true },
+          { key: 'institution', label: 'Sekolah / institusi', type: 'text' },
+          F.brand,
+          { key: 'program', label: 'Program', type: 'text' },
+          { key: 'participant_count', label: 'Jumlah peserta', type: 'number' },
+          { key: 'pic_name', label: 'PIC rombongan', type: 'text' },
+          { key: 'pic_phone', label: 'WhatsApp PIC', type: 'tel', placeholder: '08…' },
+          { key: 'start_date', label: 'Tanggal mulai', type: 'date' },
+          { key: 'end_date', label: 'Tanggal selesai', type: 'date' },
+          F.status(['planned', 'active', 'completed', 'cancelled']),
+          F.notes,
+        ],
+      },
+      {
+        key: 'schedule', label: 'Jadwal', entity: 'schedule', brand: true, subtabs: true,
+        roles: ['owner', 'admin', 'tutor', 'viewer'],
+        statuses: ['scheduled', 'ongoing', 'done', 'rescheduled', 'cancelled'],
+        columns: [
+          col('Tanggal', ['date', 'schedule_date', 'starts_at'], 'date'),
+          col('Jam', ['start_time', 'time'], 'time_range'),
+          col('Kegiatan', ['title', 'name'], 'main', ['program', 'group_name']),
+          col('Tutor / PIC', ['tutor', 'tutor_name', 'pic']),
+          col('Tempat', ['room', 'location']),
+          col('Brand', 'brand', 'brand'),
+          col('Status', 'status', 'status'),
+        ],
+        fields: [
+          { key: 'title', label: 'Kegiatan / materi', type: 'text', required: true },
+          F.brand,
+          { key: 'program', label: 'Program / kelas', type: 'text' },
+          { key: 'group_name', label: 'Rombongan', type: 'text' },
+          { key: 'tutor', label: 'Tutor / PIC', type: 'text' },
+          { key: 'room', label: 'Ruang / tempat', type: 'text' },
+          { key: 'date', label: 'Tanggal', type: 'date', required: true },
+          { key: 'start_time', label: 'Jam mulai', type: 'time' },
+          { key: 'end_time', label: 'Jam selesai', type: 'time' },
+          F.status(['scheduled', 'ongoing', 'done', 'rescheduled', 'cancelled']),
+          F.notes,
+        ],
+      },
+      {
+        key: 'attendance', label: 'Absensi', entity: 'attendance', brand: true, hiddenTab: true,
+        roles: ['owner', 'admin', 'tutor', 'viewer'],
+        statuses: ['present', 'late', 'excused', 'sick', 'absent'],
+        columns: [
+          col('Tanggal', ['date', 'attendance_date', 'created_at'], 'date'),
+          col('Peserta', ['participant_name', 'name'], 'main', ['program', 'group_name']),
+          col('Brand', 'brand', 'brand'),
+          col('Kehadiran', 'status', 'status'),
+          col('Catatan', 'notes'),
+        ],
+        fields: [
+          { key: 'participant_name', label: 'Nama peserta', type: 'text', required: true },
+          { key: 'participant_id', label: 'ID peserta (bila ada)', type: 'number' },
+          F.brand,
+          { key: 'program', label: 'Program / kelas', type: 'text' },
+          { key: 'group_name', label: 'Rombongan', type: 'text' },
+          { key: 'date', label: 'Tanggal', type: 'date', required: true },
+          F.status(['present', 'late', 'excused', 'sick', 'absent']),
+          F.notes,
+        ],
+      },
+      {
+        key: 'camp', label: 'Camp', entity: 'camp', brand: true,
+        roles: ['owner', 'admin', 'viewer'],
+        statuses: ['booked', 'checked_in', 'checked_out', 'cancelled'],
+        columns: [
+          col('Peserta', ['participant_name', 'name'], 'main', ['program']),
+          col('Kamar', ['room', 'room_name']),
+          col('Kasur', ['bed', 'bed_number']),
+          col('Masuk', ['check_in', 'checkin_date', 'start_date'], 'date'),
+          col('Keluar', ['check_out', 'checkout_date', 'end_date'], 'date'),
+          col('Brand', 'brand', 'brand'),
+          col('Status', 'status', 'status'),
+        ],
+        fields: [
+          { key: 'participant_name', label: 'Nama peserta', type: 'text', required: true },
+          { key: 'participant_id', label: 'ID peserta (bila ada)', type: 'number' },
+          F.brand,
+          { key: 'program', label: 'Program', type: 'text' },
+          { key: 'room', label: 'Kamar', type: 'text' },
+          { key: 'bed', label: 'Kasur / bed', type: 'text' },
+          { key: 'check_in', label: 'Tanggal masuk', type: 'date' },
+          { key: 'check_out', label: 'Tanggal keluar', type: 'date' },
+          F.status(['booked', 'checked_in', 'checked_out', 'cancelled']),
+          F.notes,
+        ],
+      },
+      {
+        key: 'certificates', label: 'Sertifikat', entity: 'certificates', brand: true,
+        roles: ['owner', 'admin', 'tutor'],
+        statuses: ['pending', 'issued', 'revoked'],
+        columns: [
+          col('Peserta', ['participant_name', 'name'], 'main', ['program']),
+          col('Nomor sertifikat', ['certificate_number', 'number', 'code']),
+          col('Brand', 'brand', 'brand'),
+          col('Tanggal terbit', ['issued_date', 'issued_at'], 'date'),
+          col('Status', 'status', 'status'),
+        ],
+        fields: [
+          { key: 'participant_name', label: 'Nama peserta', type: 'text', required: true },
+          { key: 'participant_id', label: 'ID peserta (bila ada)', type: 'number' },
+          F.brand,
+          { key: 'program', label: 'Program', type: 'text' },
+          { key: 'certificate_number', label: 'Nomor sertifikat', type: 'text' },
+          { key: 'issued_date', label: 'Tanggal terbit', type: 'date' },
+          F.status(['pending', 'issued', 'revoked']),
+          F.notes,
+        ],
+      },
+      {
+        key: 'tasks', label: 'Tugas', entity: 'tasks', brand: true,
+        roles: ['owner', 'admin', 'viewer'],
+        statuses: ['todo', 'in_progress', 'done', 'cancelled'],
+        columns: [
+          col('Tugas', ['title', 'name'], 'main', ['description', 'notes']),
+          col('PIC', ['assignee', 'assigned_to', 'pic']),
+          col('Prioritas', 'priority', 'status'),
+          col('Tenggat', ['due_date', 'deadline'], 'followup'),
+          col('Brand', 'brand', 'brand'),
+          col('Status', 'status', 'status'),
+        ],
+        fields: [
+          { key: 'title', label: 'Tugas', type: 'text', required: true, full: true },
+          { key: 'assignee', label: 'PIC', type: 'select', options: opts([
+            { value: '', label: '— Belum ditentukan —' },
+            { value: 'Qomar', label: 'Qomar' }, { value: 'Aga', label: 'Aga' }, { value: 'Titis', label: 'Titis' },
+          ]) },
+          { key: 'priority', label: 'Prioritas', type: 'select', options: opts(['low', 'normal', 'high', 'urgent']) },
+          F.brand,
+          { key: 'due_date', label: 'Tenggat', type: 'date' },
+          F.status(['todo', 'in_progress', 'done', 'cancelled']),
+          { key: 'description', label: 'Keterangan', type: 'textarea', full: true },
+        ],
+      },
+      {
+        key: 'catalog', label: 'Katalog', entity: 'catalog', brand: true,
+        roles: ['owner', 'admin', 'finance', 'tutor', 'viewer'],
+        statuses: ['active', 'inactive'],
+        columns: [
+          col('Program / layanan', 'name', 'main', ['category']),
+          col('Brand', 'brand', 'brand'),
+          col('Harga', 'price', 'money'),
+          col('Durasi', 'duration'),
+          col('Status', 'status', 'status'),
+        ],
+        fields: [
+          { key: 'name', label: 'Nama program / layanan', type: 'text', required: true },
+          F.brand,
+          { key: 'program', label: 'Program induk', type: 'text', placeholder: 'Mis. Speaking Kerja & Interview' },
+          { key: 'category', label: 'Format', type: 'text', placeholder: 'Mis. Reguler, Private, Rombongan' },
+          { key: 'mode', label: 'Mode', type: 'select', options: opts([
+            { value: 'Offline', label: 'Offline' }, { value: 'Online', label: 'Online' },
+            { value: 'Hybrid', label: 'Hybrid' },
+          ]) },
+          { key: 'price', label: 'Harga (Rp)', type: 'number' },
+          { key: 'unit', label: 'Satuan harga', type: 'text', placeholder: 'per peserta' },
+          { key: 'sessions', label: 'Jumlah pertemuan', type: 'number' },
+          { key: 'duration', label: 'Durasi', type: 'text', placeholder: 'Mis. 20 pertemuan, 12 minggu' },
+          F.status(['active', 'inactive']),
+          { key: 'description', label: 'Deskripsi', type: 'textarea', full: true },
+        ],
+      },
+      { key: 'settings', label: 'Pengaturan', special: 'settings', roles: ['owner', 'admin'] },
+      { key: 'users', label: 'Pengguna', special: 'users', roles: ['owner'] },
+      {
+        key: 'audit', label: 'Audit', entity: 'audit', readonly: true,
+        roles: ['owner'],
+        statuses: [],
+        columns: [
+          col('Waktu', 'created_at', 'datetime'),
+          col('Pengguna', ['user_email', 'user_name', 'actor', 'email', 'user_id']),
+          col('Aksi', 'action', 'status'),
+          col('Modul', ['entity', 'entity_type', 'module']),
+          col('Detail', ['detail', 'description', 'changes', 'entity_id']),
+        ],
+        fields: [],
+      },
+    ];
+
+    var visibleModules = MODULES.filter(function (m) { return m.roles.indexOf(role) !== -1; });
+    var byKey = {};
+    MODULES.forEach(function (m) { byKey[m.key] = m; });
+
+    /* ---------- state & tab ---------- */
+    var state = { tab: 'dashboard', sub: 'schedule', q: '', brand: '', status: '', offset: 0, limit: 50, rows: [], total: 0 };
+    var searchTimer = null;
+
+    function currentModule() {
+      if (state.tab === 'schedule' && state.sub === 'attendance') return byKey.attendance;
+      return byKey[state.tab];
+    }
+    function renderTabs() {
+      tabsEl.innerHTML = visibleModules.filter(function (m) { return !m.hiddenTab; }).map(function (m) {
+        return '<button type="button" role="tab" class="ops-tab' + (state.tab === m.key ? ' is-active' : '') +
+          '" data-tab="' + m.key + '" aria-selected="' + (state.tab === m.key) + '">' + esc(m.label) + '</button>';
+      }).join('');
+      tabsEl.querySelectorAll('[data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+      });
+    }
+    function switchTab(key) {
+      state.tab = key; state.sub = 'schedule';
+      state.q = ''; state.brand = ''; state.status = ''; state.offset = 0;
+      renderTabs();
+      load();
+    }
+    function load() {
+      var mod = currentModule();
+      if (!mod) return;
+      if (mod.special === 'dashboard') return loadDashboard();
+      if (mod.special === 'settings') return loadSettings();
+      if (mod.special === 'users') return loadUsers();
+      return loadList(mod);
+    }
+    function showError(err) {
+      bodyEl.innerHTML = '<div class="ops-error">' + esc(err.message || err) +
+        ' <button type="button" class="ops-btn ops-btn-sm" id="ops-retry">Coba lagi</button></div>';
+      var r = document.getElementById('ops-retry');
+      if (r) r.addEventListener('click', load);
+    }
+
+    /* ---------- dashboard ringkas ---------- */
+    var DASH_LABEL = {
+      leads_total: 'Total lead', leads_new: 'Lead baru', new_leads: 'Lead baru',
+      followups_today: 'Follow-up hari ini', follow_up_today: 'Follow-up hari ini',
+      followups_overdue: 'Follow-up terlewat', participants_total: 'Total peserta',
+      participants_active: 'Peserta aktif', active_participants: 'Peserta aktif',
+      invoices_unpaid: 'Invoice belum dibayar', unpaid_invoices: 'Invoice belum dibayar',
+      invoices_overdue: 'Invoice lewat jatuh tempo', overdue_invoices: 'Invoice lewat jatuh tempo',
+      manual_pending: 'Pembayaran manual menunggu verifikasi',
+      pending_manual_payments: 'Pembayaran manual menunggu verifikasi',
+      tasks_today: 'Tugas hari ini', tasks_overdue: 'Tugas terlewat', open_tasks: 'Tugas terbuka',
+      groups_active: 'Rombongan aktif', active_groups: 'Rombongan aktif',
+      revenue_month: 'Pemasukan bulan ini', revenue: 'Pemasukan', income_month: 'Pemasukan bulan ini',
+      unpaid_amount: 'Total belum dibayar', outstanding_amount: 'Total belum dibayar',
+      certificates_issued: 'Sertifikat terbit', camp_occupied: 'Camp terisi',
+      groups_upcoming: 'Rombongan mendatang', midtrans_pending: 'Midtrans menunggu',
+      certificates_pending: 'Sertifikat menunggu', follow_ups: 'Follow-up terdekat',
+      classes_today_list: 'Kelas hari ini', tasks_due: 'Tugas terdekat',
+      invoices_due: 'Invoice belum lunas', leads_by_status: 'Lead per status',
+      leads_by_brand: 'Lead per brand',
+      schedule_today: 'Jadwal hari ini', classes_today: 'Kelas hari ini',
+    };
+    function dashLabel(key) {
+      if (DASH_LABEL[key]) return DASH_LABEL[key];
+      return key.replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    }
+    function isMoneyKey(key) { return /amount|revenue|income|paid|omzet|tagihan|outstanding/.test(key); }
+    function isAlertKey(key, value) {
+      return /overdue|terlewat|pending/.test(key) && Number(value) > 0;
+    }
+    function loadDashboard() {
+      bodyEl.innerHTML = '<p class="ops-loading">Memuat ringkasan…</p>';
+      api('/api/ops/dashboard').then(function (json) {
+        var data = json.dashboard || json.data || json;
+        var cards = [];
+        var lists = [];
+        function walk(obj, prefix) {
+          Object.keys(obj || {}).forEach(function (k) {
+            var v = obj[k];
+            var key = prefix ? prefix + '_' + k : k;
+            if (typeof v === 'number' || (typeof v === 'string' && v !== '' && !isNaN(Number(v)))) {
+              cards.push({ key: key, value: v });
+            } else if (Array.isArray(v) && v.length && typeof v[0] === 'object') {
+              lists.push({ key: key, items: v });
+            } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+              walk(v, key);
+            }
+          });
+        }
+        walk(data, '');
+        if (!cards.length && !lists.length) {
+          bodyEl.innerHTML = '<div class="ops-panel"><p class="ops-empty">Belum ada ringkasan. Data akan muncul setelah lead dan peserta masuk.</p></div>';
+          return;
+        }
+        var html = '';
+        if (cards.length) {
+          html += '<div class="ops-cards">' + cards.map(function (c) {
+            var val = isMoneyKey(c.key) ? fmtMoney(c.value) : Number(c.value).toLocaleString('id-ID');
+            return '<div class="ops-card' + (isAlertKey(c.key, c.value) ? ' is-alert' : '') + '">' +
+              '<p class="ops-card-label">' + esc(dashLabel(c.key)) + '</p>' +
+              '<p class="ops-card-value">' + esc(val) + '</p></div>';
+          }).join('') + '</div>';
+        }
+        lists.forEach(function (l) {
+          html += '<h3 class="ops-section-title">' + esc(dashLabel(l.key)) + '</h3><div class="ops-list">' +
+            l.items.slice(0, 8).map(function (item) {
+              var main = pick(item, ['name', 'title', 'participant_name', 'payer_name', 'invoice_number', 'label']) || '—';
+              var sub = pick(item, ['program', 'status', 'due_date', 'follow_up_date', 'phone', 'amount', 'total_amount']);
+              var subText = sub == null ? '' : (isMoneyKey('amount') && !isNaN(Number(sub)) && String(sub).length > 6 ? fmtMoney(sub) : statusLabel(sub));
+              return '<div class="ops-list-item"><strong>' + esc(main) + '</strong>' +
+                (subText ? ' <span class="ops-cell-sub" style="display:inline">' + esc(subText) + '</span>' : '') + '</div>';
+            }).join('') + '</div>';
+        });
+        bodyEl.innerHTML = html;
+      }).catch(showError);
+    }
+
+    /* ---------- daftar generik ---------- */
+    function cellHtml(mod, column, row) {
+      var v = pick(row, column.keys);
+      var sub = column.sub ? pick(row, column.sub) : null;
+      var main;
+      switch (column.fmt) {
+        case 'money': main = v == null ? '—' : fmtMoney(v); break;
+        case 'date': main = fmtDate(v); break;
+        case 'datetime': main = fmtDateTime(v); break;
+        case 'status': main = v == null ? '—' : chip(v); break;
+        case 'brand': main = esc(brandLabel(v)); break;
+        case 'method': main = esc({ transfer: 'Transfer bank', transfer_bank: 'Transfer bank', ewallet: 'E-wallet', qris: 'QRIS', cash: 'Tunai', tunai: 'Tunai', other: 'Lainnya' }[v] || v || '—'); break;
+        case 'phone': {
+          var link = waLink(v);
+          main = v ? esc(v) : '—';
+          if (link) main += ' <a class="ops-btn ops-btn-sm ops-btn-wa" href="' + link + '" target="_blank" rel="noopener">WhatsApp</a>';
+          break;
+        }
+        case 'followup': {
+          if (!v) { main = '—'; break; }
+          var today = new Date(); today.setHours(0, 0, 0, 0);
+          var d = new Date(String(v).slice(0, 10) + 'T00:00:00');
+          var done = ['done', 'converted', 'terdaftar', 'lost', 'cancelled', 'batal', 'completed', 'selesai'].indexOf(String(row.status || '').toLowerCase()) !== -1;
+          main = esc(fmtDate(v)) + (!done && !isNaN(d) && d < today ? ' <span class="ops-chip ops-chip-red">Terlewat</span>' : '');
+          break;
+        }
+        case 'time_range': {
+          var start = pick(row, ['start_time', 'time']);
+          var end = pick(row, ['end_time']);
+          main = start ? esc(String(start).slice(0, 5)) + (end ? '–' + esc(String(end).slice(0, 5)) : '') : '—';
+          break;
+        }
+        case 'main':
+          main = '<span class="ops-cell-main">' + esc(v == null ? '—' : v) + '</span>';
+          break;
+        default: main = esc(v == null ? '—' : v);
+      }
+      if (sub) main += '<span class="ops-cell-sub">' + esc(sub) + '</span>';
+      return main;
+    }
+
+    function rowActions(mod, row) {
+      var id = row.id;
+      var btns = [];
+      function btn(action, label, cls) {
+        return '<button type="button" class="ops-btn ops-btn-sm ' + (cls || '') + '" data-action="' + action + '" data-id="' + esc(id) + '">' + label + '</button>';
+      }
+      if (mod.key === 'leads') {
+        var link = waLink(pick(row, ['phone', 'whatsapp']));
+        if (link) btns.push('<a class="ops-btn ops-btn-sm ops-btn-wa" href="' + link + '" target="_blank" rel="noopener">Chat WA</a>');
+        btns.push(btn('activities', 'Aktivitas'));
+        if (moduleWrite(mod) && ['terdaftar', 'converted', 'enrolled'].indexOf(String(row.status || '').toLowerCase()) === -1) btns.push(btn('convert', 'Jadi peserta', 'ops-btn-primary'));
+      }
+      if (mod.key === 'invoices') {
+        var code = pick(row, ['public_code', 'publicCode']);
+        if (code) btns.push(btn('copy-pay-link', 'Salin link bayar'));
+        if (moduleWrite(mod) && ['paid', 'lunas', 'cancelled', 'batal', 'refund', 'draft'].indexOf(String(row.status || '').toLowerCase()) === -1) {
+          btns.push(btn('midtrans', 'Bayar Midtrans'));
+        }
+      }
+      if (mod.key === 'manual_payments') {
+        if (['owner', 'finance'].indexOf(role) !== -1) {
+          btns.push(Number(row.has_proof) === 0 && row.has_proof !== undefined
+            ? '<button type="button" class="ops-btn ops-btn-sm" disabled>Tanpa bukti</button>'
+            : btn('proof', 'Lihat bukti'));
+        }
+        if (['owner', 'finance'].indexOf(role) !== -1 && ['pending', 'menunggu'].indexOf(String(row.status || '').toLowerCase()) !== -1) {
+          btns.push(btn('verify', 'Verifikasi', 'ops-btn-primary'));
+          btns.push(btn('reject', 'Tolak', 'ops-btn-danger'));
+        }
+      }
+      if (moduleWrite(mod)) btns.push(btn('edit', 'Ubah'));
+      if (moduleDelete(mod)) btns.push(btn('delete', 'Hapus', 'ops-btn-danger'));
+      return btns.length ? '<div class="ops-actions">' + btns.join('') + '</div>' : '—';
+    }
+
+    function loadList(mod) {
+      var params = new URLSearchParams();
+      if (state.q) params.set('q', state.q);
+      if (state.brand) params.set('brand', state.brand);
+      if (state.status) params.set('status', state.status);
+      params.set('limit', String(state.limit));
+      params.set('offset', String(state.offset));
+
+      var subtabs = '';
+      if (state.tab === 'schedule') {
+        subtabs = '<div class="ops-subtabs">' +
+          '<button type="button" class="ops-tab' + (state.sub === 'schedule' ? ' is-active' : '') + '" data-sub="schedule">Jadwal</button>' +
+          '<button type="button" class="ops-tab' + (state.sub === 'attendance' ? ' is-active' : '') + '" data-sub="attendance">Absensi</button></div>';
+      }
+
+      bodyEl.innerHTML = subtabs + '<div class="ops-panel">' +
+        '<div class="ops-toolbar">' +
+          '<input class="ops-input ops-search" id="ops-q" type="search" placeholder="Cari ' + esc(mod.label.toLowerCase()) + '…" value="' + esc(state.q) + '" aria-label="Pencarian">' +
+          (mod.brand ? '<select class="ops-select" id="ops-brand" aria-label="Filter brand"><option value="">Semua brand</option>' +
+            BRANDS.map(function (b) { return '<option value="' + b.value + '"' + (state.brand === b.value ? ' selected' : '') + '>' + b.label + '</option>'; }).join('') + '</select>' : '') +
+          (mod.statuses && mod.statuses.length ? '<select class="ops-select" id="ops-status" aria-label="Filter status"><option value="">Semua status</option>' +
+            mod.statuses.map(function (s) { return '<option value="' + s + '"' + (state.status === s ? ' selected' : '') + '>' + esc(statusLabel(s)) + '</option>'; }).join('') + '</select>' : '') +
+          (['owner', 'admin', 'finance'].indexOf(role) !== -1
+            ? '<a class="ops-btn" href="/api/ops/export?entity=' + encodeURIComponent(mod.entity) + '" target="_blank" rel="noopener">Ekspor CSV</a>' : '') +
+          (moduleWrite(mod) ? '<button type="button" class="ops-btn ops-btn-accent" id="ops-add">+ Tambah</button>' : '') +
+        '</div>' +
+        '<div id="ops-list"><p class="ops-loading">Memuat…</p></div>' +
+      '</div>';
+
+      bodyEl.querySelectorAll('[data-sub]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.sub = b.dataset.sub; state.q = ''; state.status = ''; state.offset = 0; load();
+        });
+      });
+      var qInput = document.getElementById('ops-q');
+      qInput.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () { state.q = qInput.value.trim(); state.offset = 0; loadList(mod); }, 350);
+      });
+      var brandSel = document.getElementById('ops-brand');
+      if (brandSel) brandSel.addEventListener('change', function () { state.brand = brandSel.value; state.offset = 0; loadList(mod); });
+      var statusSel = document.getElementById('ops-status');
+      if (statusSel) statusSel.addEventListener('change', function () { state.status = statusSel.value; state.offset = 0; loadList(mod); });
+      var addBtn = document.getElementById('ops-add');
+      if (addBtn) addBtn.addEventListener('click', function () { openForm(mod, null); });
+
+      api('/api/ops/' + mod.entity + '?' + params.toString()).then(function (json) {
+        var result = rowsOf(json);
+        state.rows = result.rows; state.total = result.total;
+        renderList(mod);
+      }).catch(function (err) {
+        var listEl = document.getElementById('ops-list');
+        if (listEl) listEl.innerHTML = '<p class="ops-empty">' + esc(err.message) + '</p>';
+      });
+    }
+
+    function renderList(mod) {
+      var listEl = document.getElementById('ops-list');
+      if (!listEl) return;
+      if (!state.rows.length) {
+        listEl.innerHTML = '<p class="ops-empty">Belum ada data' + (state.q || state.brand || state.status ? ' untuk filter ini' : '') + '.</p>';
+        return;
+      }
+      var head = mod.columns.map(function (c) { return '<th>' + esc(c.label) + '</th>'; }).join('') + '<th>Aksi</th>';
+      var rows = state.rows.map(function (row) {
+        var cells = mod.columns.map(function (c) {
+          return '<td data-label="' + esc(c.label) + '">' + cellHtml(mod, c, row) + '</td>';
+        }).join('');
+        return '<tr>' + cells + '<td class="ops-td-actions" data-label="Aksi">' + rowActions(mod, row) + '</td></tr>';
+      }).join('');
+      var from = state.offset + 1;
+      var to = state.offset + state.rows.length;
+      listEl.innerHTML =
+        '<div class="ops-table-wrap"><table class="ops-table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<div class="ops-pager"><span>Menampilkan ' + from + '–' + to + ' dari ' + state.total + '</span><span>' +
+          '<button type="button" class="ops-btn ops-btn-sm" id="ops-prev"' + (state.offset === 0 ? ' disabled' : '') + '>Sebelumnya</button> ' +
+          '<button type="button" class="ops-btn ops-btn-sm" id="ops-next"' + (to >= state.total ? ' disabled' : '') + '>Berikutnya</button>' +
+        '</span></div>';
+
+      var prev = document.getElementById('ops-prev');
+      var next = document.getElementById('ops-next');
+      if (prev) prev.addEventListener('click', function () { state.offset = Math.max(0, state.offset - state.limit); loadList(mod); });
+      if (next) next.addEventListener('click', function () { state.offset += state.limit; loadList(mod); });
+
+      listEl.querySelectorAll('[data-action]').forEach(function (btn) {
+        btn.addEventListener('click', function () { handleAction(mod, btn.dataset.action, btn.dataset.id, btn); });
+      });
+    }
+
+    function findRow(id) {
+      return state.rows.filter(function (r) { return String(r.id) === String(id); })[0] || null;
+    }
+
+    /* ---------- modal & form ---------- */
+    function openModal(title, html) {
+      modalTitle.textContent = title;
+      modalContent.innerHTML = html;
+      modalEl.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      var first = modalContent.querySelector('input, select, textarea, button');
+      if (first) first.focus();
+    }
+    function closeModal() {
+      modalEl.classList.add('hidden');
+      modalContent.innerHTML = '';
+      document.body.style.overflow = '';
+    }
+    modalEl.querySelectorAll('[data-close]').forEach(function (el) {
+      el.addEventListener('click', closeModal);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) closeModal();
+    });
+
+    function confirmModal(title, message, confirmLabel, onConfirm) {
+      openModal(title,
+        '<p style="font-size:0.875rem;line-height:1.55;color:#0f1f43">' + esc(message) + '</p>' +
+        '<div class="ops-form-actions">' +
+          '<button type="button" class="ops-btn" data-cancel>Batal</button>' +
+          '<button type="button" class="ops-btn ops-btn-accent" data-confirm>' + esc(confirmLabel) + '</button>' +
+        '</div>');
+      modalContent.querySelector('[data-cancel]').addEventListener('click', closeModal);
+      modalContent.querySelector('[data-confirm]').addEventListener('click', function () {
+        var btn = modalContent.querySelector('[data-confirm]');
+        btn.disabled = true; btn.textContent = 'Memproses…';
+        Promise.resolve(onConfirm()).catch(function (err) {
+          btn.disabled = false; btn.textContent = confirmLabel;
+          toast(err.message, true);
+        });
+      });
+    }
+
+    function fieldHtml(field, row) {
+      var value = row ? pick(row, [field.key]) : null;
+      if (field.type === 'items') return itemsHtml(row);
+      var id = 'ops-f-' + field.key;
+      var inner;
+      if (field.type === 'select') {
+        inner = '<select class="ops-select" id="' + id + '" name="' + field.key + '">' +
+          field.options.map(function (o) {
+            var selected = String(value == null ? '' : value) === String(o.value) ? ' selected' : '';
+            return '<option value="' + esc(o.value) + '"' + selected + '>' + esc(o.label) + '</option>';
+          }).join('') + '</select>';
+      } else if (field.type === 'textarea') {
+        inner = '<textarea class="ops-textarea" id="' + id + '" name="' + field.key + '" rows="3">' + esc(value || '') + '</textarea>';
+      } else {
+        var inputValue = value == null ? '' : String(value);
+        if ((field.type === 'date' || field.type === 'time') && inputValue) inputValue = inputValue.slice(0, field.type === 'date' ? 10 : 5);
+        inner = '<input class="ops-input" id="' + id + '" name="' + field.key + '" type="' + field.type + '"' +
+          ' value="' + esc(inputValue) + '"' +
+          (field.placeholder ? ' placeholder="' + esc(field.placeholder) + '"' : '') +
+          (field.type === 'number' ? ' min="0" step="any" inputmode="numeric"' : '') +
+          (field.required ? ' required' : '') + '>';
+      }
+      return '<div class="ops-field' + (field.full || field.type === 'textarea' ? ' ops-field-full' : '') + '">' +
+        '<label for="' + id + '">' + esc(field.label) + (field.required ? ' *' : '') + '</label>' + inner + '</div>';
+    }
+
+    function parseItems(row) {
+      var raw = row ? row.items : null;
+      if (Array.isArray(raw)) return raw;
+      if (typeof raw === 'string' && raw.trim()) {
+        try { var parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } catch (e) { /* abaikan */ }
+      }
+      return [];
+    }
+    function itemsHtml(row) {
+      var items = parseItems(row);
+      if (!items.length) items = [{ description: '', amount: '' }];
+      var rowsHtml = items.map(function (item) {
+        return '<div class="ops-items-row">' +
+          '<input class="ops-input ops-item-desc" type="text" placeholder="Deskripsi, mis. Biaya program 20 pertemuan" value="' + esc(item.description || item.name || '') + '">' +
+          '<input class="ops-input ops-item-amount" type="number" min="0" step="any" inputmode="numeric" placeholder="Nominal" value="' + esc(item.amount == null ? '' : item.amount) + '">' +
+          '<button type="button" class="ops-btn ops-btn-sm ops-btn-danger" data-remove-item aria-label="Hapus baris">✕</button>' +
+        '</div>';
+      }).join('');
+      return '<div class="ops-field ops-field-full"><label>Rincian tagihan</label>' +
+        '<div id="ops-items">' + rowsHtml + '</div>' +
+        '<button type="button" class="ops-btn ops-btn-sm" id="ops-add-item">+ Baris</button>' +
+        '<p class="ops-help">Total: <strong id="ops-items-total">Rp0</strong></p></div>';
+    }
+    function bindItems() {
+      var wrap = document.getElementById('ops-items');
+      if (!wrap) return;
+      function recalc() {
+        var total = 0;
+        wrap.querySelectorAll('.ops-item-amount').forEach(function (input) { total += Number(input.value) || 0; });
+        var el = document.getElementById('ops-items-total');
+        if (el) el.textContent = fmtMoney(total);
+      }
+      wrap.addEventListener('input', recalc);
+      wrap.addEventListener('click', function (e) {
+        if (e.target.hasAttribute && e.target.hasAttribute('data-remove-item')) {
+          e.target.closest('.ops-items-row').remove();
+          recalc();
+        }
+      });
+      var addBtn = document.getElementById('ops-add-item');
+      if (addBtn) addBtn.addEventListener('click', function () {
+        var div = document.createElement('div');
+        div.className = 'ops-items-row';
+        div.innerHTML = '<input class="ops-input ops-item-desc" type="text" placeholder="Deskripsi">' +
+          '<input class="ops-input ops-item-amount" type="number" min="0" step="any" inputmode="numeric" placeholder="Nominal">' +
+          '<button type="button" class="ops-btn ops-btn-sm ops-btn-danger" data-remove-item aria-label="Hapus baris">✕</button>';
+        wrap.appendChild(div);
+      });
+      recalc();
+    }
+    function collectItems() {
+      var items = [];
+      modalContent.querySelectorAll('.ops-items-row').forEach(function (rowEl) {
+        var desc = rowEl.querySelector('.ops-item-desc').value.trim();
+        var amount = Number(rowEl.querySelector('.ops-item-amount').value) || 0;
+        if (desc || amount) items.push({ description: desc, amount: amount });
+      });
+      return items;
+    }
+
+    function openForm(mod, row) {
+      var isEdit = !!row;
+      openModal((isEdit ? 'Ubah ' : 'Tambah ') + mod.label,
+        '<form id="ops-form"><div class="ops-form-grid">' +
+          mod.fields.map(function (f) { return fieldHtml(f, row); }).join('') +
+        '</div><div id="ops-form-error"></div>' +
+        '<div class="ops-form-actions">' +
+          '<button type="button" class="ops-btn" data-cancel>Batal</button>' +
+          '<button type="submit" class="ops-btn ops-btn-primary">' + (isEdit ? 'Simpan perubahan' : 'Simpan') + '</button>' +
+        '</div></form>');
+      bindItems();
+      modalContent.querySelector('[data-cancel]').addEventListener('click', closeModal);
+      var form = document.getElementById('ops-form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var payload = {};
+        mod.fields.forEach(function (f) {
+          if (f.type === 'items') {
+            var items = collectItems();
+            payload.items = items;
+            payload.total_amount = items.reduce(function (sum, i) { return sum + i.amount; }, 0);
+            return;
+          }
+          var input = form.elements[f.key];
+          if (!input) return;
+          var value = input.value.trim();
+          if (value === '') return;
+          payload[f.key] = f.type === 'number' ? Number(value) : value;
+        });
+        var submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true; submitBtn.textContent = 'Menyimpan…';
+        var request = isEdit
+          ? api('/api/ops/' + mod.entity + '/' + encodeURIComponent(row.id), { method: 'PATCH', body: payload })
+          : api('/api/ops/' + mod.entity, { method: 'POST', body: payload });
+        request.then(function () {
+          closeModal();
+          toast(isEdit ? 'Perubahan tersimpan.' : 'Data ditambahkan.');
+          load();
+        }).catch(function (err) {
+          submitBtn.disabled = false; submitBtn.textContent = isEdit ? 'Simpan perubahan' : 'Simpan';
+          document.getElementById('ops-form-error').innerHTML =
+            '<div class="ops-form-error">' + esc(err.message) + '</div>';
+        });
+      });
+    }
+
+    /* ---------- aksi per baris ---------- */
+    function handleAction(mod, action, id, btn) {
+      var row = findRow(id);
+      if (action === 'edit') return openForm(mod, row);
+      if (action === 'delete') {
+        var name = row ? (pick(row, ['name', 'title', 'participant_name', 'payer_name', 'invoice_number']) || ('#' + id)) : '#' + id;
+        return confirmModal('Hapus data', 'Hapus "' + name + '" dari ' + mod.label + '? Tindakan ini tidak bisa dibatalkan.', 'Ya, hapus', function () {
+          return api('/api/ops/' + mod.entity + '/' + encodeURIComponent(id), { method: 'DELETE' }).then(function () {
+            closeModal(); toast('Data dihapus.'); load();
+          });
+        });
+      }
+      if (action === 'convert') {
+        return confirmModal('Jadikan peserta',
+          'Lead "' + (row ? row.name : '') + '" akan dibuatkan data peserta. Lead tetap tercatat dengan status jadi peserta.',
+          'Ya, jadikan peserta', function () {
+            return api('/api/ops/leads/' + encodeURIComponent(id), { method: 'POST', body: { action: 'convert' } }).then(function () {
+              closeModal(); toast('Lead menjadi peserta.'); load();
+            });
+          });
+      }
+      if (action === 'activities') return openActivities(row);
+      if (action === 'copy-pay-link') {
+        var code = row ? pick(row, ['public_code', 'publicCode']) : null;
+        if (!code) return toast('Invoice ini belum punya link bayar publik.', true);
+        var url = window.location.origin + '/bayar/' + code;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { toast('Link bayar tersalin: ' + url); },
+            function () { toast(url); });
+        } else { toast(url); }
+        return;
+      }
+      if (action === 'midtrans') {
+        btn.disabled = true; btn.textContent = 'Membuat link…';
+        return api('/api/ops/invoice-pay', { method: 'POST', body: { invoiceId: isNaN(Number(id)) ? id : Number(id) } })
+          .then(function (json) {
+            var url = json.redirectUrl || json.redirect_url || json.url;
+            if (!url) throw new Error('Server tidak mengembalikan link pembayaran.');
+            window.open(url, '_blank', 'noopener');
+            toast('Link pembayaran Midtrans dibuka di tab baru.');
+          })
+          .catch(function (err) { toast(err.message, true); })
+          .then(function () { btn.disabled = false; btn.textContent = 'Bayar Midtrans'; });
+      }
+      if (action === 'proof') return openProof(row);
+      if (action === 'verify' || action === 'reject') {
+        var status = action === 'verify' ? 'verified' : 'rejected';
+        return confirmModal(action === 'verify' ? 'Verifikasi pembayaran' : 'Tolak pembayaran',
+          action === 'verify'
+            ? 'Pembayaran ' + (row ? fmtMoney(row.amount) : '') + ' dari ' + (row ? (row.payer_name || '') : '') + ' dinyatakan valid?'
+            : 'Pembayaran ini ditolak? Pembayar perlu dihubungi untuk konfirmasi ulang.',
+          action === 'verify' ? 'Ya, verifikasi' : 'Ya, tolak', function () {
+            return api('/api/ops/manual_payments/' + encodeURIComponent(id), { method: 'PATCH', body: { status: status } }).then(function () {
+              closeModal(); toast(action === 'verify' ? 'Pembayaran terverifikasi.' : 'Pembayaran ditolak.'); load();
+            });
+          });
+      }
+    }
+
+    function openProof(row) {
+      var id = row ? row.id : null;
+      openModal('Bukti pembayaran',
+        '<p style="font-size:0.875rem;margin-bottom:0.75rem">' +
+          esc(row ? (row.payer_name || '') : '') + ' · ' + esc(row ? fmtMoney(row.amount) : '') +
+          ' · ' + esc(row ? statusLabel(row.status) : '') + '</p>' +
+        '<img class="ops-proof-img" src="/api/ops/proof/' + encodeURIComponent(id) + '" alt="Bukti pembayaran" ' +
+          'onerror="this.outerHTML=\'<p class=&quot;ops-empty&quot;>Bukti bayar tidak tersedia atau belum diunggah.</p>\'">' +
+        '<div class="ops-form-actions"><a class="ops-btn" href="/api/ops/proof/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Buka ukuran penuh</a>' +
+        '<button type="button" class="ops-btn" data-cancel>Tutup</button></div>');
+      modalContent.querySelector('[data-cancel]').addEventListener('click', closeModal);
+    }
+
+    function openActivities(lead) {
+      if (!lead) return;
+      openModal('Aktivitas — ' + (lead.name || ''),
+        '<div id="ops-activities"><p class="ops-loading">Memuat catatan…</p></div>' +
+        (moduleWrite(byKey.leads)
+          ? '<form id="ops-activity-form" style="margin-top:1rem">' +
+              '<div class="ops-field"><label for="ops-activity-note">Tambah catatan</label>' +
+              '<textarea class="ops-textarea" id="ops-activity-note" rows="3" placeholder="Mis. Sudah dihubungi via WA, minta info biaya rombongan." required></textarea></div>' +
+              '<div class="ops-form-actions"><button type="submit" class="ops-btn ops-btn-primary">Simpan catatan</button></div>' +
+            '</form>'
+          : ''));
+      function renderActivities() {
+        api('/api/ops/activities?limit=200&offset=0').then(function (json) {
+          var rows = rowsOf(json).rows.filter(function (a) {
+            return String(a.lead_id) === String(lead.id) || String(a.entity_id) === String(lead.id);
+          });
+          var el = document.getElementById('ops-activities');
+          if (!el) return;
+          el.innerHTML = rows.length
+            ? '<div class="ops-list">' + rows.map(function (a) {
+                return '<div class="ops-list-item">' + esc(pick(a, ['note', 'body', 'content', 'description']) || '—') +
+                  '<span class="ops-cell-sub">' + esc(fmtDateTime(a.created_at)) +
+                  (pick(a, ['user_name', 'actor', 'created_by']) ? ' · ' + esc(pick(a, ['user_name', 'actor', 'created_by'])) : '') +
+                  '</span></div>';
+              }).join('') + '</div>'
+            : '<p class="ops-empty">Belum ada catatan untuk lead ini.</p>';
+        }).catch(function (err) {
+          var el = document.getElementById('ops-activities');
+          if (el) el.innerHTML = '<p class="ops-empty">' + esc(err.message) + '</p>';
+        });
+      }
+      renderActivities();
+      var form = document.getElementById('ops-activity-form');
+      if (form) form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var note = document.getElementById('ops-activity-note').value.trim();
+        if (!note) return;
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        api('/api/ops/activities', {
+          method: 'POST',
+          body: { lead_id: lead.id, entity_type: 'lead', entity_id: lead.id, type: 'note', note: note, body: note },
+        }).then(function () {
+          document.getElementById('ops-activity-note').value = '';
+          toast('Catatan tersimpan.');
+          renderActivities();
+        }).catch(function (err) { toast(err.message, true); })
+          .then(function () { btn.disabled = false; });
+      });
+    }
+
+    /* ---------- pengaturan operasional ---------- */
+    var SETTINGS_GROUPS = [
+      { title: 'PIC', fields: [
+        { key: 'pic_admin', label: 'PIC admin', type: 'text', placeholder: 'Qomar' },
+        { key: 'pic_tutor', label: 'PIC tutor', type: 'text', placeholder: 'Aga' },
+        { key: 'pic_camp', label: 'PIC camp', type: 'text', placeholder: 'Titis' },
+      ] },
+      { title: 'Jam layanan & kontak', fields: [
+        { key: 'jam_layanan', label: 'Jam layanan', type: 'text', placeholder: '08.00–20.00 WIB', full: true },
+        { key: 'email_sail', label: 'Email SAIL Academy', type: 'email', placeholder: 'sailacademypare@gmail.com' },
+        { key: 'wa_english_booster', label: 'WhatsApp English Booster', type: 'tel', placeholder: '082231050500' },
+        { key: 'wa_sail', label: 'WhatsApp SAIL Academy', type: 'tel', placeholder: '082231050400' },
+      ] },
+      { title: 'Rekening & pembayaran', note: 'Kosongkan bila belum siap ditampilkan ke peserta. Yang kosong tidak akan muncul di halaman pembayaran.', fields: [
+        { key: 'bank_name', label: 'Nama bank', type: 'text', placeholder: 'Mis. BCA' },
+        { key: 'bank_account', label: 'Nomor rekening', type: 'text' },
+        { key: 'bank_holder', label: 'Atas nama rekening', type: 'text' },
+        { key: 'ewallet', label: 'E-wallet', type: 'text', placeholder: 'Mis. DANA 08… a.n. …' },
+        { key: 'qris_note', label: 'Keterangan QRIS', type: 'text', placeholder: 'Mis. QRIS atas nama …', full: true },
+        { key: 'payment_instructions', label: 'Instruksi pembayaran', type: 'textarea', full: true,
+          help: 'Tampil ke peserta saat membayar manual, mis. sertakan nama peserta di berita transfer lalu unggah bukti.' },
+      ] },
+      { title: 'Kebijakan', fields: [
+        { key: 'refund_policy', label: 'Kebijakan refund', type: 'textarea', full: true },
+        { key: 'reschedule_policy', label: 'Kebijakan reschedule / pindah jadwal', type: 'textarea', full: true },
+      ] },
+    ];
+
+    function normalizeSettings(json) {
+      if (json && Array.isArray(json.rows)) {
+        var fromRows = {};
+        json.rows.forEach(function (r) { if (r && r.key) fromRows[r.key] = r.value; });
+        return { values: fromRows, shape: 'rows' };
+      }
+      if (json && json.settings && typeof json.settings === 'object') return { values: json.settings, shape: 'settings' };
+      if (json && json.data && typeof json.data === 'object') return { values: json.data, shape: 'flat' };
+      return { values: json || {}, shape: 'flat' };
+    }
+
+    function loadSettings() {
+      bodyEl.innerHTML = '<p class="ops-loading">Memuat pengaturan…</p>';
+      api('/api/ops/settings').then(function (json) {
+        var normalized = normalizeSettings(json);
+        var values = normalized.values;
+        /* Nomor WA resmi sudah tetap; tampilkan sebagai isian awal bila belum tersimpan. */
+        if (!values.wa_english_booster) values.wa_english_booster = '082231050500';
+        if (!values.wa_sail) values.wa_sail = '082231050400';
+
+        bodyEl.innerHTML = '<form id="ops-settings-form"><div class="ops-panel" style="padding:1.25rem">' +
+          SETTINGS_GROUPS.map(function (group) {
+            return '<div class="ops-settings-group"><h3>' + esc(group.title) + '</h3>' +
+              (group.note ? '<p class="ops-help" style="font-size:0.8125rem;color:#5c6b85;margin-bottom:0.625rem">' + esc(group.note) + '</p>' : '') +
+              '<div class="ops-form-grid">' + group.fields.map(function (f) {
+                var v = values[f.key] == null ? '' : String(values[f.key]);
+                var input = f.type === 'textarea'
+                  ? '<textarea class="ops-textarea" id="ops-s-' + f.key + '" name="' + f.key + '" rows="3">' + esc(v) + '</textarea>'
+                  : '<input class="ops-input" id="ops-s-' + f.key + '" name="' + f.key + '" type="' + f.type + '" value="' + esc(v) + '"' +
+                    (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + '>';
+                return '<div class="ops-field' + (f.full ? ' ops-field-full' : '') + '">' +
+                  '<label for="ops-s-' + f.key + '">' + esc(f.label) + '</label>' + input +
+                  (f.help ? '<p class="ops-help">' + esc(f.help) + '</p>' : '') + '</div>';
+              }).join('') + '</div></div>';
+          }).join('') +
+          '<div class="ops-form-actions"><button type="submit" class="ops-btn ops-btn-primary">Simpan pengaturan</button></div>' +
+        '</div></form>';
+
+        document.getElementById('ops-settings-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var form = e.target;
+          var out = {};
+          SETTINGS_GROUPS.forEach(function (group) {
+            group.fields.forEach(function (f) { out[f.key] = form.elements[f.key].value.trim(); });
+          });
+          var body = normalized.shape === 'rows'
+            ? { rows: Object.keys(out).map(function (k) { return { key: k, value: out[k] }; }) }
+            : normalized.shape === 'settings' ? { settings: out } : out;
+          var btn = form.querySelector('button[type="submit"]');
+          btn.disabled = true; btn.textContent = 'Menyimpan…';
+          api('/api/ops/settings', { method: 'POST', body: body }).then(function () {
+            toast('Pengaturan tersimpan.');
+          }).catch(function (err) { toast(err.message, true); })
+            .then(function () { btn.disabled = false; btn.textContent = 'Simpan pengaturan'; });
+        });
+      }).catch(showError);
+    }
+
+    /* ---------- pengguna & undangan (owner) ---------- */
+    var ROLE_OPTIONS = [
+      { value: 'owner', label: 'Owner' }, { value: 'admin', label: 'Admin' },
+      { value: 'finance', label: 'Keuangan' }, { value: 'tutor', label: 'Tutor' },
+      { value: 'viewer', label: 'Lihat saja' },
+    ];
+    function loadUsers() {
+      bodyEl.innerHTML = '<p class="ops-loading">Memuat pengguna…</p>';
+      Promise.all([
+        api('/api/ops/users'),
+        api('/api/ops/invites').catch(function () { return { rows: [] }; }),
+      ]).then(function (results) {
+        var users = rowsOf(results[0]).rows;
+        var invites = rowsOf(results[1]).rows;
+        bodyEl.innerHTML =
+          '<div class="ops-panel"><div class="ops-toolbar"><strong style="font-size:0.9375rem">Pengguna panel</strong></div>' +
+          '<div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Aktif</th><th>Aksi</th></tr></thead><tbody>' +
+          users.map(function (u) {
+            var active = u.active === undefined ? true : !!Number(u.active) || u.active === true;
+            return '<tr data-user="' + esc(u.id) + '">' +
+              '<td data-label="Nama"><span class="ops-cell-main">' + esc(u.name || '—') + '</span></td>' +
+              '<td data-label="Email">' + esc(u.email || '—') + '</td>' +
+              '<td data-label="Role"><select class="ops-select" data-user-role aria-label="Role ' + esc(u.name || '') + '">' +
+                ROLE_OPTIONS.map(function (r) {
+                  return '<option value="' + r.value + '"' + (String(u.role).toLowerCase() === r.value ? ' selected' : '') + '>' + r.label + '</option>';
+                }).join('') + '</select></td>' +
+              '<td data-label="Aktif"><label style="display:inline-flex;gap:0.4rem;align-items:center;font-size:0.8125rem">' +
+                '<input type="checkbox" data-user-active' + (active ? ' checked' : '') + '> Aktif</label></td>' +
+              '<td class="ops-td-actions" data-label="Aksi"><button type="button" class="ops-btn ops-btn-sm ops-btn-primary" data-save-user>Simpan</button></td>' +
+            '</tr>';
+          }).join('') +
+          '</tbody></table></div></div>' +
+
+          '<div class="ops-panel" style="margin-top:1rem;padding:1.25rem">' +
+            '<h3 style="font-size:0.9375rem;font-weight:800;margin-bottom:0.375rem">Undang pengguna baru</h3>' +
+            '<p style="font-size:0.8125rem;color:#5c6b85;margin-bottom:0.875rem">Link undangan hanya ditampilkan sekali setelah dibuat. Salin dan kirimkan lewat WhatsApp ke orangnya.</p>' +
+            '<form id="ops-invite-form"><div class="ops-form-grid">' +
+              '<div class="ops-field"><label for="ops-invite-email">Email</label>' +
+              '<input class="ops-input" id="ops-invite-email" type="email" required placeholder="nama@email.com"></div>' +
+              '<div class="ops-field"><label for="ops-invite-role">Role</label>' +
+              '<select class="ops-select" id="ops-invite-role">' +
+                ROLE_OPTIONS.filter(function (r) { return r.value !== 'owner'; }).map(function (r) {
+                  return '<option value="' + r.value + '">' + r.label + '</option>';
+                }).join('') + '</select></div>' +
+            '</div><div id="ops-invite-result"></div>' +
+            '<div class="ops-form-actions"><button type="submit" class="ops-btn ops-btn-accent">Buat undangan</button></div></form>' +
+          '</div>' +
+
+          (invites.length
+            ? '<h3 class="ops-section-title">Undangan menunggu</h3><div class="ops-panel"><div class="ops-table-wrap">' +
+              '<table class="ops-table"><thead><tr><th>Email</th><th>Role</th><th>Dibuat</th><th>Kedaluwarsa</th><th>Aksi</th></tr></thead><tbody>' +
+              invites.map(function (inv) {
+                return '<tr><td data-label="Email">' + esc(inv.email || '—') + '</td>' +
+                  '<td data-label="Role">' + esc(statusLabel(inv.role)) + '</td>' +
+                  '<td data-label="Dibuat">' + esc(fmtDateTime(inv.created_at)) + '</td>' +
+                  '<td data-label="Kedaluwarsa">' + esc(fmtDateTime(inv.expires_at)) + '</td>' +
+                  '<td class="ops-td-actions" data-label="Aksi"><button type="button" class="ops-btn ops-btn-sm ops-btn-danger" data-delete-invite="' + esc(inv.id) + '">Batalkan</button></td></tr>';
+              }).join('') + '</tbody></table></div></div>'
+            : '');
+
+        bodyEl.querySelectorAll('[data-save-user]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var tr = btn.closest('tr');
+            var id = tr.dataset.user;
+            btn.disabled = true;
+            api('/api/ops/users', {
+              method: 'PATCH',
+              body: {
+                id: isNaN(Number(id)) ? id : Number(id),
+                role: tr.querySelector('[data-user-role]').value,
+                active: tr.querySelector('[data-user-active]').checked ? 1 : 0,
+              },
+            }).then(function () { toast('Pengguna diperbarui.'); })
+              .catch(function (err) { toast(err.message, true); })
+              .then(function () { btn.disabled = false; });
+          });
+        });
+
+        document.getElementById('ops-invite-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var email = document.getElementById('ops-invite-email').value.trim();
+          var inviteRole = document.getElementById('ops-invite-role').value;
+          var btn = e.target.querySelector('button[type="submit"]');
+          btn.disabled = true; btn.textContent = 'Membuat…';
+          api('/api/ops/invites', { method: 'POST', body: { email: email, role: inviteRole } }).then(function (json) {
+            var row = json.row || json.invite || json;
+            var link = pick(row, ['invite_url', 'inviteUrl', 'url', 'link']);
+            var token = pick(row, ['token', 'invite_token']);
+            if (!link && token) link = window.location.origin + '/admin/setup?token=' + encodeURIComponent(token);
+            if (link && link.charAt(0) === '/') link = window.location.origin + link;
+            var resultEl = document.getElementById('ops-invite-result');
+            if (link) {
+              resultEl.innerHTML = '<div class="ops-invite-link" style="margin-top:1rem">' + esc(link) + '</div>' +
+                '<div class="ops-form-actions" style="justify-content:flex-start">' +
+                '<button type="button" class="ops-btn ops-btn-sm ops-btn-primary" id="ops-copy-invite">Salin link undangan</button></div>' +
+                '<p class="ops-help" style="font-size:0.75rem;color:#5c6b85">Link ini tidak ditampilkan lagi setelah halaman dimuat ulang.</p>';
+              document.getElementById('ops-copy-invite').addEventListener('click', function () {
+                if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { toast('Link undangan tersalin.'); });
+              });
+            } else {
+              resultEl.innerHTML = '<div class="ops-invite-link" style="margin-top:1rem">Undangan untuk ' + esc(email) + ' dibuat, tetapi server tidak mengembalikan link. Muat ulang halaman untuk melihat daftar undangan.</div>';
+            }
+            toast('Undangan dibuat.');
+          }).catch(function (err) { toast(err.message, true); })
+            .then(function () { btn.disabled = false; btn.textContent = 'Buat undangan'; });
+        });
+
+        bodyEl.querySelectorAll('[data-delete-invite]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.dataset.deleteInvite;
+            confirmModal('Batalkan undangan', 'Undangan ini dibatalkan dan link-nya tidak bisa dipakai lagi.', 'Ya, batalkan', function () {
+              return api('/api/ops/invites?id=' + encodeURIComponent(id), {
+                method: 'DELETE', body: { id: isNaN(Number(id)) ? id : Number(id) },
+              }).then(function () { closeModal(); toast('Undangan dibatalkan.'); loadUsers(); });
+            });
+          });
+        });
+      }).catch(showError);
+    }
+
+    /* ---------- mulai ---------- */
+    if (!byKey[state.tab] || byKey[state.tab].roles.indexOf(role) === -1) {
+      var firstTab = visibleModules.filter(function (m) { return !m.hiddenTab; })[0];
+      if (firstTab) state.tab = firstTab.key;
+    }
+    renderTabs();
+    load();
+  })();
+</script>

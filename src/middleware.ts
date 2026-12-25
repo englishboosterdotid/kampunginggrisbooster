@@ -16,7 +16,22 @@ const PUBLIC_API = new Set([
   '/api/payments/notification',
   // Checkout must work for visitors who are not logged in.
   '/api/payments/create',
+  // Invitee has no account yet; the invite token hash is the credential
+  // (verified inside the route, single-use, expiring).
+  '/api/ops/invites/accept',
+  // First-run owner setup from /admin/setup; the route itself only allows
+  // it while setup is still permitted.
+  '/api/auth/first-setup',
 ]);
+
+/**
+ * Public invoice endpoints (`/api/public/*`) are reached from the payment
+ * link shared with the customer; the unguessable public_code in the path is
+ * the access key and the route only returns payer-safe fields.
+ */
+function isPublicApi(path: string): boolean {
+  return PUBLIC_API.has(path) || path.startsWith('/api/public/');
+}
 
 /**
  * Cloudflare Pages appends a trailing slash to directory-style URLs
@@ -68,7 +83,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Only admin + API routes need an authenticated user. Public pages are
   // prerendered at build time, where cookies cannot be read (they live on
   // `request.headers`), so touching them there is both meaningless and noisy.
-  const needsAuth = path === '/admin' || path.startsWith('/admin/') || path.startsWith('/api');
+  // `/bayar/[code]` is a public payment page, never an admin route.
+  const isBayar = path === '/bayar' || path.startsWith('/bayar/');
+  const needsAuth =
+    !isBayar && (path === '/admin' || path.startsWith('/admin/') || path.startsWith('/api'));
 
   if (needsAuth) {
     // --- Resolve the current admin user (if any) -----------------------
@@ -116,8 +134,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // --- Guard /admin ----------------------------------------------------
   if (path.startsWith('/admin')) {
     const isLogin = path === '/admin/login';
+    // First-run setup / invite acceptance must be reachable without a
+    // session; the page itself decides whether setup is still allowed.
+    const isSetup = path === '/admin/setup';
 
-    if (!locals.user && !isLogin) {
+    if (!locals.user && !isLogin && !isSetup) {
       return context.redirect(`/admin/login?next=${encodeURIComponent(path + url.search)}`, 302);
     }
 
@@ -131,7 +152,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   // --- Guard mutating /api routes --------------------------------------
-  if (path.startsWith('/api') && !PUBLIC_API.has(path)) {
+  if (path.startsWith('/api') && !isPublicApi(path)) {
     if (!locals.user && request.method !== 'GET') {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
@@ -182,8 +203,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   response.headers.set('X-Frame-Options', 'SAMEORIGIN');
   response.headers.set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
 
-  // Admin pages must never be indexed or cached.
-  if (path.startsWith('/admin')) {
+  // Admin pages — and public invoice pages, which show a name and an
+  // amount — must never be indexed or cached.
+  if (path.startsWith('/admin') || isBayar) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
     response.headers.set('Cache-Control', 'private, no-store');
   }

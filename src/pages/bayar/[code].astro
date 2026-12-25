@@ -1,0 +1,531 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const { code = '' } = Astro.params;
+---
+
+<BaseLayout
+  title="Pembayaran Invoice"
+  description="Halaman pembayaran invoice English Booster Pare dan SAIL Academy Pare."
+  path="/bayar"
+  noindex={true}
+  bare={true}
+>
+  <div class="pay-wrap" data-code={code}>
+    <header class="pay-head">
+      <p class="pay-brand" id="pay-brand">English Booster Pare</p>
+      <h1>Pembayaran Invoice</h1>
+      <p class="pay-sub" id="pay-sub">Memuat rincian invoice…</p>
+    </header>
+
+    <div class="pay-card" id="pay-loading">
+      <p class="pay-muted">Sebentar, rincian invoice sedang dimuat.</p>
+    </div>
+
+    <div class="pay-card pay-hidden" id="pay-error">
+      <h2>Invoice tidak ditemukan</h2>
+      <p class="pay-muted">
+        Tautan pembayaran ini tidak ada di sistem kami. Periksa kembali tautan yang kamu terima,
+        atau minta admin mengirimkan ulang.
+      </p>
+    </div>
+
+    <div class="pay-hidden" id="pay-main">
+      <div class="pay-status" id="pay-status" role="status"></div>
+
+      <section class="pay-card" aria-label="Rincian invoice">
+        <div class="pay-row pay-row-head">
+          <span>Nomor invoice</span>
+          <strong id="pay-invoice-no">—</strong>
+        </div>
+        <div class="pay-row">
+          <span>Nama</span>
+          <strong id="pay-customer">—</strong>
+        </div>
+        <div class="pay-row pay-hidden" id="pay-due-row">
+          <span>Jatuh tempo</span>
+          <strong id="pay-due">—</strong>
+        </div>
+
+        <div id="pay-items"></div>
+
+        <div class="pay-row pay-hidden" id="pay-subtotal-row">
+          <span>Subtotal</span>
+          <span id="pay-subtotal">—</span>
+        </div>
+        <div class="pay-row pay-hidden" id="pay-discount-row">
+          <span>Diskon</span>
+          <span id="pay-discount">—</span>
+        </div>
+        <div class="pay-row">
+          <span>Total tagihan</span>
+          <strong id="pay-total">—</strong>
+        </div>
+        <div class="pay-row pay-hidden" id="pay-paid-row">
+          <span>Sudah dibayar</span>
+          <span id="pay-paid">—</span>
+        </div>
+        <div class="pay-row pay-row-remaining">
+          <span>Sisa yang harus dibayar</span>
+          <strong id="pay-remaining">—</strong>
+        </div>
+      </section>
+
+      <div class="pay-card pay-hidden" id="pay-done">
+        <h2 id="pay-done-title">Invoice sudah lunas</h2>
+        <p class="pay-muted" id="pay-done-body">
+          Terima kasih, tidak ada sisa tagihan untuk invoice ini. Admin akan menghubungi kamu
+          lewat WhatsApp untuk langkah berikutnya.
+        </p>
+        <a class="pay-btn pay-btn-wa" id="pay-done-wa" href="#" target="_blank" rel="noopener">
+          Hubungi admin via WhatsApp
+        </a>
+      </div>
+
+      <div id="pay-options">
+        <section class="pay-card" aria-label="Bayar online">
+          <h2>Bayar online</h2>
+          <p class="pay-muted">
+            QRIS, virtual account, e-wallet, dan kartu lewat Midtrans. Status invoice berubah
+            otomatis setelah pembayaran terkonfirmasi.
+          </p>
+          <button type="button" class="pay-btn pay-btn-primary" id="pay-midtrans">
+            Bayar sekarang
+          </button>
+          <p class="pay-note pay-hidden" id="pay-midtrans-note" role="alert"></p>
+        </section>
+
+        <section class="pay-card" aria-label="Transfer manual">
+          <h2>Transfer manual</h2>
+
+          <div id="pay-destination"></div>
+
+          <div class="pay-hidden" id="pay-no-destination">
+            <p class="pay-muted">
+              Tujuan transfer belum ditampilkan di halaman ini. Hubungi admin untuk meminta nomor
+              rekening resmi, lalu unggah bukti transfernya di bawah.
+            </p>
+            <a class="pay-btn pay-btn-wa" id="pay-wa" href="#" target="_blank" rel="noopener">
+              Hubungi admin via WhatsApp
+            </a>
+          </div>
+
+          <form id="pay-form" novalidate>
+            <label>
+              Nama pembayar
+              <input name="payer_name" type="text" autocomplete="name" required />
+            </label>
+            <label>
+              Nomor WhatsApp pembayar
+              <input name="payer_phone" type="tel" autocomplete="tel" inputmode="tel" required />
+            </label>
+            <div class="pay-grid">
+              <label>
+                Nominal yang ditransfer (Rp)
+                <input name="amount" type="number" min="1" step="1" inputmode="numeric" required />
+              </label>
+              <label>
+                Tanggal &amp; jam transfer
+                <input name="paid_at" type="datetime-local" />
+              </label>
+            </div>
+            <label>
+              Metode
+              <select name="method" required>
+                <option value="transfer_bank">Transfer bank</option>
+                <option value="ewallet">E-wallet</option>
+                <option value="qris">QRIS</option>
+                <option value="tunai">Tunai</option>
+                <option value="lainnya">Lainnya</option>
+              </select>
+            </label>
+            <label>
+              Bukti pembayaran (JPG/PNG/WebP/PDF, maks. 1,5 MB)
+              <input
+                name="proof"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                required
+              />
+            </label>
+            <div class="pay-preview pay-hidden" id="pay-preview"></div>
+            <label>
+              Catatan (opsional)
+              <input name="notes" type="text" maxlength="500" placeholder="Mis. transfer dari rekening atas nama …" />
+            </label>
+
+            <p class="pay-note">
+              Setelah bukti terkirim, statusnya <strong>menunggu verifikasi finance</strong>.
+              Invoice belum dinyatakan lunas sampai finance memeriksa bukti transfermu.
+            </p>
+            <p class="pay-note pay-error-text pay-hidden" id="pay-form-error" role="alert"></p>
+            <button type="submit" class="pay-btn pay-btn-accent" id="pay-submit">
+              Kirim bukti pembayaran
+            </button>
+          </form>
+
+          <div class="pay-success pay-hidden" id="pay-success" role="status">
+            <h3>Bukti diterima — menunggu verifikasi finance</h3>
+            <p>
+              Terima kasih. Finance kami akan memeriksa bukti transfermu, lalu status invoice
+              diperbarui. Simpan bukti aslinya sampai status invoice berubah.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <p class="pay-foot" id="pay-foot"></p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .pay-wrap { max-width: 640px; margin: 0 auto; padding: 2rem 1rem 3.5rem; color: #16294f; }
+  .pay-head { text-align: center; margin-bottom: 1.25rem; }
+  .pay-brand { color: #e5212d; font-weight: 800; letter-spacing: .02em; margin: 0 0 .25rem; }
+  .pay-head h1 { color: #0f1f43; font-size: 1.75rem; font-weight: 800; margin: 0; }
+  .pay-sub { color: #5b6b8c; margin: .4rem 0 0; }
+  .pay-card {
+    background: #fff; border: 1px solid #dde3ef; border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(14,31,67,.04), 0 8px 24px -8px rgba(14,31,67,.1);
+    padding: 1.25rem; margin-bottom: 1rem;
+  }
+  .pay-card h2 { color: #0f1f43; font-size: 1.1rem; font-weight: 800; margin: 0 0 .5rem; }
+  .pay-muted { color: #5b6b8c; line-height: 1.6; margin: 0 0 .75rem; }
+  .pay-hidden { display: none !important; }
+  .pay-status {
+    border-radius: .75rem; padding: .8rem 1rem; font-weight: 700; margin-bottom: 1rem;
+    background: #eef1f7; color: #0f1f43; border: 1px solid #dde3ef;
+  }
+  .pay-status.is-paid { background: #e6f6f1; color: #0b6b4f; border-color: #bfe8d8; }
+  .pay-status.is-pending { background: #fff7e6; color: #8a5a00; border-color: #f3dfae; }
+  .pay-status.is-cancelled { background: #fdedee; color: #c4161f; border-color: #fbd5d7; }
+  .pay-row {
+    display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0;
+    border-bottom: 1px dashed #e6ebf4;
+  }
+  .pay-row:last-child { border-bottom: 0; }
+  .pay-row span:first-child { color: #5b6b8c; }
+  .pay-row-remaining { font-size: 1.05rem; }
+  .pay-row-remaining strong { color: #e5212d; }
+  .pay-item { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; }
+  .pay-item small { color: #5b6b8c; display: block; }
+  .pay-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    width: 100%; padding: .85rem 1.25rem; border-radius: .75rem; border: 0; cursor: pointer;
+    font-weight: 800; font-size: 1rem; text-decoration: none; margin-top: .5rem;
+  }
+  .pay-btn[disabled] { opacity: .6; cursor: wait; }
+  .pay-btn-primary { background: #0f1f43; color: #fff; }
+  .pay-btn-accent { background: #e5212d; color: #fff; }
+  .pay-btn-wa { background: #128c4b; color: #fff; width: auto; }
+  .pay-dest { background: #eef1f7; border-radius: .75rem; padding: 1rem; margin-bottom: 1rem; }
+  .pay-dest p { margin: .2rem 0; }
+  .pay-account { font-size: 1.25rem; font-weight: 800; color: #0f1f43; letter-spacing: .03em; }
+  .pay-copy {
+    background: #fff; border: 1px solid #c2cce0; color: #0f1f43; border-radius: .5rem;
+    padding: .35rem .8rem; font-weight: 700; cursor: pointer; margin-top: .5rem;
+  }
+  .pay-form, #pay-form { display: grid; gap: .9rem; margin-top: 1rem; }
+  #pay-form label { display: grid; gap: .35rem; font-weight: 700; color: #0f1f43; font-size: .92rem; }
+  #pay-form input, #pay-form select {
+    padding: .7rem .8rem; border: 1px solid #c2cce0; border-radius: .6rem;
+    font: inherit; font-weight: 500; width: 100%; box-sizing: border-box; background: #fff;
+  }
+  .pay-grid { display: grid; gap: .9rem; }
+  @media (min-width: 560px) { .pay-grid { grid-template-columns: 1fr 1fr; } }
+  .pay-preview img { max-width: 100%; max-height: 320px; border-radius: .6rem; border: 1px solid #dde3ef; }
+  .pay-preview p { color: #5b6b8c; margin: 0; }
+  .pay-note { color: #5b6b8c; font-size: .9rem; line-height: 1.55; margin: 0; }
+  .pay-error-text { color: #c4161f; font-weight: 700; }
+  .pay-success { background: #fff7e6; border: 1px solid #f3dfae; border-radius: .75rem; padding: 1rem; margin-top: 1rem; }
+  .pay-success h3 { margin: 0 0 .4rem; color: #8a5a00; }
+  .pay-success p { margin: 0; line-height: 1.6; }
+  .pay-foot { text-align: center; color: #5b6b8c; font-size: .88rem; line-height: 1.6; }
+</style>
+
+<script>
+  const wrap = document.querySelector('.pay-wrap');
+  const code = wrap?.getAttribute('data-code') ?? '';
+  const api = `/api/public/invoice/${encodeURIComponent(code)}`;
+  const $ = (id) => document.getElementById(id);
+  const rupiah = (n) => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[c]);
+
+  const STATUS = {
+    menunggu: ['Belum dibayar', ''],
+    jatuh_tempo: ['Sudah jatuh tempo', 'is-cancelled'],
+    draft: ['Belum diterbitkan', ''],
+    refund: ['Invoice direfund', 'is-cancelled'],
+    belum_bayar: ['Belum dibayar', ''],
+    unpaid: ['Belum dibayar', ''],
+    pending: ['Belum dibayar', ''],
+    sebagian: ['Dibayar sebagian', 'is-pending'],
+    partial: ['Dibayar sebagian', 'is-pending'],
+    menunggu_verifikasi: ['Menunggu verifikasi finance', 'is-pending'],
+    lunas: ['Lunas', 'is-paid'],
+    paid: ['Lunas', 'is-paid'],
+    batal: ['Invoice dibatalkan', 'is-cancelled'],
+    dibatalkan: ['Invoice dibatalkan', 'is-cancelled'],
+    cancelled: ['Invoice dibatalkan', 'is-cancelled'],
+    void: ['Invoice dibatalkan', 'is-cancelled'],
+  };
+
+  let invoice = null;
+  let proofDataUrl = '';
+  let proofName = '';
+
+  function waHref(inv, text) {
+    return `https://wa.me/${inv.contact.whatsapp}?text=${encodeURIComponent(text)}`;
+  }
+
+  function render(inv) {
+    invoice = inv;
+    $('pay-loading').classList.add('pay-hidden');
+    $('pay-main').classList.remove('pay-hidden');
+    $('pay-brand').textContent = inv.brand_label;
+    $('pay-sub').textContent = `Invoice ${inv.invoice_no} untuk ${inv.customer_name}`;
+
+    const cancelled = ['batal', 'dibatalkan', 'cancelled', 'void', 'refund', 'draft'].includes(inv.status);
+    const paid = inv.remaining <= 0 || ['lunas', 'paid'].includes(inv.status);
+    const [label, tone] = STATUS[inv.status] ?? [inv.status, ''];
+    const statusEl = $('pay-status');
+    statusEl.className = `pay-status ${paid ? 'is-paid' : tone}`;
+    statusEl.textContent = paid
+      ? 'Status: Lunas. Terima kasih.'
+      : inv.pending_manual_payments > 0
+        ? `Status: ${label}. Bukti transfermu sedang menunggu verifikasi finance — invoice belum dinyatakan lunas sampai verifikasi selesai.`
+        : `Status: ${label}. Sisa tagihan ${rupiah(inv.remaining)}.`;
+
+    $('pay-invoice-no').textContent = inv.invoice_no;
+    $('pay-customer').textContent = inv.customer_name;
+    if (inv.due_date) {
+      const due = new Date(inv.due_date);
+      $('pay-due').textContent = Number.isNaN(due.getTime())
+        ? inv.due_date
+        : due.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      $('pay-due-row').classList.remove('pay-hidden');
+    }
+
+    $('pay-items').innerHTML = (inv.items ?? [])
+      .map(
+        (item) => `<div class="pay-item"><span>${esc(item.name)}${
+          item.qty > 1 ? `<small>${item.qty} × ${rupiah(item.price)}</small>` : ''
+        }</span><span>${rupiah(item.amount)}</span></div>`,
+      )
+      .join('');
+
+    if (inv.discount > 0) {
+      $('pay-subtotal').textContent = rupiah(inv.subtotal);
+      $('pay-subtotal-row').classList.remove('pay-hidden');
+      $('pay-discount').textContent = '−' + rupiah(inv.discount);
+      $('pay-discount-row').classList.remove('pay-hidden');
+    }
+    $('pay-total').textContent = rupiah(inv.total);
+    if (inv.paid_amount > 0) {
+      $('pay-paid').textContent = rupiah(inv.paid_amount);
+      $('pay-paid-row').classList.remove('pay-hidden');
+    }
+    $('pay-remaining').textContent = rupiah(inv.remaining);
+
+    const waText = `Halo admin, saya ingin bertanya soal invoice ${inv.invoice_no}.`;
+    $('pay-wa').href = waHref(inv, waText);
+    $('pay-done-wa').href = waHref(inv, waText);
+
+    if (paid || cancelled) {
+      $('pay-options').classList.add('pay-hidden');
+      $('pay-done').classList.remove('pay-hidden');
+      if (cancelled) {
+        $('pay-done-title').textContent = 'Invoice dibatalkan';
+        $('pay-done-body').textContent =
+          'Invoice ini sudah dibatalkan dan tidak bisa dibayar. Hubungi admin bila ini keliru.';
+      }
+    } else {
+      $('pay-options').classList.remove('pay-hidden');
+      $('pay-done').classList.add('pay-hidden');
+      $('pay-midtrans').textContent = `Bayar ${rupiah(inv.remaining)} sekarang`;
+    }
+
+    // Tujuan transfer manual dari settings; kosong → arahkan ke admin WA.
+    const dest = inv.payment_destination ?? {};
+    const hasDestination = Boolean(dest.bank_account || dest.ewallet || dest.qris_note);
+    if (hasDestination) {
+      $('pay-no-destination').classList.add('pay-hidden');
+      $('pay-destination').innerHTML = `
+        <div class="pay-dest">
+          ${dest.bank_name ? `<p>Bank <strong>${esc(dest.bank_name)}</strong></p>` : ''}
+          ${dest.bank_account ? `<p class="pay-account">${esc(dest.bank_account)}</p>` : ''}
+          ${dest.bank_holder ? `<p>a.n. ${esc(dest.bank_holder)}</p>` : ''}
+          ${dest.ewallet ? `<p>E-wallet: <strong>${esc(dest.ewallet)}</strong></p>` : ''}
+          ${dest.qris_note ? `<p>${esc(dest.qris_note)}</p>` : ''}
+          ${dest.payment_instructions ? `<p>${esc(dest.payment_instructions)}</p>` : ''}
+          <p>Nominal: <strong>${rupiah(inv.remaining)}</strong> · Berita: ${esc(inv.invoice_no)}</p>
+          ${dest.bank_account ? '<button type="button" class="pay-copy" id="pay-copy">Salin nomor rekening</button>' : ''}
+        </div>`;
+      const copyBtn = $('pay-copy');
+      copyBtn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(dest.bank_account);
+          copyBtn.textContent = 'Tersalin';
+        } catch {
+          copyBtn.textContent = dest.bank_account;
+        }
+      });
+    } else {
+      $('pay-destination').innerHTML = '';
+      $('pay-no-destination').classList.remove('pay-hidden');
+    }
+
+    const form = $('pay-form');
+    if (!form.payer_name.value) form.payer_name.value = inv.customer_name;
+    if (!form.amount.value) form.amount.value = inv.remaining;
+    if (!form.paid_at.value) {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      form.paid_at.value = now.toISOString().slice(0, 16);
+    }
+
+    const foot = [inv.contact.pic_admin && `PIC: ${inv.contact.pic_admin}`, inv.contact.jam_layanan]
+      .filter(Boolean)
+      .join(' · ');
+    $('pay-foot').textContent = foot
+      ? `${foot}. Ada kendala? Hubungi admin via WhatsApp.`
+      : 'Ada kendala? Hubungi admin via WhatsApp.';
+  }
+
+  async function load() {
+    try {
+      const res = await fetch(api, { headers: { accept: 'application/json' } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.invoice) throw new Error(data.error || 'not found');
+      render(data.invoice);
+    } catch {
+      $('pay-loading').classList.add('pay-hidden');
+      $('pay-error').classList.remove('pay-hidden');
+      $('pay-sub').textContent = 'Tautan pembayaran tidak valid.';
+    }
+  }
+
+  $('pay-midtrans').addEventListener('click', async (event) => {
+    const btn = event.currentTarget;
+    const note = $('pay-midtrans-note');
+    btn.disabled = true;
+    btn.textContent = 'Menyiapkan pembayaran…';
+    note.classList.add('pay-hidden');
+    try {
+      const res = await fetch(`${api}?action=midtrans`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.redirectUrl) {
+        throw new Error(data.error || 'Pembayaran online belum bisa dibuat.');
+      }
+      window.location.href = data.redirectUrl;
+    } catch (err) {
+      note.textContent = `${err.message} Kamu juga bisa transfer manual di bawah atau hubungi admin via WhatsApp.`;
+      note.classList.remove('pay-hidden');
+      btn.disabled = false;
+      if (invoice) btn.textContent = `Bayar ${rupiah(invoice.remaining)} sekarang`;
+    }
+  });
+
+  const proofInput = document.querySelector('input[name="proof"]');
+  proofInput.addEventListener('change', () => {
+    const file = proofInput.files?.[0];
+    const preview = $('pay-preview');
+    proofDataUrl = '';
+    proofName = '';
+    preview.innerHTML = '';
+    preview.classList.add('pay-hidden');
+    if (!file) return;
+
+    const errorEl = $('pay-form-error');
+    const fail = (message) => {
+      errorEl.textContent = message;
+      errorEl.classList.remove('pay-hidden');
+      proofInput.value = '';
+    };
+    if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) {
+      fail('Bukti harus berupa JPG, PNG, WebP, atau PDF.');
+      return;
+    }
+    if (file.size > 1.5 * 1024 * 1024) {
+      fail('Ukuran bukti maksimal 1,5 MB. Kompres atau foto ulang dengan ukuran lebih kecil.');
+      return;
+    }
+    errorEl.classList.add('pay-hidden');
+    proofName = file.name;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      proofDataUrl = String(reader.result ?? '');
+      preview.innerHTML =
+        file.type === 'application/pdf'
+          ? `<p>Bukti PDF siap dikirim: <strong>${esc(file.name)}</strong></p>`
+          : `<img src="${proofDataUrl}" alt="Pratinjau bukti pembayaran" />`;
+      preview.classList.remove('pay-hidden');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('pay-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const btn = $('pay-submit');
+    const errorEl = $('pay-form-error');
+    errorEl.classList.add('pay-hidden');
+
+    if (!proofDataUrl) {
+      errorEl.textContent = 'Unggah bukti pembayaran dulu (JPG/PNG/WebP/PDF, maks. 1,5 MB).';
+      errorEl.classList.remove('pay-hidden');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Mengirim bukti…';
+    try {
+      const res = await fetch(api, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          payer_name: form.payer_name.value.trim(),
+          payer_phone: form.payer_phone.value.trim(),
+          amount: Number(form.amount.value),
+          paid_at: form.paid_at.value ? new Date(form.paid_at.value).toISOString() : '',
+          method: form.method.value,
+          notes: form.notes.value.trim(),
+          proof: proofDataUrl,
+          proof_name: proofName,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const fieldError = data.fields ? Object.values(data.fields)[0] : '';
+        throw new Error(fieldError || data.error || 'Gagal mengirim bukti pembayaran.');
+      }
+      form.classList.add('pay-hidden');
+      $('pay-success').classList.remove('pay-hidden');
+      // Segarkan status (menunggu verifikasi) tanpa mengosongkan pesan sukses.
+      const fresh = await fetch(api).then((r) => r.json()).catch(() => null);
+      if (fresh?.invoice) {
+        render(fresh.invoice);
+        form.classList.add('pay-hidden');
+        $('pay-success').classList.remove('pay-hidden');
+      }
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.classList.remove('pay-hidden');
+      btn.disabled = false;
+      btn.textContent = 'Kirim bukti pembayaran';
+    }
+  });
+
+  load();
+</script>

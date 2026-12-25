@@ -3,6 +3,8 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { applyNotification, getDb, getPaymentByOrderId, getSettings } from '../../../lib/db';
 import { mapStatus, midtransConfig, verifyNotification } from '../../../lib/midtrans';
+// Backend ops dibangun paralel; kontrak nama fungsi ini yang disepakati.
+import { ensureOps, recomputeInvoice } from '../../../lib/ops';
 
 /**
  * Midtrans HTTP notification (webhook).
@@ -89,6 +91,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
       paymentType: notification.payment_type ?? null,
       raw,
     });
+
+    // Invoice payments carry invoice_id (additive column from ops): refresh
+    // paid_amount/remaining/status from the verified payment rows. A failure
+    // here falls into the catch below → 500 → Midtrans retries, and both
+    // applyNotification and the recompute are idempotent.
+    const invoiceId = (payment as { invoice_id?: number | null }).invoice_id;
+    if (invoiceId) {
+      await ensureOps(db);
+      await recomputeInvoice(db, invoiceId);
+    }
 
     return new Response(JSON.stringify({ ok: true }), {
       status: 200,

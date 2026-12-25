@@ -6,7 +6,7 @@ import { SITE_CSS } from '../lib/css-manifest';
 
 export interface Props {
   title: string;
-  active?: 'dashboard' | 'posts' | 'media' | 'leads' | 'payments' | 'settings';
+  active?: 'dashboard' | 'operasional' | 'posts' | 'media' | 'leads' | 'payments' | 'settings';
   /** Extra header actions rendered on the right. */
   heading?: string;
   description?: string;
@@ -14,16 +14,36 @@ export interface Props {
 
 const { title, active = 'dashboard', heading, description } = Astro.props;
 
-const nav = [
-  { key: 'dashboard', label: 'Dashboard', href: '/admin', icon: 'dashboard' },
-  { key: 'posts', label: 'Artikel', href: '/admin/posts', icon: 'file-text' },
-  { key: 'media', label: 'Media', href: '/admin/media', icon: 'image' },
-  { key: 'leads', label: 'Pendaftar', href: '/admin/leads', icon: 'inbox' },
-  { key: 'payments', label: 'Pembayaran', href: '/admin/payments', icon: 'wallet' },
-  { key: 'settings', label: 'Pengaturan', href: '/admin/settings', icon: 'settings' },
+const user = Astro.locals.user;
+const role = (user?.role ?? '').toLowerCase();
+
+const roleLabel: Record<string, string> = {
+  owner: 'Owner',
+  admin: 'Admin',
+  finance: 'Keuangan',
+  tutor: 'Tutor',
+  viewer: 'Lihat saja',
+};
+
+/*
+ * Nav disaring menurut role supaya menu yang tidak relevan tidak tampil.
+ * Ini hanya soal tampilan — penjaga sebenarnya tetap di server (API),
+ * jadi menyembunyikan menu di sini tidak pernah jadi satu-satunya pengaman.
+ * Role lama/tidak dikenal (mis. akun admin sebelum role operasional ada)
+ * tetap melihat semua menu agar tidak terkunci dari panelnya sendiri.
+ */
+const ALL_ROLES = ['owner', 'admin', 'finance', 'tutor', 'viewer'];
+const navAll = [
+  { key: 'dashboard', label: 'Dashboard', href: '/admin', icon: 'dashboard', roles: ALL_ROLES },
+  { key: 'operasional', label: 'Operasional', href: '/admin/operasional', icon: 'users', roles: ALL_ROLES },
+  { key: 'posts', label: 'Artikel', href: '/admin/posts', icon: 'file-text', roles: ['owner', 'admin'] },
+  { key: 'media', label: 'Media', href: '/admin/media', icon: 'image', roles: ['owner', 'admin'] },
+  { key: 'leads', label: 'Pendaftar', href: '/admin/leads', icon: 'inbox', roles: ['owner', 'admin', 'finance'] },
+  { key: 'payments', label: 'Pembayaran', href: '/admin/payments', icon: 'wallet', roles: ['owner', 'admin', 'finance'] },
+  { key: 'settings', label: 'Pengaturan Website', href: '/admin/settings', icon: 'settings', roles: ['owner', 'admin'] },
 ] as const;
 
-const user = Astro.locals.user;
+const nav = navAll.filter((item) => !ALL_ROLES.includes(role) || item.roles.includes(role as never));
 ---
 
 <!doctype html>
@@ -133,7 +153,9 @@ const user = Astro.locals.user;
             <div class="flex items-center gap-2.5 border-l border-line pl-3">
               <div class="hidden text-right sm:block">
                 <p class="text-xs font-bold leading-tight text-navy-900">{user?.name ?? 'Admin'}</p>
-                <p class="text-[10px] leading-tight text-muted">{user?.email ?? ''}</p>
+                <p class="text-[10px] leading-tight text-muted">
+                  {user?.email ?? ''}{role ? ` · ${roleLabel[role] ?? role}` : ''}
+                </p>
               </div>
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-xs font-extrabold text-crimson-400">
                 {(user?.name ?? 'A').slice(0, 1).toUpperCase()}

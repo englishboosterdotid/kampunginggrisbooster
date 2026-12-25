@@ -1592,7 +1592,13 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
         { key: 'refund_policy', label: 'Template kebijakan refund & DP (invoice/WhatsApp)', type: 'textarea', full: true,
           help: 'Terisi otomatis dari ketentuan final bila masih kosong.' },
         { key: 'reschedule_policy', label: 'Template kebijakan reschedule / jadwal (invoice/WhatsApp)', type: 'textarea', full: true,
-          help: 'Intake 11 Januari 2027, batas daftar 8 Januari 2027, offline Main 1–5 + camp, online bergilir, sertifikat 75%.' },
+          help: 'Intake 11 Januari 2027 full camp Foundation + Speaking Kerja min. 8 peserta/kelas, batas daftar 8 Januari 2027, Skor/WHV Main 1–2/private/online, online bergilir, sertifikat 75%.' },
+      ] },
+      { title: 'Intake 11 Januari 2027', note: 'Keputusan Sifa: full camp hanya Foundation Speaking + Speaking for Work & Interview, minimum 8 peserta per kelas, pendaftaran/cek level ditutup 8 Januari 2027. Skor Karier & WHV-Ready intake itu Main 1–2/hari, private, atau online; full camp daftar tunggu. Jadwal minggu pertama ada di menu Jadwal, item full camp Skor/WHV di Katalog berstatus nonaktif/daftar tunggu.', fields: [
+        { key: 'intake_policy', label: 'Template intake 11 Januari 2027 (sampaikan sebelum menerima pembayaran)', type: 'textarea', full: true,
+          help: 'Termasuk jadwal camp pagi gabungan 05.30–06.15, Foundation 08.00–12.00, Speaking Kerja 13.00–17.00, camp malam gabungan 19.00–20.00, exam Jumat bergantian, dan gerbang minimum 8 Januari.' },
+        { key: 'intake_expansion', label: 'Opsi ekspansi internal Skor/WHV full camp (jangan diumumkan sebelum diaktifkan Sifa)', type: 'textarea', full: true,
+          help: 'Tutor, kamar, dan ruang kelas di sekitar Pare aman/mudah dicari lagi; kapasitas bukan kendala utama. Buka hanya bila permintaan daftar tunggu + tutor + ruang/kamar terkonfirmasi tertulis.' },
       ] },
     ];
 
@@ -1623,7 +1629,7 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
               '<div class="ops-form-grid">' + group.fields.map(function (f) {
                 var v = values[f.key] == null ? '' : String(values[f.key]);
                 var input = f.type === 'textarea'
-                  ? '<textarea class="ops-textarea" id="ops-s-' + f.key + '" name="' + f.key + '" rows="' + (f.key.indexOf('_policy') !== -1 ? '10' : '3') + '">' + esc(v) + '</textarea>'
+                  ? '<textarea class="ops-textarea" id="ops-s-' + f.key + '" name="' + f.key + '" rows="' + (f.key.indexOf('_policy') !== -1 || f.key.indexOf('intake_') === 0 ? '10' : '3') + '">' + esc(v) + '</textarea>'
                   : '<input class="ops-input" id="ops-s-' + f.key + '" name="' + f.key + '" type="' + f.type + '" value="' + esc(v) + '"' +
                     (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + '>';
                 return '<div class="ops-field' + (f.full ? ' ops-field-full' : '') + '">' +

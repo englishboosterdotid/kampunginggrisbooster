@@ -32,6 +32,8 @@ const OPS_KEYS = [
   'pic_camp',
   'refund_policy',
   'reschedule_policy',
+  'intake_policy',
+  'intake_expansion',
   'jam_layanan',
   'wa_english_booster',
   'wa_sail',
@@ -45,6 +47,8 @@ const MAX_LENGTH: Record<string, number> = {
   // Template kebijakan final cukup panjang; jangan terpotong batas default.
   refund_policy: 6000,
   reschedule_policy: 6000,
+  intake_policy: 6000,
+  intake_expansion: 6000,
 };
 
 function pickOpsSettings(settings: Record<string, string>): Record<string, string> {

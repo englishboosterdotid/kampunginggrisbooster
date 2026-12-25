@@ -48,7 +48,10 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
   const program = found?.program;
   const variant = found?.variant;
   if (!found || !variant?.checkout || !(variant.price > 0)) {
-    errors.program = 'Pilih paket program (mode, durasi, dan intensitas) yang tersedia.';
+    errors.program =
+      variant && !variant.checkout && variant.camp && (variant.mainPerDay ?? 0) >= 3
+        ? 'Full camp program ini masuk daftar tunggu untuk intake berikutnya. Intake 11 Januari 2027 pilih Main 1–2/hari, private, atau online, atau chat admin untuk masuk daftar tunggu.'
+        : 'Pilih paket program (mode, durasi, dan intensitas) yang tersedia.';
   }
   // DP hanya untuk program offline; paket online dibayar lunas.
   if (kind === 'dp' && variant && variant.mode !== 'Offline') {

@@ -12,6 +12,9 @@ import {
   SERVICE_HOURS,
   DP_REMAINDER_DUE,
   dpSummary,
+  intakeGateSummary,
+  intakeScheduleRows,
+  intakeWaitlistSummary,
   policyFaqs,
 } from '../data/policy';
 
@@ -54,16 +57,7 @@ const rombonganRows = [
   },
 ];
 
-const offlineSchedule = [
-  { time: '05.30–06.15', activity: 'Kelas camp pagi: vocabulary/speaking drill dan target harian (paket camp)' },
-  { time: '08.00–09.00', activity: 'Main 1 Core' },
-  { time: '09.15–10.15', activity: 'Main 2 Language' },
-  { time: '10.30–11.30', activity: 'Main 3 Practice' },
-  { time: '13.00–14.00', activity: 'Main 4 Lab' },
-  { time: '14.15–15.15', activity: 'Main 5 Clinic (khusus pilihan Main 5)' },
-  { time: '19.00–20.00', activity: 'Kelas camp malam: conversation, review kesalahan, persiapan exam (paket camp)' },
-  { time: 'Jumat 08.00–09.30', activity: 'Exam mingguan 90 menit: speaking check, mock interview, simulasi TOEIC/TOEFL, atau audit dokumen WHV, plus remedial dan laporan perkembangan' },
-];
+const offlineSchedule = intakeScheduleRows.map((r) => ({ time: r.time, activity: r.activity }));
 
 const offlineTotals = [
   { choice: 'Main 1 tanpa camp', twoWeeks: '10 pertemuan', month: '20 pertemuan', twoMonths: '40 pertemuan', threeMonths: '60 pertemuan' },
@@ -84,7 +78,7 @@ const onlineSchedule = [
 
 <BaseLayout
   title="Syarat & Ketentuan — Refund, Reschedule, Jadwal"
-  description="Kebijakan refund dan reschedule English Booster Pare, jadwal intake 11 Januari 2027, pola offline Main 1–5 + camp, online bergilir, dan kehadiran minimum sertifikat 75%."
+  description="Kebijakan refund dan reschedule English Booster Pare, intake 11 Januari 2027 full camp Foundation dan Speaking Kerja minimum 8 peserta per kelas, gerbang 8 Januari 2027, online bergilir, dan kehadiran minimum sertifikat 75%."
   path="/syarat-ketentuan"
   schema={schema}
   keywords={['kebijakan refund english booster', 'syarat ketentuan kampung inggris pare', 'reschedule kursus pare']}
@@ -92,7 +86,7 @@ const onlineSchedule = [
   <PageHero
     eyebrow="Syarat & Ketentuan"
     title="Refund, reschedule, dan jadwal kelas"
-    description={`Berlaku mulai ${POLICY_EFFECTIVE}. Intake berikutnya mulai ${INTAKE_START}; pendaftaran dan cek level sampai ${INTAKE_DEADLINE}.`}
+    description={`Berlaku mulai ${POLICY_EFFECTIVE}. Intake berikutnya mulai ${INTAKE_START}; pendaftaran dan cek level ditutup ${INTAKE_DEADLINE}. Full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas.`}
     crumbs={[{ name: 'Syarat & Ketentuan', path: '/syarat-ketentuan' }]}
     align="left"
   >
@@ -122,6 +116,14 @@ const onlineSchedule = [
           <p class="mt-0.5 text-xs text-muted">WhatsApp {site.phoneDisplay}.</p>
         </div>
       </div>
+
+      <h2 class="mt-12 text-xl font-extrabold text-navy-900">Intake 11 Januari 2027: full camp, minimum kelas, dan gerbang 8 Januari</h2>
+      <ul class="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-muted">
+        <li>Full camp intake {INTAKE_START} hanya untuk <strong class="text-navy-900">Foundation Speaking</strong> dan <strong class="text-navy-900">Speaking for Work &amp; Interview</strong>, <strong class="text-navy-900">minimum 8 peserta per kelas</strong> (maks. 8 peserta). Pendaftaran dan cek level ditutup {INTAKE_DEADLINE}.</li>
+        <li>{intakeWaitlistSummary}</li>
+        <li>{intakeGateSummary}</li>
+        <li>Ketentuan minimum dan gerbang ini disampaikan admin sebelum menerima pembayaran. Tidak ada pengalihan, penundaan, atau perubahan program tanpa persetujuan peserta yang dicatat tertulis.</li>
+      </ul>
 
       <h2 class="mt-12 text-xl font-extrabold text-navy-900">1. Prinsip umum</h2>
       <ul class="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-muted">
@@ -225,20 +227,20 @@ const onlineSchedule = [
       </ul>
 
       <h2 class="mt-12 text-xl font-extrabold text-navy-900">6. Jadwal kelas</h2>
-      <h3 class="mt-5 text-base font-extrabold text-navy-900">Offline di Pare: Main 1–5/hari + camp pagi &amp; malam</h3>
+      <h3 class="mt-5 text-base font-extrabold text-navy-900">Offline di Pare: jadwal full camp intake 11 Januari 2027</h3>
       <p class="mt-3 text-[15px] leading-relaxed text-muted">
-        Offline dijual per durasi (2 minggu, 1, 2, atau 3 bulan; 1 bulan adalah blok 4 minggu). Kamu memilih
-        Main 1, 2, 3, 4, atau 5 pertemuan per hari, Senin–Kamis, setiap main 60 menit, ditambah exam
-        mingguan Jumat 90 menit. Paket camp menambah kelas camp pagi 45 menit dan kelas camp malam 60 menit.
-        Rekomendasi full camp adalah <strong class="text-navy-900">Main 4 + camp pagi dan malam</strong>, total 6 pertemuan per hari.
-        Urutan main diambil dari atas sesuai intensitas: Main 2 berarti Main 1–2, Main 4 berarti Main 1–4.
+        Full camp intake {INTAKE_START} hanya Foundation Speaking dan Speaking for Work &amp; Interview,
+        minimum 8 peserta per kelas, dengan jadwal di bawah. {intakeWaitlistSummary}
+        Pilihan offline lain (Main 1–2/hari, private, dan intensitas lain yang disepakati) dijual per
+        durasi 2 minggu, 1, 2, atau 3 bulan dan dikonfirmasi tertulis sebelum bayar mengikuti
+        ketersediaan tutor dan ruang.
       </p>
       <div class="mt-4 overflow-x-auto rounded-2xl border border-line">
         <table class="w-full min-w-[540px] border-collapse text-left text-sm">
           <thead>
             <tr class="bg-cream">
               <th class="px-4 py-3 font-extrabold text-navy-900">Jam WIB</th>
-              <th class="px-4 py-3 font-extrabold text-navy-900">Kegiatan Senin–Kamis</th>
+              <th class="px-4 py-3 font-extrabold text-navy-900">Kegiatan full camp</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-line">

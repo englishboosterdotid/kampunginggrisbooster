@@ -8,6 +8,7 @@ import PostCard from '../components/PostCard.astro';
 import FAQ from '../components/FAQ.astro';
 import CTA from '../components/CTA.astro';
 import Downloads from '../components/Downloads.astro';
+import IntakeBanner from '../components/IntakeBanner.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
 import ResponsiveImage from '../components/ResponsiveImage.astro';
 import { programs } from '../data/programs';
@@ -44,6 +45,7 @@ const schema = [faqSchema(faqs), breadcrumbSchema([{name:'Beranda',path:'/'}]), 
       </div>
     </div>
   </section>
+  <section class="container-x pt-12 sm:pt-16"><IntakeBanner detailed /></section>
   <section class="container-x py-16 sm:py-20">
     <SectionHeading eyebrow="Pilih sesuai kebutuhan" title="Mulai dari kebutuhanmu sekarang" description="Mau lancar menjawab interview, persiapan WHV, rombongan sekolah, atau mengejar skor TOEIC/TOEFL sebelum tenggat seleksi? Pilih programnya di bawah. Untuk hospitality dan kapal pesiar, programnya ada di SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar." align="left"/>
     <div class="mt-10 grid gap-5 lg:grid-cols-3">
@@ -53,7 +55,7 @@ const schema = [faqSchema(faqs), breadcrumbSchema([{name:'Beranda',path:'/'}]), 
     </div>
   </section>
   <section class="bg-cream py-16 sm:py-20"><div class="container-x">
-    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end"><SectionHeading eyebrow="Program" title="Bandingkan program, durasi, dan biayanya" description="Harga per peserta ditulis di tiap kartu: online mulai per pertemuan, offline full camp Main 4/hari selama 1 bulan sebagai rekomendasi. Kalau masih ragu, cek level dulu lewat WhatsApp — bertanya dulu tidak wajib daftar." align="left"/><a href="/biaya-jadwal" class="btn btn-outline shrink-0">Biaya & Jadwal</a></div>
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end"><SectionHeading eyebrow="Program" title="Bandingkan program, durasi, dan biayanya" description="Harga per peserta ditulis di tiap kartu. Intake 11 Januari 2027: full camp hanya Foundation dan Speaking Kerja (minimum 8 peserta per kelas); Skor Karier dan WHV-Ready Main 1–2/hari, private, atau online, full camp-nya daftar tunggu intake berikutnya. Kalau masih ragu, cek level dulu lewat WhatsApp — bertanya dulu tidak wajib daftar." align="left"/><a href="/biaya-jadwal" class="btn btn-outline shrink-0">Biaya & Jadwal</a></div>
     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{programs.map((p,i)=><ProgramCard program={p} index={i}/>)}</div>
   </div></section>
   <section class="container-x py-16 sm:py-20">

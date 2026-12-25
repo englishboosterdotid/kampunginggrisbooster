@@ -3,4 +3,4 @@
 //
 // The filename carries a content hash, so it can be cached forever and still
 // always be current. Layouts import this instead of hardcoding a path.
-export const SITE_CSS = "/styles/site.6b6195a8d9.css";
+export const SITE_CSS = "/styles/site.6cb5d4e562.css";

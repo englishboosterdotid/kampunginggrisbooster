@@ -12,6 +12,9 @@ import { programs } from '../data/programs';
 import {
   DP_REMAINDER_DUE_ISO,
   dpAmount,
+  intakeExpansionTemplate,
+  intakeGateSummary,
+  intakePolicyTemplate,
   refundPolicyTemplate,
   reschedulePolicyTemplate,
 } from '../data/policy';
@@ -490,6 +493,8 @@ const SETTINGS_SEED: Array<[string, string]> = [
   // pengaturan admin/invoice. Nilai yang sudah diisi admin tidak ditimpa.
   ['refund_policy', refundPolicyTemplate],
   ['reschedule_policy', reschedulePolicyTemplate],
+  ['intake_policy', intakePolicyTemplate],
+  ['intake_expansion', intakeExpansionTemplate],
 ];
 
 type CatalogSeed = {
@@ -497,12 +502,15 @@ type CatalogSeed = {
   mode: string; sessions: number | null; minutes: number | null;
   participants: string; price: number; price_from: number; unit: string;
   minimum: number | null; duration_label: string | null;
+  description?: string | null; active?: number;
 };
 
 function catalogSeedRows(): CatalogSeed[] {
   const rows: CatalogSeed[] = [];
   for (const program of programs) {
     for (const v of program.variants) {
+      const fullCamp = Boolean(v.camp && (v.mainPerDay ?? 0) >= 3);
+      const waitlist = fullCamp && program.intakeFullCamp === false;
       rows.push({
         brand: 'english_booster',
         code: v.id,
@@ -516,8 +524,15 @@ function catalogSeedRows(): CatalogSeed[] {
         price: v.price,
         price_from: v.priceFrom ? 1 : 0,
         unit: v.unit,
-        minimum: v.minimum ?? null,
+        // Full camp intake 11 Jan 2027: minimum 8 peserta per kelas.
+        minimum: v.minimum ?? (fullCamp && program.intakeFullCamp ? 8 : null),
         duration_label: v.durationLabel ?? null,
+        description: waitlist
+          ? 'Daftar tunggu full camp untuk intake berikutnya. Intake 11 Januari 2027 program ini hanya Main 1–2/hari, private, atau online. Opsi ekspansi internal: aktifkan hanya bila permintaan daftar tunggu, tutor, dan ruang/kamar terkonfirmasi tertulis serta disetujui Sifa (lihat Pengaturan > Intake 11 Januari 2027).'
+          : fullCamp && program.intakeFullCamp
+            ? 'Full camp intake 11 Januari 2027, minimum 8 peserta per kelas (maks. 8). Pendaftaran/cek level ditutup 8 Januari 2027. Jadwal Senin–Kamis: camp pagi gabungan 05.30–06.15, Foundation main 08.00–12.00, Speaking Kerja main 13.00–17.00, camp malam gabungan 19.00–20.00; Jumat pagi exam bergantian.'
+            : null,
+        active: waitlist ? 0 : 1,
       });
     }
   }
@@ -535,23 +550,172 @@ function catalogSeedRows(): CatalogSeed[] {
 }
 
 async function seedCatalogIfEmpty(db: OpsDb) {
-  const row = await db.prepare(`SELECT COUNT(*) AS n FROM ops_catalog`).first<{ n: number }>();
-  if ((row?.n ?? 0) > 0) return;
+  // Aditif: menambah kode katalog yang belum ada (INSERT OR IGNORE) pada
+  // instalasi kosong atau sekali saat seed intake 11 Jan 2027; sesudah itu
+  // katalog sepenuhnya milik admin (item yang dihapus tidak dimunculkan lagi).
+  const count = await db.prepare(`SELECT COUNT(*) AS n FROM ops_catalog`).first<{ n: number }>();
+  if ((count?.n ?? 0) > 0) {
+    const marker = await db
+      .prepare(`SELECT value FROM settings WHERE key = 'intake_20270111_seed_version' LIMIT 1`)
+      .first<{ value: string }>()
+      .catch(() => null);
+    if (marker?.value) return;
+  }
   const rows = catalogSeedRows();
-  const cols = ['brand', 'code', 'program', 'name', 'format', 'mode', 'sessions', 'minutes', 'participants', 'price', 'price_from', 'unit', 'minimum', 'duration_label', 'active', 'sort_order'];
+  const cols = ['brand', 'code', 'program', 'name', 'format', 'mode', 'sessions', 'minutes', 'participants', 'price', 'price_from', 'unit', 'minimum', 'duration_label', 'description', 'active', 'sort_order'];
   const chunkSize = 5; // D1 maks 100 variabel per statement
   for (let i = 0; i < rows.length; i += chunkSize) {
     const chunk = rows.slice(i, i + chunkSize);
     const placeholders = chunk.map(() => `(${cols.map(() => '?').join(',')})`).join(',');
     const binds: unknown[] = [];
     chunk.forEach((r, j) => {
-      binds.push(r.brand, r.code, r.program, r.name, r.format, r.mode, r.sessions, r.minutes, r.participants, r.price, r.price_from, r.unit, r.minimum, r.duration_label, 1, i + j);
+      binds.push(r.brand, r.code, r.program, r.name, r.format, r.mode, r.sessions, r.minutes, r.participants, r.price, r.price_from, r.unit, r.minimum, r.duration_label, r.description ?? null, r.active ?? 1, i + j);
     });
     await db
       .prepare(`INSERT OR IGNORE INTO ops_catalog (${cols.join(',')}) VALUES ${placeholders}`)
       .bind(...binds)
       .run();
   }
+}
+
+/**
+ * Seed keputusan intake 11 Januari 2027 — sekali saja (marker settings),
+ * aditif dan tidak mengubah akun/data peserta/invoice:
+ * - backup tabel settings/katalog/jadwal sebelum update,
+ * - katalog full camp Foundation/Speaking diberi minimum 8 + catatan jadwal,
+ *   full camp Skor/WHV dinonaktifkan sebagai daftar tunggu (opsi ekspansi
+ *   internal di pengaturan; aktifkan lagi hanya setelah persetujuan Sifa),
+ * - jadwal minggu pertama 11–15 Jan 2027 dan tugas gerbang 8 Jan,
+ * - template refund/reschedule lama ditambahi paragraf gerbang bila belum ada
+ *   (teks admin yang sudah diubah tidak ditimpa).
+ */
+const INTAKE_SEED_MARKER = 'intake_20270111_seed_version';
+
+async function seedIntake20270111(db: OpsDb) {
+  const marker = await db
+    .prepare(`SELECT value FROM settings WHERE key = ? LIMIT 1`)
+    .bind(INTAKE_SEED_MARKER)
+    .first<{ value: string }>();
+  if (marker?.value) return;
+
+  for (const [backup, source] of [
+    ['backup_20261225_intake_settings', 'settings'],
+    ['backup_20261225_intake_catalog', 'ops_catalog'],
+    ['backup_20261225_intake_schedule', 'ops_schedule'],
+    ['backup_20261225_intake_tasks', 'ops_tasks'],
+  ] as Array<[string, string]>) {
+    try {
+      await db.prepare(`CREATE TABLE IF NOT EXISTS ${backup} AS SELECT * FROM ${source}`).run();
+    } catch {
+      /* Tabel sumber belum ada — abaikan. */
+    }
+  }
+
+  const waitlistNote =
+    'Daftar tunggu full camp untuk intake berikutnya. Intake 11 Januari 2027 program ini hanya Main 1–2/hari, private, atau online. Opsi ekspansi internal: aktifkan hanya bila permintaan daftar tunggu, tutor, dan ruang/kamar terkonfirmasi tertulis serta disetujui Sifa (lihat Pengaturan > Intake 11 Januari 2027).';
+  const fullCampNote =
+    'Full camp intake 11 Januari 2027, minimum 8 peserta per kelas (maks. 8). Pendaftaran/cek level ditutup 8 Januari 2027. Jadwal Senin–Kamis: camp pagi gabungan 05.30–06.15, Foundation main 08.00–12.00, Speaking Kerja main 13.00–17.00, camp malam gabungan 19.00–20.00; Jumat pagi exam bergantian.';
+
+  await db.batch([
+    db
+      .prepare(
+        `UPDATE ops_catalog
+            SET active = 0,
+                name = CASE WHEN name LIKE '%Daftar tunggu%' THEN name
+                            ELSE name || ' · Daftar tunggu intake berikutnya' END,
+                description = ?,
+                updated_at = datetime('now')
+          WHERE brand = 'english_booster'
+            AND (code LIKE 'skor-offline-main%-camp-%' OR code LIKE 'whv-offline-main%-camp-%')
+            AND (code LIKE '%-main3-camp-%' OR code LIKE '%-main4-camp-%' OR code LIKE '%-main5-camp-%')`,
+      )
+      .bind(waitlistNote),
+    db
+      .prepare(
+        `UPDATE ops_catalog
+            SET minimum = 8, description = ?, updated_at = datetime('now')
+          WHERE brand = 'english_booster'
+            AND (code LIKE 'foundation-offline-main%-camp-%' OR code LIKE 'speaking-offline-main%-camp-%')
+            AND (code LIKE '%-main3-camp-%' OR code LIKE '%-main4-camp-%' OR code LIKE '%-main5-camp-%')`,
+      )
+      .bind(fullCampNote),
+    // Tambahi template lama dengan gerbang minimum, tanpa menimpa teks admin.
+    db
+      .prepare(
+        `UPDATE settings SET value = value || ?, updated_at = datetime('now')
+          WHERE key = 'refund_policy' AND value NOT LIKE '%Gerbang minimum intake%'`,
+      )
+      .bind(`\n\nGerbang minimum intake Senin, 11 Januari 2027: ${intakeGateSummary}`),
+    db
+      .prepare(
+        `UPDATE settings SET value = value || ?, updated_at = datetime('now')
+          WHERE key = 'reschedule_policy' AND value NOT LIKE '%minimum 8 peserta per kelas%'`,
+      )
+      .bind(`\n\n${intakePolicyTemplate}`),
+  ]);
+
+  // Jadwal minggu pertama: Senin–Kamis 11–14 Jan + exam Jumat 15 Jan 2027.
+  const days = ['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14'];
+  const daily: Array<[string, string, string, string, string, string]> = [
+    // title, program, group_name, start, end, notes
+    ['Intake 11 Jan 2027 — Kelas camp pagi gabungan', 'Foundation Speaking + Speaking for Work & Interview', 'Foundation + Speaking Kerja', '05:30', '06:15', 'Drill kosakata/speaking dibedakan per level di dalam sesi. PIC camp: Titis.'],
+    ['Intake 11 Jan 2027 — Main class Foundation Speaking', 'Foundation Speaking', 'Foundation Speaking', '08:00', '12:00', '4 main class dengan jeda. Minimum 8 peserta per kelas (maks. 8). PIC tutor: Aga; tutor pengampu dikonfirmasi tertulis sebelum kelas mulai.'],
+    ['Intake 11 Jan 2027 — Main class Speaking for Work & Interview', 'Speaking for Work & Interview', 'Speaking for Work & Interview', '13:00', '17:00', '4 main class dengan jeda. Minimum 8 peserta per kelas (maks. 8). PIC tutor: Aga; tutor pengampu dikonfirmasi tertulis sebelum kelas mulai.'],
+    ['Intake 11 Jan 2027 — Kelas camp malam gabungan', 'Foundation Speaking + Speaking for Work & Interview', 'Foundation + Speaking Kerja', '19:00', '20:00', 'Conversation dan review. PIC camp: Titis.'],
+  ];
+  for (const date of days) {
+    for (const [title, program, groupName, start, end, notes] of daily) {
+      await db
+        .prepare(
+          `INSERT INTO ops_schedule (brand, title, program, group_name, mode, date, start_time, end_time, status, notes)
+           SELECT 'english_booster', ?, ?, ?, 'Offline', ?, ?, ?, 'scheduled', ?
+            WHERE NOT EXISTS (SELECT 1 FROM ops_schedule WHERE title = ? AND date = ?)`,
+        )
+        .bind(title, program, groupName, date, start, end, notes, title, date)
+        .run();
+    }
+  }
+  const examTitle = 'Intake 11 Jan 2027 — Exam mingguan bergantian per kelas';
+  await db
+    .prepare(
+      `INSERT INTO ops_schedule (brand, title, program, group_name, mode, date, start_time, end_time, status, notes)
+       SELECT 'english_booster', ?, 'Foundation Speaking + Speaking for Work & Interview', 'Foundation + Speaking Kerja', 'Offline', '2027-01-15', '08:00', '09:30', 'scheduled', ?
+        WHERE NOT EXISTS (SELECT 1 FROM ops_schedule WHERE title = ? AND date = '2027-01-15')`,
+    )
+    .bind(
+      examTitle,
+      'Exam Jumat pagi bergantian per kelas (Foundation/Speaking Kerja); urutan dan ruang dikonfirmasi PIC tutor Aga. Berlaku tiap Jumat selama intake berjalan.',
+      examTitle,
+    )
+    .run();
+
+  const tasks: Array<[string, string, string]> = [
+    [
+      'Gerbang 8 Jan 2027: cek minimum 8 peserta kelas full camp Foundation & Speaking Kerja',
+      'Qomar',
+      `Pendaftaran/cek level ditutup Jumat, 8 Januari 2027. Hitung peserta terverifikasi per kelas full camp. ${intakeGateSummary} Sampaikan pilihan ke peserta dan catat persetujuannya tertulis sebelum mengubah program/jadwal/refund.`,
+    ],
+    [
+      'Evaluasi opsi ekspansi internal full camp Skor Karier/WHV-Ready',
+      'Qomar',
+      'Internal saja, jangan diumumkan sebelum disetujui Sifa. Tutor, kamar, dan ruang kelas di sekitar Pare aman/mudah dicari lagi; kapasitas bukan kendala utama. Cek: permintaan daftar tunggu, tutor pengampu terkonfirmasi tertulis (koordinasi PIC tutor Aga), ruang/kamar, bentrok jadwal Foundation/Speaking, dan harga/fasilitas untuk peserta. Detail di Pengaturan > Intake 11 Januari 2027.',
+    ],
+  ];
+  for (const [title, assignee, description] of tasks) {
+    await db
+      .prepare(
+        `INSERT INTO ops_tasks (title, description, assignee, brand, due_date, priority, status)
+         SELECT ?, ?, ?, 'english_booster', '2027-01-08', 'high', 'todo'
+          WHERE NOT EXISTS (SELECT 1 FROM ops_tasks WHERE title = ?)`,
+      )
+      .bind(title, description, assignee, title)
+      .run();
+  }
+
+  await db
+    .prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES (?, '1')`)
+    .bind(INTAKE_SEED_MARKER)
+    .run();
 }
 
 /**
@@ -639,6 +803,7 @@ async function ensureOpsInner(db: OpsDb): Promise<void> {
   ]);
 
   await seedCatalogIfEmpty(db);
+  await seedIntake20270111(db);
 }
 
 /* ------------------------------------------------------------------ */

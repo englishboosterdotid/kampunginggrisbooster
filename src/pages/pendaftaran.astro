@@ -5,6 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import ContactForm from '../components/ContactForm.astro';
 import PaymentCheckout from '../components/PaymentCheckout.astro';
+import IntakeBanner from '../components/IntakeBanner.astro';
 import Icon from '../components/Icon.astro';
 import { programs, priceSummary } from '../data/programs';
 import { waLink, site } from '../lib/site';
@@ -53,7 +54,7 @@ const included = [
 
 <BaseLayout
   title="Pendaftaran Kursus Bahasa Inggris — English Booster Pare"
-  description="Daftar kursus bahasa Inggris di English Booster Pare. Jadwal kelas, biaya program, dan ketentuan pembayaran dikonfirmasi admin secara tertulis sebelum kamu membayar."
+  description="Daftar intake 11 Januari 2027 English Booster Pare, ditutup 8 Januari 2027. Full camp hanya Foundation dan Speaking Kerja minimum 8 peserta per kelas; Skor Karier dan WHV-Ready Main 1–2/hari, private, atau online."
   path="/pendaftaran"
   schema={[
     breadcrumbSchema([
@@ -67,10 +68,11 @@ const included = [
   <PageHero
     eyebrow="Pendaftaran"
     title="Pendaftaran program"
-    description="Isi formulir di bawah, atau cek level dulu kalau masih ragu. Admin mengonfirmasi program, jadwal kelas, biaya, dan ketentuan pembayaran secara tertulis sebelum kamu membayar."
+    description="Intake Senin, 11 Januari 2027: pendaftaran dan cek level ditutup Jumat, 8 Januari 2027. Full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas. Isi formulir di bawah, atau cek level dulu kalau masih ragu. Admin mengonfirmasi program, jadwal kelas, biaya, dan ketentuan pembayaran secara tertulis sebelum kamu membayar."
     crumbs={[{ name: 'Pendaftaran', path: '/pendaftaran' }]}
   />
 
+  <section class="container-x pt-14 sm:pt-16"><IntakeBanner /></section>
   <section class="container-x py-14 sm:py-16">
     <div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
       <div>

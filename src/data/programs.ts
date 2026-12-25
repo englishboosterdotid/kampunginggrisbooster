@@ -33,6 +33,10 @@ export type Program = {
   curriculum: { week: string; focus: string; detail: string }[]; outcome: string;
   popular?: boolean; track: string; code: string; image: string; imageAlt: string;
   includes: string[]; excludes: string[];
+  /** Intake 11 Jan 2027: true = full camp dibuka; false = full camp daftar tunggu. */
+  intakeFullCamp?: boolean;
+  /** Catatan intake pertama untuk kartu/halaman program. */
+  intakeNote?: string;
   variants: PriceVariant[];
 };
 
@@ -79,6 +83,8 @@ const offlineMatrix = (
   prefix: string,
   /** Harga tanpa camp [main1..main5][2 minggu, 1, 2, 3 bulan]. */
   base: number[][],
+  /** false = full camp (Main 3–5 + camp) hanya daftar tunggu intake berikutnya. */
+  fullCampCheckout = true,
 ): PriceVariant[] =>
   base.flatMap((prices, i) => {
     const main = i + 1;
@@ -86,15 +92,16 @@ const offlineMatrix = (
       [false, true].map((camp): PriceVariant => {
         const totalMeetings = (main * 4 + (camp ? 8 : 0) + 1) * d.weeks;
         const totalHours = (main * 4 + (camp ? 7 : 0) + 1.5) * d.weeks;
+        const waitlistFullCamp = camp && main >= 3 && !fullCampCheckout;
         return {
           id: `${prefix}-offline-main${main}-${camp ? 'camp' : 'tanpa-camp'}-${d.id}`,
           label: camp
-            ? `Offline Main ${main}/hari + ${main >= 3 ? 'Full Camp' : 'Camp'} · ${d.label}`
+            ? `Offline Main ${main}/hari + ${main >= 3 ? 'Full Camp' : 'Camp'} · ${d.label}${waitlistFullCamp ? ' · Daftar tunggu intake berikutnya' : ''}`
             : `Offline Main ${main}/hari Tanpa Camp · ${d.label}`,
           format: 'Reguler', mode: 'Offline', sessions: totalMeetings, minutes: null,
           participants: 'Main class maks. 8 peserta',
           price: prices[j] + (camp ? d.campAddOn : 0),
-          unit: 'per peserta', checkout: true,
+          unit: 'per peserta', checkout: !waitlistFullCamp,
           durationLabel: d.label, durationId: d.id, mainPerDay: main, camp,
           totalMeetings, totalHours,
           recommended: camp && main === 4,
@@ -142,7 +149,7 @@ export const programs: Program[] = [
     duration: 'Online 8/12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Online atau offline · level awal dipetakan',
     priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
     sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
-    icon: 'speak', color: 'red', popular: true, track: 'Program utama', code: '[EB-A1]', image: '/images/gallery-1.jpg', imageAlt: 'Peserta program Speaking for Work and Interview berlatih berbicara di depan kelas English Booster Pare',
+    icon: 'speak', color: 'red', popular: true, track: 'Program utama', code: '[EB-A1]', intakeFullCamp: true, intakeNote: 'Full camp intake 11 Januari 2027 dibuka untuk program ini, minimum 8 peserta per kelas. Main class 13.00–17.00, camp pagi gabungan 05.30–06.15, camp malam gabungan 19.00–20.00, exam Jumat bergantian. Daftar & cek level sampai 8 Januari 2027.', image: '/images/gallery-1.jpg', imageAlt: 'Peserta program Speaking for Work and Interview berlatih berbicara di depan kelas English Booster Pare',
     highlights: ['Rekaman mock interview awal dan akhir','Rubrik speaking yang bisa dibaca peserta','CV bahasa Inggris hasil pendampingan','Laporan progres dan rekomendasi latihan'],
     curriculum: [
       { week: 'Tahap 1', focus: 'Peta awal', detail: 'Mock interview awal, perkenalan diri, dan target jawaban yang realistis.' },
@@ -170,9 +177,9 @@ export const programs: Program[] = [
     tagline: 'Kejar skor bahasa, latihan speaking kerja, dan siapkan dokumen WHV dengan urutan yang benar.',
     description: 'Mau daftar Working Holiday Visa, tapi skor bahasa belum sampai dan dokumen belum rapi? Program ini mendampingi persiapan skor IELTS General/PTE, speaking untuk kerja, dan checklist dokumen. Keputusan ballot, visa, dan pekerjaan tetap ada di pihak berwenang dan pemberi kerja.',
     duration: 'Online 12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Target IELTS General/PTE di atas minimum',
-    priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
+    priceNote: 'per peserta · intake 11 Jan 2027: Main 1–2/hari, private, atau online; full camp daftar tunggu intake berikutnya',
     sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
-    icon: 'ielts', color: 'navy', popular: true, track: 'Program utama', code: '[EB-A2]', image: '/images/gallery-2.jpg', imageAlt: 'Peserta WHV-Ready berdiskusi dan mencatat rencana persiapan bahasa Inggris dalam kelompok kecil',
+    icon: 'ielts', color: 'navy', popular: true, track: 'Program utama', code: '[EB-A2]', intakeFullCamp: false, intakeNote: 'Intake 11 Januari 2027: WHV-Ready tersedia Main 1–2/hari, private, atau online. Full camp masuk daftar tunggu untuk intake berikutnya.', image: '/images/gallery-2.jpg', imageAlt: 'Peserta WHV-Ready berdiskusi dan mencatat rencana persiapan bahasa Inggris dalam kelompok kecil',
     highlights: ['Audit kelayakan dan checklist dokumen','Target skor di atas batas minimum','Speaking untuk situasi kerja','Rencana belajar dengan target skor'],
     curriculum: [
       { week: 'Fase 1', focus: 'Audit & diagnosis', detail: 'Memeriksa target, level bahasa, tenggat, dan dokumen yang perlu disiapkan.' },
@@ -191,7 +198,7 @@ export const programs: Program[] = [
         [649000, 1199000, 2199000, 3199000],
         [699000, 1299000, 2399000, 3449000],
         [749000, 1399000, 2599000, 3699000],
-      ]),
+      ], false),
       ...privateWhvSkor('whv'),
     ],
   },
@@ -200,9 +207,9 @@ export const programs: Program[] = [
     tagline: 'Mengejar skor TOEIC/TOEFL untuk seleksi? Latihan terarah, plus interview singkat.',
     description: 'Program singkat untuk peserta yang mengejar skor TOEIC/TOEFL untuk seleksi kerja atau syarat karier. Materinya diagnosis kelemahan, strategi mengerjakan tiap bagian tes, latihan soal terarah, dan latihan interview singkat untuk persiapan menjawab pertanyaan seleksi.',
     duration: 'Online 8/12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Diagnosis awal menentukan materi',
-    priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
+    priceNote: 'per peserta · intake 11 Jan 2027: Main 1–2/hari, private, atau online; full camp daftar tunggu intake berikutnya',
     sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
-    icon: 'toefl', color: 'blue', track: 'Sprint pendukung', code: '[EB-C]', image: '/images/gallery-4.jpg', imageAlt: 'Tutor mendampingi peserta Skor Karier TOEIC dan TOEFL berlatih menjawab pertanyaan interview',
+    icon: 'toefl', color: 'blue', track: 'Sprint pendukung', code: '[EB-C]', intakeFullCamp: false, intakeNote: 'Intake 11 Januari 2027: Skor Karier tersedia Main 1–2/hari, private, atau online. Full camp masuk daftar tunggu untuk intake berikutnya.', image: '/images/gallery-4.jpg', imageAlt: 'Tutor mendampingi peserta Skor Karier TOEIC dan TOEFL berlatih menjawab pertanyaan interview',
     highlights: ['Diagnosis per bagian tes','Latihan pada kelemahan utama','Strategi waktu dan tipe soal','Mock interview pendukung'],
     curriculum: [
       { week: 'Tahap 1', focus: 'Diagnosis', detail: 'Memetakan skor awal, tenggat, dan bagian yang paling menghambat.' },
@@ -221,7 +228,7 @@ export const programs: Program[] = [
         [549000, 999000, 1849000, 2649000],
         [599000, 1099000, 2049000, 2899000],
         [649000, 1199000, 2199000, 3199000],
-      ]),
+      ], false),
       ...privateWhvSkor('skor'),
     ],
   },
@@ -232,7 +239,7 @@ export const programs: Program[] = [
     duration: 'Online 8/12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Beginner',
     priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
     sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
-    icon: 'grammar', color: 'teal', track: 'Program utama · Persiapan dasar', code: '[EB-A1]', image: '/images/gallery-3.jpg', imageAlt: 'Peserta Foundation Speaking berfoto bersama di depan area belajar English Booster Pare',
+    icon: 'grammar', color: 'teal', track: 'Program utama · Persiapan dasar', code: '[EB-A1]', intakeFullCamp: true, intakeNote: 'Full camp intake 11 Januari 2027 dibuka untuk program ini, minimum 8 peserta per kelas. Main class 08.00–12.00, camp pagi gabungan 05.30–06.15, camp malam gabungan 19.00–20.00, exam Jumat bergantian. Daftar & cek level sampai 8 Januari 2027.', image: '/images/gallery-3.jpg', imageAlt: 'Peserta Foundation Speaking berfoto bersama di depan area belajar English Booster Pare',
     highlights: ['Kalimat dasar yang dipakai berulang','Kosakata diri, keluarga, dan kerja','Latihan tanya-jawab pendek','Rekomendasi naik level'],
     curriculum: [
       { week: 'Tahap 1', focus: 'Kalimat inti', detail: 'Pola kalimat sederhana untuk memperkenalkan diri dan aktivitas.' },
@@ -352,13 +359,25 @@ export const checkoutVariants = allVariants.filter(({ variant }) => variant.chec
 
 export const variantById = (id: string) => allVariants.find(({ variant }) => variant.id === id);
 
-/** Online: varian termurah. Offline: paket rekomendasi full camp Main 4, 1 bulan. */
+/** Online: varian termurah. Offline intake 11 Jan: full camp Main 4, 1 bulan
+ *  untuk Foundation/Speaking; Main 2 tanpa camp, 1 bulan untuk program yang
+ *  full camp-nya daftar tunggu (Skor Karier/WHV-Ready). */
 export const startingReguler = (program: Program, mode: 'Online' | 'Offline') =>
   mode === 'Offline'
-    ? program.variants.find((v) => v.recommended && v.durationId === '1-bulan')
+    ? program.intakeFullCamp === false
+      ? program.variants.find(
+          (v) => v.mainPerDay === 2 && !v.camp && v.durationId === '1-bulan',
+        )
+      : program.variants.find((v) => v.recommended && v.durationId === '1-bulan')
     : program.variants
         .filter((v) => v.format === 'Reguler' && v.mode === mode)
         .sort((a, b) => a.price - b.price)[0];
+
+/** Label kartu untuk varian offline intake pertama. */
+export const offlineIntakeLabel = (program: Program) =>
+  program.intakeFullCamp === false
+    ? 'Offline Main 2 · 1 bulan (intake 11 Jan)'
+    : 'Offline full camp Main 4 · 1 bulan';
 
 export const recommendedOffline = (program: Program) =>
   program.variants.filter((v) => v.recommended);
@@ -368,7 +387,9 @@ export const priceSummary = (program: Program) => {
   const online = startingReguler(program, 'Online');
   const offline = startingReguler(program, 'Offline');
   if (online && offline) {
-    return `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Full camp Main 4/hari 1 bulan ${formatPrice(offline.price)}`;
+    return program.intakeFullCamp === false
+      ? `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Offline Main 2/hari 1 bulan ${formatPrice(offline.price)} · Full camp daftar tunggu intake berikutnya`
+      : `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Full camp Main 4/hari 1 bulan ${formatPrice(offline.price)} (intake 11 Jan 2027, min. 8 peserta/kelas)`;
   }
   return program.variants.map((v) => `${v.label} ${v.priceFrom ? 'mulai ' : ''}${formatPrice(v.price)} ${v.unit}`).join(' · ');
 };

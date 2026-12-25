@@ -73,8 +73,28 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const phone = clean(body.phone, 32);
   const email = clean(body.email, 160);
   const program = clean(body.program, 120);
-  const message = clean(body.message, 2000);
-  const source = clean(body.source, 40) || 'contact-form';
+  const source = clean(body.source, 80) || 'contact-form';
+
+  /*
+   * UTM dicatat di pesan lead (bukan kolom baru) supaya admin CRM langsung
+   * melihat asal kampanye tanpa migrasi skema lead. Nilai dibersihkan dan
+   * dibatasi; baris [UTM] hanya ditambah bila ada parameter kampanye.
+   */
+  const utmParts = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']
+    .map((key) => [key, clean(body[key], 120)] as const)
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}=${value}`);
+  const landingPath = clean(body.landing_path, 160);
+  const referrer = clean(body.referrer, 300);
+  const tracking = [
+    ...(utmParts.length ? [`[UTM] ${utmParts.join(' ')}`] : []),
+    ...(landingPath ? [`Halaman asal: ${landingPath}`] : []),
+    ...(referrer ? [`Referrer: ${referrer}`] : []),
+  ];
+  const message = [clean(body.message, 2000), ...tracking]
+    .filter(Boolean)
+    .join('\n')
+    .slice(0, 3000);
 
   // Honeypot: real users never fill this hidden field.
   if (clean(body.website, 100)) {

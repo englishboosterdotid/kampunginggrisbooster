@@ -6,13 +6,19 @@ import { site } from '../lib/site';
 export interface Props {
   /** Pre-selected program slug */
   program?: string;
-  /** "contact" for a light enquiry form, "register" for full registration */
-  variant?: 'contact' | 'register';
+  /** "contact" light enquiry, "register" full registration, "intake" landing intake */
+  variant?: 'contact' | 'register' | 'intake';
   source?: string;
+  /** Batasi pilihan program ke slug ini (landing intake: Foundation + Speaking). */
+  programSlugs?: string[];
 }
 
-const { program = '', variant = 'contact', source = 'contact-form' } = Astro.props;
+const { program = '', variant = 'contact', source = 'contact-form', programSlugs } = Astro.props;
 const isRegister = variant === 'register';
+const isIntake = variant === 'intake';
+const programOptions = programSlugs?.length
+  ? programs.filter((p) => programSlugs.includes(p.slug))
+  : programs;
 
 /*
  * Turnstile is opt-in: with no site key the widget is not rendered at all, and the
@@ -35,10 +41,12 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
     </span>
     <div>
       <h2 class="text-lg font-extrabold text-navy-900">
-        {isRegister ? 'Formulir Pendaftaran' : 'Kirim Pertanyaan'}
+        {isIntake ? 'Daftar / cek level gratis — Intake 11 Januari 2027' : isRegister ? 'Formulir Pendaftaran' : 'Kirim Pertanyaan'}
       </h2>
       <p class="text-xs text-muted">
-        {isRegister ? 'Isi data di bawah, tim kami menghubungi dalam 1×24 jam.' : 'Kami balas biasanya dalam hitungan menit di jam kerja.'}
+        {isIntake
+          ? 'Cek level gratis dan tidak wajib daftar. Admin memetakan levelmu, lalu mengonfirmasi program, biaya, dan DP secara tertulis sebelum kamu membayar.'
+          : isRegister ? 'Isi data di bawah, tim kami menghubungi dalam 1×24 jam.' : 'Kami balas biasanya dalam hitungan menit di jam kerja.'}
       </p>
     </div>
   </div>
@@ -93,15 +101,40 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
         name="program"
         class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
       >
-        <option value="">Belum tahu / konsultasi dulu</option>
-        {programs.map((p) => (
+        <option value="">{isIntake ? 'Belum tahu — cek level gratis dulu' : 'Belum tahu / konsultasi dulu'}</option>
+        {programOptions.map((p) => (
           <option value={p.name} selected={program === p.slug || program === p.name}>
             {p.name}
           </option>
         ))}
-        <option value="Merchandise">Merchandise</option>
+        {!isIntake && <option value="Merchandise">Merchandise</option>}
       </select>
     </div>
+
+    {isIntake && (
+      <>
+        <div class="sm:col-span-1">
+          <label for="lf-duration" class="mb-1.5 block text-xs font-bold text-navy-900">Durasi full camp yang diminati</label>
+          <select id="lf-duration" name="duration" class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10">
+            <option>1 bulan</option>
+            <option>2 minggu</option>
+            <option>2 bulan</option>
+            <option>3 bulan</option>
+            <option>Belum tahu</option>
+          </select>
+        </div>
+        <div class="sm:col-span-1">
+          <label for="lf-level" class="mb-1.5 block text-xs font-bold text-navy-900">Level bahasa Inggris sekarang</label>
+          <select id="lf-level" name="level" class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10">
+            <option>Belum tahu</option>
+            <option>Baru mulai / sangat dasar</option>
+            <option>Bisa kalimat dasar</option>
+            <option>Bisa ngobrol, sering macet</option>
+            <option>Lancar, perlu latihan interview</option>
+          </select>
+        </div>
+      </>
+    )}
 
     {isRegister && (
       <>
@@ -143,14 +176,14 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
 
     <div class="sm:col-span-2">
       <label for="lf-message" class="mb-1.5 block text-xs font-bold text-navy-900">
-        {isRegister ? 'Catatan tambahan' : 'Pesan'}
+        {isRegister || isIntake ? 'Catatan tambahan' : 'Pesan'}
         <span class="font-normal text-muted">(opsional)</span>
       </label>
       <textarea
         id="lf-message"
         name="message"
-        rows={isRegister ? 3 : 4}
-        placeholder={isRegister ? 'Contoh: saya ingin mulai awal bulan depan, level beginner.' : 'Tulis pertanyaanmu di sini…'}
+        rows={isRegister || isIntake ? 3 : 4}
+        placeholder={isIntake ? 'Contoh: target saya interview kerja bulan Februari; domisili Surabaya.' : isRegister ? 'Contoh: saya ingin mulai awal bulan depan, level beginner.' : 'Tulis pertanyaanmu di sini…'}
         class="w-full resize-y rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-muted/50 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
       ></textarea>
     </div>
@@ -171,7 +204,7 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
 
   <button type="submit" class="btn btn-primary mt-6 w-full">
     <Icon name="whatsapp" size={17} />
-    {isRegister ? 'Kirim Pendaftaran' : 'Kirim Pesan'}
+    {isIntake ? 'Kirim & Minta Cek Level Gratis' : isRegister ? 'Kirim Pendaftaran' : 'Kirim Pesan'}
   </button>
 
   <p class="mt-3 text-center text-[11px] leading-relaxed text-muted">
@@ -225,11 +258,32 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
       payload.source = form.dataset.source || 'contact-form';
       payload.elapsed = String(Date.now() - mountedAt);
 
+      /*
+       * UTM first-touch: parameter di URL halaman ini menang; bila kosong,
+       * pakai UTM yang tersimpan saat pengunjung pertama mendarat di sesi
+       * ini (mis. klik iklan ke landing lalu pindah ke /pendaftaran).
+       * Nilai dikirim apa adanya ke server dan dicatat di lead CRM.
+       */
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+        const fromUrl: Record<string, string> = {};
+        utmKeys.forEach((k) => { const v = params.get(k); if (v) fromUrl[k] = v.slice(0, 120); });
+        if (Object.keys(fromUrl).length) {
+          sessionStorage.setItem('eb_utm', JSON.stringify(fromUrl));
+        }
+        const stored = JSON.parse(sessionStorage.getItem('eb_utm') || '{}') as Record<string, string>;
+        utmKeys.forEach((k) => { if (stored[k]) payload[k] = stored[k]; });
+        payload.landing_path = window.location.pathname;
+        if (document.referrer) payload.referrer = document.referrer.slice(0, 300);
+      } catch { /* UTM gagal dibaca tidak boleh menggagalkan pendaftaran. */ }
+
       // Merge registration extras into the message so the schema stays simple.
       const extras: string[] = [];
       if (payload.start) extras.push(`Rencana mulai: ${payload.start}`);
       if (payload.duration) extras.push(`Durasi: ${payload.duration}`);
       if (payload.dorm) extras.push(`Format: ${payload.dorm}`);
+      if (payload.level) extras.push(`Level sekarang (pengakuan sendiri): ${payload.level}`);
       if (extras.length) {
         payload.message = [payload.message, ...extras].filter(Boolean).join('\n');
       }

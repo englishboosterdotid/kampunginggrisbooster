@@ -11,6 +11,10 @@ import { getDb } from './db';
 import { programs } from '../data/programs';
 import {
   DP_REMAINDER_DUE_ISO,
+  INTAKE_DEADLINE_ISO,
+  INTAKE_FULL_CAMP_MINIMUM,
+  INTAKE_START_ISO,
+  INTAKE_TRACKER_START_ISO,
   dpAmount,
   intakeExpansionTemplate,
   intakeGateSummary,
@@ -132,6 +136,157 @@ export async function sha256Hex(value: string): Promise<string> {
 /** Tanggal hari ini zona WIB (UTC+7) sebagai YYYY-MM-DD. */
 export function todayWib(): string {
   return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/* ------------------------------------------------------------------ */
+/* Tracker target harian intake 11 Januari 2027                        */
+/* ------------------------------------------------------------------ */
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const isoToUtc = (iso: string) => new Date(`${iso}T00:00:00Z`).getTime();
+const addDaysIso = (iso: string, days: number) =>
+  new Date(isoToUtc(iso) + days * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * Target kumulatif per kelas pada akhir tanggal tertentu: ramp lurus dari
+ * awal jendela tracker (25 Des 2026) sampai penutupan 8 Jan 2027 menuju
+ * minimum 8 peserta/kelas. Ini alat pacing internal, bukan janji publik.
+ */
+export function intakeTargetCumulative(dateIso: string): number {
+  const totalDays =
+    Math.round((isoToUtc(INTAKE_DEADLINE_ISO) - isoToUtc(INTAKE_TRACKER_START_ISO)) / DAY_MS) + 1;
+  if (dateIso < INTAKE_TRACKER_START_ISO) return 0;
+  if (dateIso >= INTAKE_DEADLINE_ISO) return INTAKE_FULL_CAMP_MINIMUM;
+  const elapsed =
+    Math.round((isoToUtc(dateIso) - isoToUtc(INTAKE_TRACKER_START_ISO)) / DAY_MS) + 1;
+  return Math.round(((INTAKE_FULL_CAMP_MINIMUM * elapsed) / totalDays) * 10) / 10;
+}
+
+export async function intakeTracker(db: OpsDb) {
+  const today = todayWib();
+  const targetPerClass = INTAKE_FULL_CAMP_MINIMUM;
+  const rowsRes = await db
+    .prepare(
+      `SELECT id, date, foundation_leads, speaking_leads, cek_level_done,
+              foundation_confirmed, speaking_confirmed, dp_verified,
+              waitlist_count, pic, notes, updated_at
+         FROM ops_intake_daily ORDER BY date ASC LIMIT 60`,
+    )
+    .all<Record<string, unknown>>()
+    .catch(() => ({ results: [] as Record<string, unknown>[] }));
+  const rows = (rowsRes.results ?? []).map((row) => ({
+    ...row,
+    target_cumulative_per_class: intakeTargetCumulative(String(row.date)),
+    confirmed_total:
+      Number(row.foundation_confirmed ?? 0) + Number(row.speaking_confirmed ?? 0),
+  }));
+  const latest = rows.length ? rows[rows.length - 1] : null;
+  const confirmedFoundation = Number(latest?.foundation_confirmed ?? 0);
+  const confirmedSpeaking = Number(latest?.speaking_confirmed ?? 0);
+  const gapFoundation = Math.max(0, targetPerClass - confirmedFoundation);
+  const gapSpeaking = Math.max(0, targetPerClass - confirmedSpeaking);
+  const daysLeft =
+    today > INTAKE_DEADLINE_ISO
+      ? 0
+      : Math.max(
+          1,
+          Math.round((isoToUtc(INTAKE_DEADLINE_ISO) - isoToUtc(today)) / DAY_MS) + 1,
+        );
+  const expectedToday = intakeTargetCumulative(today);
+  const scalar = async (sql: string, binds: unknown[] = []) => {
+    const row = await db
+      .prepare(sql)
+      .bind(...binds)
+      .first<{ n: number }>()
+      .catch(() => null);
+    return Number(row?.n ?? 0);
+  };
+  const [crmLeads, crmLeadsToday, crmParticipants, crmDpVerified] = await Promise.all([
+    scalar(
+      `SELECT COUNT(*) AS n FROM leads WHERE COALESCE(archived, 0) = 0
+         AND (source LIKE 'intake-11jan2027%' OR message LIKE '%Intake 11 Januari 2027%')`,
+    ),
+    scalar(
+      `SELECT COUNT(*) AS n FROM leads WHERE COALESCE(archived, 0) = 0
+         AND date(created_at, '+7 hours') = ?
+         AND (source LIKE 'intake-11jan2027%' OR message LIKE '%Intake 11 Januari 2027%')`,
+      [today],
+    ),
+    scalar(
+      `SELECT COUNT(*) AS n FROM ops_participants
+         WHERE start_date = ? AND status NOT IN ('cancelled', 'dropped', 'batal')`,
+      [INTAKE_START_ISO],
+    ),
+    scalar(
+      `SELECT COUNT(*) AS n FROM ops_invoices
+         WHERE start_date = ? AND status NOT IN ('batal', 'refund', 'draft')
+           AND paid_amount > 0
+           AND (payment_plan = 'lunas' OR paid_amount >= dp_amount)`,
+      [INTAKE_START_ISO],
+    ),
+  ]);
+
+  const status =
+    gapFoundation === 0 && gapSpeaking === 0 && latest
+      ? 'tercapai'
+      : today > INTAKE_DEADLINE_ISO
+        ? 'ditutup'
+        : !latest
+          ? 'belum_ada_data'
+          : confirmedFoundation >= Math.floor(expectedToday) && confirmedSpeaking >= Math.floor(expectedToday)
+            ? 'sesuai_target'
+            : 'di_bawah_target';
+
+  // Kalender target lengkap jendela tracker, digabung realisasi bila ada.
+  const byDate = new Map(rows.map((r) => [String(r.date), r]));
+  const calendar: Record<string, unknown>[] = [];
+  for (
+    let d = INTAKE_TRACKER_START_ISO;
+    d <= INTAKE_DEADLINE_ISO;
+    d = addDaysIso(d, 1)
+  ) {
+    const row = byDate.get(d);
+    calendar.push({
+      date: d,
+      target_cumulative_per_class: intakeTargetCumulative(d),
+      target_cumulative_total: intakeTargetCumulative(d) * 2,
+      foundation_confirmed: row ? Number(row.foundation_confirmed ?? 0) : null,
+      speaking_confirmed: row ? Number(row.speaking_confirmed ?? 0) : null,
+      cek_level_done: row ? Number(row.cek_level_done ?? 0) : null,
+      dp_verified: row ? Number(row.dp_verified ?? 0) : null,
+      is_today: d === today,
+    });
+  }
+
+  return {
+    today,
+    tracker_start: INTAKE_TRACKER_START_ISO,
+    deadline: INTAKE_DEADLINE_ISO,
+    class_start: INTAKE_START_ISO,
+    target_per_class: targetPerClass,
+    target_total: targetPerClass * 2,
+    days_left_including_today: daysLeft,
+    expected_cumulative_today_per_class: expectedToday,
+    data_available: Boolean(latest),
+    latest_date: latest ? String(latest.date) : null,
+    confirmed_foundation: confirmedFoundation,
+    confirmed_speaking: confirmedSpeaking,
+    confirmed_total: confirmedFoundation + confirmedSpeaking,
+    gap_foundation: gapFoundation,
+    gap_speaking: gapSpeaking,
+    gap_total: gapFoundation + gapSpeaking,
+    needed_per_day_foundation: daysLeft ? Math.ceil(gapFoundation / daysLeft) : gapFoundation,
+    needed_per_day_speaking: daysLeft ? Math.ceil(gapSpeaking / daysLeft) : gapSpeaking,
+    status,
+    crm: {
+      intake_leads_total: crmLeads,
+      intake_leads_today: crmLeadsToday,
+      participants_start_2027_01_11: crmParticipants,
+      invoices_dp_or_lunas_verified: crmDpVerified,
+    },
+    rows,
+    calendar,
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -428,6 +583,27 @@ const CREATE_TABLES: string[] = [
      created_by INTEGER,
      created_at TEXT NOT NULL DEFAULT (datetime('now'))
    )`,
+  // Tracker target harian intake 11 Jan 2027: satu baris per tanggal,
+  // diisi admin dari data nyata (lead/cek level/DP terverifikasi).
+  // foundation_confirmed/speaking_confirmed adalah kumulatif peserta
+  // terkonfirmasi (form lengkap + DP/pembayaran terverifikasi) s.d. tanggal itu.
+  `CREATE TABLE IF NOT EXISTS ops_intake_daily (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     date TEXT NOT NULL UNIQUE,
+     brand TEXT NOT NULL DEFAULT 'english_booster',
+     foundation_leads INTEGER NOT NULL DEFAULT 0,
+     speaking_leads INTEGER NOT NULL DEFAULT 0,
+     cek_level_done INTEGER NOT NULL DEFAULT 0,
+     foundation_confirmed INTEGER NOT NULL DEFAULT 0,
+     speaking_confirmed INTEGER NOT NULL DEFAULT 0,
+     dp_verified INTEGER NOT NULL DEFAULT 0,
+     waitlist_count INTEGER NOT NULL DEFAULT 0,
+     pic TEXT,
+     notes TEXT,
+     created_at TEXT NOT NULL DEFAULT (datetime('now')),
+     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_ops_intake_daily_date ON ops_intake_daily(date DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_ops_participants_lead ON ops_participants(lead_id)`,
   `CREATE INDEX IF NOT EXISTS idx_ops_participants_status ON ops_participants(brand, status)`,
   `CREATE INDEX IF NOT EXISTS idx_ops_invoices_status ON ops_invoices(brand, status, due_date)`,
@@ -495,6 +671,12 @@ const SETTINGS_SEED: Array<[string, string]> = [
   ['reschedule_policy', reschedulePolicyTemplate],
   ['intake_policy', intakePolicyTemplate],
   ['intake_expansion', intakeExpansionTemplate],
+  // Sisa kursi landing intake: hanya tampil bila admin mengaktifkan ('1')
+  // setelah mengisi angka terkonfirmasi nyata. Default mati/kosong.
+  ['intake_seats_public', '0'],
+  ['intake_seats_foundation_confirmed', ''],
+  ['intake_seats_speaking_confirmed', ''],
+  ['intake_seats_updated_label', ''],
 ];
 
 type CatalogSeed = {
@@ -862,7 +1044,7 @@ export function can(role: Role, entity: string, action: OpsAction): boolean {
       return !['users', 'invites', 'audit'].includes(entity);
     case 'finance':
       if (['invoices', 'manual_payments', 'payments'].includes(entity)) return true;
-      return action === 'read' && ['participants', 'groups', 'catalog'].includes(entity);
+      return action === 'read' && ['participants', 'groups', 'catalog', 'intake_daily'].includes(entity);
     case 'tutor':
       if (entity === 'attendance') return true;
       return action === 'read' && ['schedule', 'participants', 'certificates'].includes(entity);
@@ -1101,6 +1283,22 @@ export const ENTITIES: Record<string, EntityDef> = {
     writable: ['lead_id', 'participant_id', 'group_id', 'type', 'title', 'body', 'pic', 'due_at', 'done'],
     search: ['type', 'title', 'body', 'pic'],
     defaults: { type: 'catatan', done: 0 },
+    hasUpdatedAt: true,
+  },
+  intake_daily: {
+    table: 'ops_intake_daily',
+    fields: {
+      date: t, brand: t, foundation_leads: i, speaking_leads: i,
+      cek_level_done: i, foundation_confirmed: i, speaking_confirmed: i,
+      dp_verified: i, waitlist_count: i, pic: t, notes: lt,
+    },
+    required: ['date'],
+    search: ['date', 'pic', 'notes'],
+    defaults: {
+      brand: 'english_booster', foundation_leads: 0, speaking_leads: 0,
+      cek_level_done: 0, foundation_confirmed: 0, speaking_confirmed: 0,
+      dp_verified: 0, waitlist_count: 0,
+    },
     hasUpdatedAt: true,
   },
   audit: {

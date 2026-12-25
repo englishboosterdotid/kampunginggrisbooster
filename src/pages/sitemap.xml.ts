@@ -9,6 +9,7 @@ const STATIC_ROUTES: { path: string; changefreq: string; priority: string }[] = 
   { path: '/', changefreq: 'weekly', priority: '1.0' },
   { path: '/program', changefreq: 'monthly', priority: '0.9' },
   { path: '/pendaftaran', changefreq: 'monthly', priority: '0.9' },
+  { path: '/intake-11-januari-2027', changefreq: 'weekly', priority: '0.9' },
   { path: '/tentang', changefreq: 'yearly', priority: '0.7' },
   { path: '/blog', changefreq: 'daily', priority: '0.8' },
   { path: '/galeri', changefreq: 'monthly', priority: '0.6' },

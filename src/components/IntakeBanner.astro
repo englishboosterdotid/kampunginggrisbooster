@@ -2,6 +2,7 @@
 import Icon from './Icon.astro';
 import {
   INTAKE_DEADLINE,
+  INTAKE_PATH,
   INTAKE_START,
   intakeGateSummary,
   intakeScheduleRows,
@@ -59,7 +60,8 @@ const { detailed = false } = Astro.props;
   <p class="mt-4 text-xs leading-relaxed text-muted">{intakeGateSummary}</p>
 
   <div class="mt-5 flex flex-col gap-3 sm:flex-row">
-    <a href="/cek-level" class="btn btn-accent">Cek Level untuk Intake 11 Januari</a>
+    <a href={INTAKE_PATH} class="btn btn-accent">Lihat Intake 11 Januari 2027</a>
+    <a href="/cek-level" class="btn btn-outline">Cek Level</a>
     <a
       href={waLink('[EB-INTAKE] Halo English Booster, saya ingin daftar intake 11 Januari 2027 dan cek level dulu. Program yang saya minati: ...')}
       target="_blank"

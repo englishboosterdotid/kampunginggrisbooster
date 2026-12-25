@@ -408,7 +408,7 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
           { key: 'source', label: 'Sumber', type: 'select', options: opts([
             { value: 'whatsapp', label: 'WhatsApp' }, { value: 'instagram', label: 'Instagram' },
             { value: 'tiktok', label: 'TikTok' }, { value: 'google', label: 'Google' },
-            { value: 'website', label: 'Website' }, { value: 'referral', label: 'Rekomendasi' },
+            { value: 'website', label: 'Website' }, { value: 'intake-11jan2027', label: 'Landing intake 11 Jan 2027' }, { value: 'referral', label: 'Rekomendasi' },
             { value: 'walk_in', label: 'Datang langsung' }, { value: 'other', label: 'Lainnya' },
           ]) },
           F.status(['new', 'contacted', 'follow_up', 'qualified', 'terdaftar', 'lost', 'archived']),
@@ -418,6 +418,36 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
             { value: 'Qomar', label: 'Qomar' }, { value: 'Aga', label: 'Aga' }, { value: 'Titis', label: 'Titis' },
           ]) },
           F.notes,
+        ],
+      },
+      {
+        key: 'intake_daily', label: 'Target Intake', entity: 'intake_daily',
+        roles: ['owner', 'admin', 'finance', 'viewer'],
+        note: 'Tracker target harian intake 11 Januari 2027. Satu baris per tanggal, diisi PIC admin (Qomar) dari data nyata di akhir jam layanan. Lead dan cek level adalah jumlah hari itu; terkonfirmasi adalah kumulatif peserta form lengkap + DP/pembayaran terverifikasi. Target: minimum 8 Foundation + 8 Speaking Kerja pada penutupan 8 Januari 2027. Ringkasan target vs realisasi ada di Dashboard.',
+        columns: [
+          col('Tanggal', 'date', 'date'),
+          col('Lead Foundation (hari itu)', 'foundation_leads'),
+          col('Lead Speaking (hari itu)', 'speaking_leads'),
+          col('Cek level selesai (hari itu)', 'cek_level_done'),
+          col('Terkonfirmasi Foundation (kumulatif)', 'foundation_confirmed', 'main'),
+          col('Terkonfirmasi Speaking (kumulatif)', 'speaking_confirmed', 'main'),
+          col('DP/lunas terverifikasi (kumulatif)', 'dp_verified'),
+          col('Daftar tunggu', 'waitlist_count'),
+          col('PIC', 'pic'),
+        ],
+        fields: [
+          { key: 'date', label: 'Tanggal', type: 'date', required: true, help: 'Satu baris per tanggal. Bila tanggal sudah ada, ubah baris itu.' },
+          { key: 'foundation_leads', label: 'Lead Foundation masuk hari itu', type: 'number' },
+          { key: 'speaking_leads', label: 'Lead Speaking Kerja masuk hari itu', type: 'number' },
+          { key: 'cek_level_done', label: 'Cek level gratis selesai hari itu', type: 'number' },
+          { key: 'foundation_confirmed', label: 'Foundation terkonfirmasi (kumulatif s.d. tanggal ini)', type: 'number', help: 'Hanya peserta form lengkap dan DP/pembayaran terverifikasi. Maks. 8 per kelas.' },
+          { key: 'speaking_confirmed', label: 'Speaking Kerja terkonfirmasi (kumulatif s.d. tanggal ini)', type: 'number', help: 'Hanya peserta form lengkap dan DP/pembayaran terverifikasi. Maks. 8 per kelas.' },
+          { key: 'dp_verified', label: 'DP/lunas terverifikasi (kumulatif, kedua kelas)', type: 'number' },
+          { key: 'waitlist_count', label: 'Daftar tunggu (kumulatif)', type: 'number' },
+          { key: 'pic', label: 'PIC pengisi', type: 'select', options: opts([
+            { value: 'Qomar', label: 'Qomar' }, { value: 'Aga', label: 'Aga' }, { value: 'Titis', label: 'Titis' },
+          ]) },
+          { key: 'notes', label: 'Catatan hari itu', type: 'textarea', full: true, help: 'Mis. sumber lead terbanyak, kendala follow-up, aksi besok.' },
         ],
       },
       {
@@ -783,7 +813,9 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
     function loadDashboard() {
       bodyEl.innerHTML = '<p class="ops-loading">Memuat ringkasan…</p>';
       api('/api/ops/dashboard').then(function (json) {
-        var data = json.dashboard || json.data || json;
+        var data = Object.assign({}, json.dashboard || json.data || json);
+        var tracker = data.intake_tracker || json.intake_tracker || null;
+        delete data.intake_tracker;
         var cards = [];
         var lists = [];
         function walk(obj, prefix) {
@@ -805,6 +837,42 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
           return;
         }
         var html = '';
+        if (tracker) {
+          var statusText = {
+            tercapai: 'Target minimum tercapai', ditutup: 'Pendaftaran sudah ditutup',
+            belum_ada_data: 'Belum ada baris tracker — isi menu Target Intake hari ini',
+            sesuai_target: 'Sesuai target harian', di_bawah_target: 'Di bawah target harian',
+          }[tracker.status] || tracker.status;
+          html += '<div class="ops-panel" style="padding:1.25rem;margin-bottom:1rem">' +
+            '<h3 class="ops-section-title" style="margin-top:0">Tracker intake 11 Januari 2027</h3>' +
+            '<p class="ops-help" style="font-size:0.875rem;color:#33415c;line-height:1.6">' +
+            '<strong>' + esc(statusText) + '.</strong> ' +
+            'Terkonfirmasi Foundation <strong>' + esc(tracker.confirmed_foundation) + '/' + esc(tracker.target_per_class) + '</strong>, ' +
+            'Speaking Kerja <strong>' + esc(tracker.confirmed_speaking) + '/' + esc(tracker.target_per_class) + '</strong> ' +
+            '(data tracker terakhir: ' + esc(tracker.latest_date || 'belum diisi') + '). ' +
+            'Target kumulatif hari ini per kelas: ' + esc(tracker.expected_cumulative_today_per_class) + '. ' +
+            'Sisa menuju minimum: Foundation ' + esc(tracker.gap_foundation) + ', Speaking ' + esc(tracker.gap_speaking) + ' ' +
+            'dalam ' + esc(tracker.days_left_including_today) + ' hari s.d. penutupan 8 Januari 2027 ' +
+            '(perlu ±' + esc(tracker.needed_per_day_foundation) + ' Foundation dan ±' + esc(tracker.needed_per_day_speaking) + ' Speaking terkonfirmasi per hari).<br>' +
+            'Dari CRM: lead intake total ' + esc(tracker.crm.intake_leads_total) + ' (hari ini ' + esc(tracker.crm.intake_leads_today) + '), ' +
+            'peserta mulai 11 Jan 2027 ' + esc(tracker.crm.participants_start_2027_01_11) + ', ' +
+            'invoice DP/lunas terverifikasi ' + esc(tracker.crm.invoices_dp_or_lunas_verified) + '. ' +
+            'Isi/perbarui angka harian di menu <strong>Target Intake</strong>.</p>' +
+            '<div class="ops-table-wrap"><table class="ops-table"><thead><tr>' +
+            '<th>Tanggal</th><th>Target kumulatif/kelas</th><th>Foundation terkonfirmasi</th><th>Speaking terkonfirmasi</th><th>Cek level hari itu</th><th>DP terverifikasi</th>' +
+            '</tr></thead><tbody>' +
+            (tracker.calendar || []).map(function (d) {
+              var cell = function (v) { return v == null ? '—' : esc(v); };
+              return '<tr' + (d.is_today ? ' style="font-weight:700"' : '') + '>' +
+                '<td data-label="Tanggal">' + esc(fmtDate(d.date)) + (d.is_today ? ' (hari ini)' : '') + '</td>' +
+                '<td data-label="Target kumulatif/kelas">' + esc(d.target_cumulative_per_class) + '</td>' +
+                '<td data-label="Foundation terkonfirmasi">' + cell(d.foundation_confirmed) + '</td>' +
+                '<td data-label="Speaking terkonfirmasi">' + cell(d.speaking_confirmed) + '</td>' +
+                '<td data-label="Cek level hari itu">' + cell(d.cek_level_done) + '</td>' +
+                '<td data-label="DP terverifikasi">' + cell(d.dp_verified) + '</td></tr>';
+            }).join('') +
+            '</tbody></table></div></div>';
+        }
         if (cards.length) {
           html += '<div class="ops-cards">' + cards.map(function (c) {
             var val = isMoneyKey(c.key) ? fmtMoney(c.value) : Number(c.value).toLocaleString('id-ID');
@@ -925,7 +993,7 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
           '<button type="button" class="ops-tab' + (state.sub === 'attendance' ? ' is-active' : '') + '" data-sub="attendance">Absensi</button></div>';
       }
 
-      bodyEl.innerHTML = subtabs + '<div class="ops-panel">' +
+      bodyEl.innerHTML = subtabs + (mod.note ? '<div class="ops-panel" style="padding:1rem 1.25rem;margin-bottom:1rem"><p class="ops-help" style="font-size:0.875rem;color:#33415c;line-height:1.55">' + esc(mod.note) + '</p></div>' : '') + '<div class="ops-panel">' +
         '<div class="ops-toolbar">' +
           '<input class="ops-input ops-search" id="ops-q" type="search" placeholder="Cari ' + esc(mod.label.toLowerCase()) + '…" value="' + esc(state.q) + '" aria-label="Pencarian">' +
           (mod.brand ? '<select class="ops-select" id="ops-brand" aria-label="Filter brand"><option value="">Semua brand</option>' +
@@ -1065,7 +1133,8 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
           (field.required ? ' required' : '') + '>';
       }
       return '<div class="ops-field' + (field.full || field.type === 'textarea' ? ' ops-field-full' : '') + '">' +
-        '<label for="' + id + '">' + esc(field.label) + (field.required ? ' *' : '') + '</label>' + inner + '</div>';
+        '<label for="' + id + '">' + esc(field.label) + (field.required ? ' *' : '') + '</label>' + inner +
+        (field.help ? '<p class="ops-help">' + esc(field.help) + '</p>' : '') + '</div>';
     }
 
     function parseItems(row) {
@@ -1599,6 +1668,11 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
           help: 'Termasuk jadwal camp pagi gabungan 05.30–06.15, Foundation 08.00–12.00, Speaking Kerja 13.00–17.00, camp malam gabungan 19.00–20.00, exam Jumat bergantian, dan gerbang minimum 8 Januari.' },
         { key: 'intake_expansion', label: 'Opsi ekspansi internal Skor/WHV full camp (jangan diumumkan sebelum diaktifkan Sifa)', type: 'textarea', full: true,
           help: 'Tutor, kamar, dan ruang kelas di sekitar Pare aman/mudah dicari lagi; kapasitas bukan kendala utama. Buka hanya bila permintaan daftar tunggu + tutor + ruang/kamar terkonfirmasi tertulis.' },
+        { key: 'intake_seats_public', label: 'Tampilkan sisa kursi di landing intake? (0 = tidak, 1 = ya)', type: 'text', placeholder: '0',
+          help: 'Default 0. Isi 1 hanya setelah angka terkonfirmasi di bawah sesuai data nyata (form lengkap + DP terverifikasi). Landing: /intake-11-januari-2027.' },
+        { key: 'intake_seats_foundation_confirmed', label: 'Foundation terkonfirmasi (0–8)', type: 'text', placeholder: 'Mis. 3' },
+        { key: 'intake_seats_speaking_confirmed', label: 'Speaking Kerja terkonfirmasi (0–8)', type: 'text', placeholder: 'Mis. 2' },
+        { key: 'intake_seats_updated_label', label: 'Label pembaruan sisa kursi', type: 'text', placeholder: 'Mis. diperbarui admin 2 Januari 2027', full: true },
       ] },
     ];
 

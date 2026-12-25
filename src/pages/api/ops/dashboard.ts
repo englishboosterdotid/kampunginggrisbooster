@@ -1,7 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { OpsError, errorResponse, json, requireUser, todayWib } from '../../../lib/ops';
+import { OpsError, errorResponse, intakeTracker, json, requireUser, todayWib } from '../../../lib/ops';
 
 /**
  * GET /api/ops/dashboard — ringkasan operasional untuk semua role kecuali
@@ -140,6 +140,11 @@ export const GET: APIRoute = async ({ locals }) => {
       ).all<Record<string, unknown>>(),
     ]);
 
+    const tracker = await intakeTracker(db).catch((err) => {
+      console.error('intake tracker unavailable', err);
+      return null;
+    });
+
     const counts = {
       followUpDue: num(followUp.due),
       followUpOverdue: num(followUp.overdue),
@@ -190,7 +195,9 @@ export const GET: APIRoute = async ({ locals }) => {
         classes_today_list: classesList.results ?? [],
         tasks_due: tasksList.results ?? [],
         invoices_due: invoicesList.results ?? [],
+        intake_tracker: tracker,
       },
+      intake_tracker: tracker,
       follow_up_due: counts.followUpDue,
       follow_up_overdue: counts.followUpOverdue,
       leads_new: counts.leadsNew,

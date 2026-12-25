@@ -40,6 +40,7 @@ export function sailWaLink(message = '[SAIL-PESERTA] Halo SAIL Academy Pare, say
 export const navigation = [
   { label: 'Beranda', href: '/' },
   { label: 'Program', href: '/program', children: [
+    { label: 'Intake 11 Januari 2027', href: '/intake-11-januari-2027', description: 'Full camp Foundation & Speaking Kerja, cek level gratis' },
     { label: 'Speaking for Work & Interview', href: '/program/speaking-kerja-interview', description: 'Reguler maks. 8 peserta, online/offline' },
     { label: 'WHV-Ready', href: '/program/whv-ready', description: 'Skor, speaking kerja, audit kelayakan' },
     { label: 'Skor Karier TOEIC/TOEFL', href: '/program/skor-karier-toeic-toefl', description: 'Latihan TOEIC/TOEFL dan interview' },

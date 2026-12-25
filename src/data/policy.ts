@@ -15,6 +15,17 @@ export const SERVICE_HOURS = '08.00–20.00 WIB';
 export const DP_PERCENT = 30;
 export const DP_MINIMUM = 250000;
 export const INTAKE_START_ISO = '2027-01-11';
+/** Landing khusus intake ini (satu URL untuk iklan, bio, dan broadcast). */
+export const INTAKE_PATH = '/intake-11-januari-2027';
+export const INTAKE_DEADLINE_ISO = '2027-01-08';
+/**
+ * Batas countdown landing: penutupan 8 Januari 2027 pukul 20.00 WIB
+ * (akhir jam layanan admin). Countdown tidak pernah di-reset; setelah
+ * lewat, landing menampilkan status ditutup.
+ */
+export const INTAKE_COUNTDOWN_TARGET = '2027-01-08T20:00:00+07:00';
+/** Awal jendela tracker target harian admin (keputusan intake 25 Des 2026). */
+export const INTAKE_TRACKER_START_ISO = '2026-12-25';
 /** Sisa pembayaran paling lambat 3 hari sebelum kelas mulai (intake 11 Jan → 8 Jan 2027). */
 export const DP_REMAINDER_DUE_ISO = '2027-01-08';
 export const DP_REMAINDER_DUE = '8 Januari 2027';

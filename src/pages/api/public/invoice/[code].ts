@@ -120,7 +120,7 @@ function remainingOf(inv: InvoiceRow): number {
   return Math.max(0, Math.round(inv.total) - Math.round(inv.paid_amount || 0));
 }
 
-function publicView(inv: InvoiceRow, settings: Record<string, string>, pendingManual: number) {
+function publicView(inv: InvoiceRow, settings: Record<string, string>, pendingManual: number, midtransAvailable = false) {
   const remaining = remainingOf(inv);
   const plan = String(inv.payment_plan ?? 'lunas').toLowerCase() === 'dp' ? 'dp' : 'lunas';
   const dpAmountValue = Math.max(0, Math.round(inv.dp_amount || 0));
@@ -197,6 +197,7 @@ function publicView(inv: InvoiceRow, settings: Record<string, string>, pendingMa
     // Hanya jumlahnya, tanpa data pembayar: cukup untuk status
     // "menunggu verifikasi finance" di halaman bayar.
     pending_manual_payments: pendingManual,
+    payment_methods: { midtrans: midtransAvailable, manual: true },
   };
 }
 
@@ -221,7 +222,8 @@ export const GET: APIRoute = async ({ params, locals }) => {
       .first<{ n: number }>()
       .catch(() => null);
 
-    return json({ ok: true, invoice: publicView(inv, settings, pending?.n ?? 0) });
+    const midtransAvailable = resolveMidtransFromSettings(locals, settings).configured;
+    return json({ ok: true, invoice: publicView(inv, settings, pending?.n ?? 0, midtransAvailable) });
   } catch (err) {
     console.error('public invoice GET failed', err);
     return json({ error: 'Gagal memuat invoice.' }, 500);
@@ -433,7 +435,7 @@ export const POST: APIRoute = async ({ params, request, locals, url }) => {
         id: inserted.meta?.last_row_id ?? null,
         status: 'pending',
         message:
-          'Bukti pembayaran diterima dan menunggu verifikasi finance. Invoice belum dinyatakan lunas sampai verifikasi selesai.',
+          'Bukti pembayaran diterima dan menunggu verifikasi. Invoice belum dinyatakan lunas sampai verifikasi selesai.',
       },
       201,
     );

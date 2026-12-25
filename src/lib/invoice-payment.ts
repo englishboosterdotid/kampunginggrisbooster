@@ -93,7 +93,7 @@ export async function createInvoiceSnap(
       ok: false,
       status: 503,
       error:
-        'Midtrans belum aktif karena Server Key/Client Key belum tersimpan di Pengaturan admin. Invoice tetap dibuat; gunakan transfer manual atau hubungi admin.',
+        'Pembayaran online belum tersedia untuk invoice ini. Silakan transfer manual dan unggah bukti pembayaran.',
       code: 'not_configured',
     };
   }

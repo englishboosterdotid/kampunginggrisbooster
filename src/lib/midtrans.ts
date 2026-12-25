@@ -236,14 +236,14 @@ export async function createSnapTransaction(
   input: CreateSnapInput,
 ): Promise<{ ok: true; token: string; redirectUrl: string } | { ok: false; error: string }> {
   if (!config.configured) {
-    return { ok: false, error: 'Midtrans belum dikonfigurasi.' };
+    return { ok: false, error: 'Pembayaran online belum tersedia. Silakan transfer manual dan unggah bukti pembayaran.' };
   }
 
   const itemSum = input.items.reduce((acc, i) => acc + i.price * i.quantity, 0);
   if (itemSum !== input.grossAmount) {
     return {
       ok: false,
-      error: `Total item (${itemSum}) tidak sama dengan gross_amount (${input.grossAmount}).`,
+      error: 'Pembayaran online belum bisa dibuat. Silakan transfer manual dan unggah bukti pembayaran.',
     };
   }
 
@@ -302,13 +302,13 @@ export async function createSnapTransaction(
     if (!res.ok || !json.token) {
       return {
         ok: false,
-        error: json.error_messages?.join(' · ') ?? `Midtrans menolak permintaan (${res.status}).`,
+        error: 'Pembayaran online belum bisa dibuat. Silakan coba lagi atau transfer manual dan unggah bukti pembayaran.',
       };
     }
 
     return { ok: true, token: json.token, redirectUrl: json.redirect_url ?? '' };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Gagal menghubungi Midtrans.' };
+    return { ok: false, error: 'Pembayaran online belum bisa dibuat. Silakan coba lagi atau transfer manual dan unggah bukti pembayaran.' };
   }
 }
 

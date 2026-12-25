@@ -41,21 +41,22 @@ const first = variantData[0];
     <div>
       <h2 class="text-xl font-extrabold text-navy-900">Form pendaftaran</h2>
       <p class="mt-1 text-sm leading-relaxed text-muted">
-        Isi data, pilih paket, lalu lanjut ke pembayaran. Invoice otomatis masuk admin.
+        Isi data dan pilih paket. Setelah itu kamu menerima invoice untuk pembayaran DP atau lunas.
       </p>
     </div>
     <span class:list={[
       'rounded-full px-3 py-1 text-xs font-bold',
       midtransConfigured ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800',
     ]}>
-      {midtransConfigured ? 'Midtrans aktif' : 'Transfer manual tersedia'}
+      {midtransConfigured ? 'Midtrans & transfer manual' : 'Transfer manual'}
     </span>
   </div>
 
   {!midtransConfigured && (
-    <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
-      Midtrans belum aktif karena Server Key/Client Key belum tersimpan di Pengaturan admin.
-      Pendaftaran tetap membuat invoice; pembayaran dilakukan lewat transfer manual dan unggah bukti.
+    <p class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-relaxed text-emerald-900">
+      Pembayaran DP atau lunas dilakukan lewat transfer manual. Setelah formulir terkirim,
+      unggah bukti transfer pada invoice yang kamu terima. Kursi dan camp terkunci setelah
+      pembayaran terverifikasi.
     </p>
   )}
 
@@ -171,9 +172,10 @@ const first = variantData[0];
     <p class="field-error hidden" data-error="paymentPlan"></p>
 
     <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      {midtransConfigured && (
       <label class:list={[
         'rounded-xl border border-line p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50',
-        midtransConfigured ? 'cursor-pointer' : 'cursor-not-allowed opacity-60',
+        'cursor-pointer',
       ]}>
         <span class="flex items-start gap-3">
           <input
@@ -181,8 +183,7 @@ const first = variantData[0];
             name="paymentMethod"
             value="midtrans"
             class="mt-1"
-            checked={midtransConfigured}
-            disabled={!midtransConfigured}
+            checked
           />
           <span>
             <span class="block font-bold text-navy-900">Midtrans</span>
@@ -190,12 +191,13 @@ const first = variantData[0];
           </span>
         </span>
       </label>
+      )}
       <label class="cursor-pointer rounded-xl border border-line p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
         <span class="flex items-start gap-3">
           <input type="radio" name="paymentMethod" value="manual" class="mt-1" checked={!midtransConfigured} />
           <span>
             <span class="block font-bold text-navy-900">Transfer langsung</span>
-            <span class="mt-1 block text-sm text-muted">Invoice dibuat dulu, lalu unggah bukti transfer untuk diverifikasi finance.</span>
+            <span class="mt-1 block text-sm text-muted">Setelah invoice terbit, transfer lalu unggah buktinya untuk kami verifikasi.</span>
           </span>
         </span>
       </label>
@@ -245,8 +247,8 @@ const first = variantData[0];
     <span id="reg-submit-text">Buat invoice &amp; lanjut pembayaran</span>
   </button>
   <p class="mt-3 text-center text-xs leading-relaxed text-muted">
-    Data masuk sebagai lead, peserta menunggu pembayaran, dan invoice di admin.
-    Kursi/camp terkunci setelah DP atau pembayaran lunas terverifikasi.
+    Setelah formulir terkirim, kamu menerima invoice untuk pembayaran DP atau lunas.
+    Kursi dan camp terkunci setelah pembayaran terverifikasi.
   </p>
 </form>
 

@@ -23,7 +23,7 @@ try {
 
 const steps = [
   { n: '01', title: 'Isi formulir', body: 'Lengkapi data diri dan pilihan program.' },
-  { n: '02', title: 'Pilih DP atau lunas', body: 'Program offline bisa DP 30% (minimal Rp250.000) atau lunas. Bayar lewat Midtrans bila aktif, atau transfer manual dan unggah bukti. Kursi dan camp terkunci setelah pembayaran terverifikasi.' },
+  { n: '02', title: 'Pilih DP atau lunas', body: payments ? 'Program offline bisa DP 30% (minimal Rp250.000) atau lunas. Bayar lewat Midtrans atau transfer manual dan unggah bukti. Kursi dan camp terkunci setelah pembayaran terverifikasi.' : 'Program offline bisa DP 30% (minimal Rp250.000) atau lunas lewat transfer manual. Unggah bukti transfer pada invoice; kursi dan camp terkunci setelah pembayaran terverifikasi.' },
   { n: '03', title: 'Lunasi sisa tepat waktu', body: 'Sisa pembayaran paling lambat 3 hari sebelum kelas mulai. Untuk intake Senin, 11 Januari 2027, batasnya 8 Januari 2027.' },
   { n: '04', title: 'Datang & mulai', body: 'Admin mengonfirmasi jadwal, lalu kelas dimulai sesuai intake.' },
 ];
@@ -52,7 +52,7 @@ const included = [
   <PageHero
     eyebrow="Pendaftaran"
     title="Pendaftaran program"
-    description="Intake Senin, 11 Januari 2027: pendaftaran dan cek level ditutup Jumat, 8 Januari 2027. Full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas. Isi formulir di bawah, atau cek level dulu kalau masih ragu. Formulir membuat invoice resmi di admin, lalu kamu lanjut ke Midtrans atau transfer manual."
+    description="Intake Senin, 11 Januari 2027: pendaftaran dan cek level ditutup Jumat, 8 Januari 2027. Full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas. Isi formulir di bawah, atau cek level dulu kalau masih ragu. Setelah formulir terkirim, kamu menerima invoice untuk pembayaran DP atau lunas."
     crumbs={[{ name: 'Pendaftaran', path: '/pendaftaran' }]}
   />
 

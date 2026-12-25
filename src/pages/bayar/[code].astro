@@ -111,7 +111,7 @@ const { code = '' } = Astro.params;
       </div>
 
       <div id="pay-options">
-        <section class="pay-card" aria-label="Bayar online">
+        <section class="pay-card pay-hidden" id="pay-online" aria-label="Bayar online">
           <h2>Bayar online</h2>
           <p class="pay-muted">
             QRIS, virtual account, e-wallet, dan kartu lewat Midtrans. Status invoice berubah
@@ -183,8 +183,8 @@ const { code = '' } = Astro.params;
             </label>
 
             <p class="pay-note">
-              Setelah bukti terkirim, statusnya <strong>menunggu verifikasi finance</strong>.
-              Invoice belum dinyatakan lunas sampai finance memeriksa bukti transfermu.
+              Setelah bukti terkirim, statusnya <strong>menunggu verifikasi</strong>.
+              Invoice belum dinyatakan lunas sampai kami memeriksa bukti transfermu.
             </p>
             <p class="pay-note pay-error-text pay-hidden" id="pay-form-error" role="alert"></p>
             <button type="submit" class="pay-btn pay-btn-accent" id="pay-submit">
@@ -193,9 +193,9 @@ const { code = '' } = Astro.params;
           </form>
 
           <div class="pay-success pay-hidden" id="pay-success" role="status">
-            <h3>Bukti diterima — menunggu verifikasi finance</h3>
+            <h3>Bukti diterima — menunggu verifikasi</h3>
             <p>
-              Terima kasih. Finance kami akan memeriksa bukti transfermu, lalu status invoice
+              Terima kasih. Tim kami akan memeriksa bukti transfermu, lalu status invoice
               diperbarui. Simpan bukti aslinya sampai status invoice berubah.
             </p>
           </div>
@@ -295,7 +295,7 @@ const { code = '' } = Astro.params;
     pending: ['Belum dibayar', ''],
     sebagian: ['Dibayar sebagian', 'is-pending'],
     partial: ['Dibayar sebagian', 'is-pending'],
-    menunggu_verifikasi: ['Menunggu verifikasi finance', 'is-pending'],
+    menunggu_verifikasi: ['Menunggu verifikasi', 'is-pending'],
     lunas: ['Lunas', 'is-paid'],
     paid: ['Lunas', 'is-paid'],
     batal: ['Invoice dibatalkan', 'is-cancelled'],
@@ -330,7 +330,7 @@ const { code = '' } = Astro.params;
     statusEl.textContent = paid
       ? 'Status: Lunas. Terima kasih.'
       : inv.pending_manual_payments > 0
-        ? `Status: ${label}. Bukti transfermu sedang menunggu verifikasi finance — invoice belum dinyatakan lunas sampai verifikasi selesai.`
+        ? `Status: ${label}. Bukti transfermu sedang menunggu verifikasi — invoice belum dinyatakan lunas sampai verifikasi selesai.`
         : `Status: ${label}. Sisa tagihan ${rupiah(inv.remaining)}.`;
 
     $('pay-invoice-no').textContent = inv.invoice_no;
@@ -391,6 +391,7 @@ const { code = '' } = Astro.params;
       }
     } else {
       $('pay-options').classList.remove('pay-hidden');
+      $('pay-online').classList.toggle('pay-hidden', !inv.payment_methods?.midtrans);
       $('pay-done').classList.add('pay-hidden');
       $('pay-midtrans').textContent = `Bayar ${rupiah(inv.amount_due_now ?? inv.remaining)} sekarang`;
     }

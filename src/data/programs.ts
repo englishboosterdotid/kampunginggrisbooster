@@ -393,5 +393,5 @@ export const priceSummary = (program: Program) => {
       ? `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Offline Main 2/hari 1 bulan ${formatPrice(offline.price)} · Full camp daftar tunggu intake berikutnya`
       : `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Full camp Main 4/hari 1 bulan ${formatPrice(offline.price)} (intake 11 Jan 2027, min. 8 peserta/kelas)`;
   }
-  return program.variants.map((v) => `${v.label} ${v.priceFrom ? 'mulai ' : ''}${formatPrice(v.price)} ${v.unit}`).join(' · ');
+  return program.variants.map((v) => `${v.label}: ${variantPriceLabel(v)}`).join(' · ');
 };

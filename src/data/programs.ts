@@ -33,11 +33,11 @@ export type Program = {
   sessions: string; ratio: string; icon: 'speak'|'grammar'|'ielts'|'toefl'|'kids'|'business';
   color: 'blue'|'red'|'teal'|'navy'; highlights: string[];
   curriculum: { week: string; focus: string; detail: string }[]; outcome: string;
-  popular?: boolean; track: string; code: string; image: string; imageAlt: string;
+  popular?: boolean; track: string; image: string; imageAlt: string;
   includes: string[]; excludes: string[];
-  /** Intake 11 Jan 2027: true = full camp dibuka; false = full camp daftar tunggu. */
+  /** Kelas 11 Jan 2027: true = tinggal di camp dibuka; false = tinggal di camp daftar tunggu. */
   intakeFullCamp?: boolean;
-  /** Catatan intake pertama untuk kartu/halaman program. */
+  /** Catatan kelas 11 Januari 2027 untuk kartu/halaman program. */
   intakeNote?: string;
   variants: PriceVariant[];
 };
@@ -57,12 +57,12 @@ const onlineReguler = (
 ): PriceVariant[] =>
   online.map(([sessions, price]): PriceVariant => ({
     id: `${prefix}-reguler-online-${sessions}`,
-    label: `Reguler Online ${sessions} pertemuan`,
+    label: `Online reguler ${sessions} pertemuan`,
     format: 'Reguler', mode: 'Online', sessions, minutes: 90,
     participants: 'Maks. 8 peserta', price, unit: 'per peserta', checkout: true,
   }));
 
-/** Durasi offline Pare dan harga camp add-on (tempat tinggal + kelas camp pagi & malam). */
+/** Durasi offline Pare dan harga camp tambahan (tempat tinggal + kelas camp pagi & malam). */
 export const offlineDurations = [
   { id: '2-minggu', label: '2 minggu', weeks: 2, campAddOn: 250000 },
   { id: '1-bulan', label: '1 bulan', weeks: 4, campAddOn: 400000 },
@@ -75,17 +75,17 @@ export const campAddOnLabel = offlineDurations
   .join(' · ');
 
 /**
- * Matriks offline: main class 1-5x/hari Senin-Kamis (60 menit) + exam Jumat
+ * Matriks offline: kelas utama 1-5x/hari Senin-Kamis (60 menit) + ujian Jumat
  * 90 menit. Harga dasar tanpa camp per main/durasi; versi camp = dasar +
- * camp add-on durasi itu (termasuk kelas camp pagi 45 menit & malam 60 menit).
- * Full camp yang dipromosikan: main 3/4/5 + camp, rekomendasi main 4
+ * camp tambahan durasi itu (termasuk kelas camp pagi 45 menit & malam 60 menit).
+ * Tinggal di camp yang dipromosikan: main 3/4/5 + camp, rekomendasi main 4
  * (total 6 pertemuan/hari).
  */
 const offlineMatrix = (
   prefix: string,
   /** Harga tanpa camp [main1..main5][2 minggu, 1, 2, 3 bulan]. */
   base: number[][],
-  /** false = full camp (Main 3–5 + camp) hanya daftar tunggu intake berikutnya. */
+  /** false = tinggal di camp (3–5 kelas utama per hari + camp) hanya daftar tunggu kelas berikutnya. */
   fullCampCheckout = true,
 ): PriceVariant[] =>
   base.flatMap((prices, i) => {
@@ -98,10 +98,10 @@ const offlineMatrix = (
         return {
           id: `${prefix}-offline-main${main}-${camp ? 'camp' : 'tanpa-camp'}-${d.id}`,
           label: camp
-            ? `Offline Main ${main}/hari + ${main >= 3 ? 'Full Camp' : 'Camp'} · ${d.label}${waitlistFullCamp ? ' · Daftar tunggu intake berikutnya' : ''}`
-            : `Offline Main ${main}/hari Tanpa Camp · ${d.label}`,
+            ? `Di Pare ${main} kelas utama per hari + tinggal di camp · ${d.label}${waitlistFullCamp ? ' · Daftar tunggu kelas berikutnya' : ''}`
+            : `Di Pare ${main} kelas utama per hari, tanpa camp · ${d.label}`,
           format: 'Reguler', mode: 'Offline', sessions: totalMeetings, minutes: null,
-          participants: 'Main class maks. 8 peserta',
+          participants: 'Kelas utama maks. 8 peserta',
           price: prices[j] + (camp ? d.campAddOn : 0),
           unit: 'per peserta', checkout: !waitlistFullCamp,
           durationLabel: d.label, durationId: d.id, mainPerDay: main, camp,
@@ -119,13 +119,13 @@ const privateVariants = (
 ): PriceVariant[] => [
   ...online.map(([sessions, price]): PriceVariant => ({
     id: `${prefix}-private-online-${sessions}`,
-    label: `Private Online ${sessions} sesi`,
+    label: `Private online ${sessions} sesi`,
     format: 'Private', mode: 'Online', sessions, minutes: 60,
     participants: '1 peserta', price, unit: 'per peserta', checkout: true,
   })),
   ...offline.map(([sessions, price]): PriceVariant => ({
     id: `${prefix}-private-offline-${sessions}`,
-    label: `Private Offline ${sessions} sesi`,
+    label: `Private di Pare ${sessions} sesi`,
     format: 'Private', mode: 'Offline', sessions, minutes: 60,
     participants: '1 peserta', price, unit: 'per peserta', checkout: true,
   })),
@@ -147,20 +147,20 @@ export const programs: Program[] = [
   {
     slug: 'speaking-kerja-interview', name: 'Speaking for Work & Interview', short: 'Speaking Kerja',
     tagline: 'Latihan menjawab interview kerja, dari perkenalan diri sampai pertanyaan situasional.',
-    description: 'Program utama English Booster Pare untuk pencari kerja yang sudah paham dasar bahasa Inggris, tapi sering berhenti di tengah jawaban saat interview. Di kelas kecil maksimal 8 peserta, kamu latihan memperkenalkan diri, menceritakan pengalaman dan kekuatanmu, menjawab pertanyaan situasi kerja, dan mock interview di awal dan akhir program.',
-    duration: 'Online 8/12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Online atau offline · level awal dipetakan',
-    priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
-    sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
-    icon: 'speak', color: 'red', popular: true, track: 'Program utama', code: '[EB-A1]', intakeFullCamp: true, intakeNote: 'Full camp intake 11 Januari 2027 dibuka untuk program ini, minimum 8 peserta per kelas. Main class 13.00–17.00, camp pagi gabungan 05.30–06.15, camp malam gabungan 19.00–20.00, exam Jumat bergantian. Daftar & cek level sampai 8 Januari 2027.', image: '/images/gallery-1.jpg', imageAlt: 'Peserta program Speaking for Work and Interview berlatih berbicara di depan kelas English Booster Pare',
-    highlights: ['Rekaman mock interview awal dan akhir','Rubrik speaking yang bisa dibaca peserta','CV bahasa Inggris hasil pendampingan','Laporan progres dan rekomendasi latihan'],
+    description: 'Program utama English Booster Pare untuk pencari kerja yang sudah paham dasar bahasa Inggris, tapi sering berhenti di tengah jawaban saat interview. Di kelas kecil maksimal 8 peserta, kamu latihan memperkenalkan diri, menceritakan pengalaman dan kekuatanmu, menjawab pertanyaan situasi kerja, dan latihan wawancara di awal dan akhir program.',
+    duration: 'Online 8/12/20 pertemuan · Di Pare 2 minggu–3 bulan', level: 'Online atau di Pare · level awal dicek dulu',
+    priceNote: 'per peserta · pilihan paling dipilih: tinggal di camp + belajar 6x sehari',
+    sessions: 'Online 90 menit/pertemuan · Di Pare kelas utama 60 menit Sen–Kam + ujian Jumat · Private 60 menit/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
+    icon: 'speak', color: 'red', popular: true, track: 'Program utama', intakeFullCamp: true, intakeNote: 'Kelas mulai 11 Januari 2027: tinggal di camp + belajar 6x sehari, minimum 8 peserta per kelas. Kelas utama 13.00–17.00, camp pagi 05.30–06.15, camp malam 19.00–20.00, ujian mingguan tiap Jumat. Daftar & cek level sampai 8 Januari 2027.', image: '/images/gallery-1.jpg', imageAlt: 'Peserta program Speaking for Work and Interview berlatih berbicara di depan kelas English Booster Pare',
+    highlights: ['Rekaman latihan wawancara awal dan akhir','Rubrik speaking yang bisa dibaca peserta','CV bahasa Inggris hasil pendampingan','Laporan progres dan rekomendasi latihan'],
     curriculum: [
-      { week: 'Tahap 1', focus: 'Peta awal', detail: 'Mock interview awal, perkenalan diri, dan target jawaban yang realistis.' },
+      { week: 'Tahap 1', focus: 'Peta awal', detail: 'Latihan wawancara awal, perkenalan diri, dan target jawaban yang realistis.' },
       { week: 'Tahap 2', focus: 'Pengalaman & kekuatan', detail: 'Menyusun cerita pengalaman, keahlian, dan alasan melamar dengan kata-kata sendiri.' },
       { week: 'Tahap 3', focus: 'Situasi kerja', detail: 'Menjawab pertanyaan situasional, menjelaskan masalah, dan meminta klarifikasi dengan sopan.' },
-      { week: 'Tahap 4', focus: 'Mock interview akhir', detail: 'Simulasi penuh, penilaian rubrik, perbaikan CV, dan rencana latihan setelah program.' },
+      { week: 'Tahap 4', focus: 'Latihan wawancara akhir', detail: 'Simulasi penuh, penilaian terstruktur, perbaikan CV, dan rencana latihan setelah program.' },
     ],
-    outcome: 'Peserta mempunyai rekaman awal–akhir, rubrik, CV bahasa Inggris, dan laporan progres sebagai bukti proses belajar.',
-    includes: ['Reguler maks. 8 peserta atau private 1 peserta','Mock interview awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres','Offline: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci, selain itu merchandise add-on Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
+    outcome: 'Peserta mempunyai rekaman awal–akhir, hasil penilaian, CV bahasa Inggris, dan laporan progres sebagai bukti proses belajar.',
+    includes: ['Reguler maks. 8 peserta atau private 1 peserta','Latihan wawancara awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres','Di Pare: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci, selain itu bisa ditambah Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan kaos/tote bag fisik'],
     excludes: ['Jaminan diterima kerja','Biaya tes resmi','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
       ...onlineReguler('speaking', [[8, 299000], [12, 399000], [20, 549000]]),
@@ -178,19 +178,19 @@ export const programs: Program[] = [
     slug: 'whv-ready', name: 'WHV-Ready', short: 'WHV-Ready',
     tagline: 'Kejar skor bahasa, latihan speaking kerja, dan siapkan dokumen WHV dengan urutan yang benar.',
     description: 'Mau daftar Working Holiday Visa, tapi skor bahasa belum sampai dan dokumen belum rapi? Program ini mendampingi persiapan skor IELTS General/PTE, speaking untuk kerja, dan checklist dokumen. Keputusan ballot, visa, dan pekerjaan tetap ada di pihak berwenang dan pemberi kerja.',
-    duration: 'Online 12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Target IELTS General/PTE di atas minimum',
-    priceNote: 'per peserta · intake 11 Jan 2027: Main 1–2/hari, private, atau online; full camp daftar tunggu intake berikutnya',
-    sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
-    icon: 'ielts', color: 'navy', popular: true, track: 'Program utama', code: '[EB-A2]', intakeFullCamp: false, intakeNote: 'Intake 11 Januari 2027: WHV-Ready tersedia Main 1–2/hari, private, atau online. Full camp masuk daftar tunggu untuk intake berikutnya.', image: '/images/gallery-2.jpg', imageAlt: 'Peserta WHV-Ready berdiskusi dan mencatat rencana persiapan bahasa Inggris dalam kelompok kecil',
+    duration: 'Online 12/20 pertemuan · Di Pare 2 minggu–3 bulan', level: 'Target IELTS General/PTE di atas minimum',
+    priceNote: 'per peserta · kelas mulai 11 Jan 2027: 1–2 kelas utama per hari, private, atau online',
+    sessions: 'Online 90 menit/pertemuan · Di Pare kelas utama 60 menit Sen–Kam + ujian Jumat · Private 60 menit/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
+    icon: 'ielts', color: 'navy', popular: true, track: 'Program utama', intakeFullCamp: false, intakeNote: 'Kelas mulai 11 Januari 2027: WHV-Ready tersedia 1–2 kelas utama per hari, private, atau online. Paket tinggal di camp masuk daftar tunggu untuk kelas berikutnya.', image: '/images/gallery-2.jpg', imageAlt: 'Peserta WHV-Ready berdiskusi dan mencatat rencana persiapan bahasa Inggris dalam kelompok kecil',
     highlights: ['Audit kelayakan dan checklist dokumen','Target skor di atas batas minimum','Speaking untuk situasi kerja','Rencana belajar dengan target skor'],
     curriculum: [
       { week: 'Fase 1', focus: 'Audit & diagnosis', detail: 'Memeriksa target, level bahasa, tenggat, dan dokumen yang perlu disiapkan.' },
       { week: 'Fase 2', focus: 'Skor bahasa', detail: 'Latihan terarah menuju IELTS General Training atau PTE sesuai kebutuhan peserta.' },
       { week: 'Fase 3', focus: 'Speaking kerja', detail: 'Perkenalan, pengalaman, keselamatan kerja, dan komunikasi dengan supervisor.' },
-      { week: 'Fase 4', focus: 'Simulasi & checklist akhir', detail: 'Mock test/interview, evaluasi jarak ke target, dan daftar tindak lanjut.' },
+      { week: 'Fase 4', focus: 'Simulasi & checklist akhir', detail: 'Simulasi tes dan wawancara, evaluasi jarak ke target, dan daftar tindak lanjut.' },
     ],
     outcome: 'Peserta tahu jarak skornya dari target, punya rencana persiapan, dan tahu dokumen apa saja yang harus dilengkapi sebelum mendaftar WHV.',
-    includes: ['Audit kelayakan','Checklist dokumen','Offline WHV 2 minggu hanya sprint kesiapan setelah cek level/dokumen awal, bukan program pemula','Latihan skor dan speaking kerja','Evaluasi progres','Offline: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci, selain itu merchandise add-on Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
+    includes: ['Audit kelayakan','Checklist dokumen','WHV di Pare 2 minggu hanya persiapan singkat setelah cek level/dokumen awal, bukan program pemula','Latihan skor dan speaking kerja','Evaluasi progres','Di Pare: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci, selain itu bisa ditambah Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan kaos/tote bag fisik'],
     excludes: ['Jaminan ballot atau visa','Jaminan pekerjaan','Biaya tes resmi, paspor, medikal, dan pengajuan visa','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
       ...onlineReguler('whv', [[12, 699000], [20, 999000]]),
@@ -208,11 +208,11 @@ export const programs: Program[] = [
     slug: 'skor-karier-toeic-toefl', name: 'Skor Karier TOEIC/TOEFL + Interview', short: 'Skor Karier',
     tagline: 'Mengejar skor TOEIC/TOEFL untuk seleksi? Latihan terarah, plus interview singkat.',
     description: 'Program singkat untuk peserta yang mengejar skor TOEIC/TOEFL untuk seleksi kerja atau syarat karier. Materinya diagnosis kelemahan, strategi mengerjakan tiap bagian tes, latihan soal terarah, dan latihan interview singkat untuk persiapan menjawab pertanyaan seleksi.',
-    duration: 'Online 8/12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Diagnosis awal menentukan materi',
-    priceNote: 'per peserta · intake 11 Jan 2027: Main 1–2/hari, private, atau online; full camp daftar tunggu intake berikutnya',
-    sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
-    icon: 'toefl', color: 'blue', track: 'Sprint pendukung', code: '[EB-C]', intakeFullCamp: false, intakeNote: 'Intake 11 Januari 2027: Skor Karier tersedia Main 1–2/hari, private, atau online. Full camp masuk daftar tunggu untuk intake berikutnya.', image: '/images/gallery-4.jpg', imageAlt: 'Tutor mendampingi peserta Skor Karier TOEIC dan TOEFL berlatih menjawab pertanyaan interview',
-    highlights: ['Diagnosis per bagian tes','Latihan pada kelemahan utama','Strategi waktu dan tipe soal','Mock interview pendukung'],
+    duration: 'Online 8/12/20 pertemuan · Di Pare 2 minggu–3 bulan', level: 'Diagnosis awal menentukan materi',
+    priceNote: 'per peserta · kelas mulai 11 Jan 2027: 1–2 kelas utama per hari, private, atau online',
+    sessions: 'Online 90 menit/pertemuan · Di Pare kelas utama 60 menit Sen–Kam + ujian Jumat · Private 60 menit/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
+    icon: 'toefl', color: 'blue', track: 'Sprint pendukung', intakeFullCamp: false, intakeNote: 'Kelas mulai 11 Januari 2027: Skor Karier tersedia 1–2 kelas utama per hari, private, atau online. Paket tinggal di camp masuk daftar tunggu untuk kelas berikutnya.', image: '/images/gallery-4.jpg', imageAlt: 'Tutor mendampingi peserta Skor Karier TOEIC dan TOEFL berlatih menjawab pertanyaan interview',
+    highlights: ['Diagnosis per bagian tes','Latihan pada kelemahan utama','Strategi waktu dan tipe soal','Latihan wawancara pendukung'],
     curriculum: [
       { week: 'Tahap 1', focus: 'Diagnosis', detail: 'Memetakan skor awal, tenggat, dan bagian yang paling menghambat.' },
       { week: 'Tahap 2', focus: 'Latihan terarah', detail: 'Mengerjakan tipe soal prioritas dengan pembahasan kesalahan.' },
@@ -220,7 +220,7 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Interview', detail: 'Menyiapkan jawaban kerja yang ringkas dan jelas.' },
     ],
     outcome: 'Peserta mengetahui kelemahan utama, jarak ke target, dan langkah latihan berikutnya sebelum tes resmi.',
-    includes: ['Diagnosis awal','Latihan terarah','Simulasi/prediction bila paket dipilih','Mock interview pendukung','Offline: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci, selain itu merchandise add-on Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
+    includes: ['Diagnosis awal','Latihan terarah','Simulasi tes bila paket dipilih','Latihan wawancara pendukung','Di Pare: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci, selain itu bisa ditambah Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan kaos/tote bag fisik'],
     excludes: ['Skor resmi','Jaminan lolos seleksi','Biaya pendaftaran tes resmi','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
       ...onlineReguler('skor', [[8, 349000], [12, 449000], [20, 599000]]),
@@ -238,10 +238,10 @@ export const programs: Program[] = [
     slug: 'foundation-speaking', name: 'Foundation Speaking', short: 'Foundation',
     tagline: 'Masih di level dasar? Bangun kalimat dan keberanian menjawab dulu di sini.',
     description: 'Baru mulai belajar bahasa Inggris, atau sudah lama tidak praktik? Kelas ini memperkuat kalimat dasar, kosakata harian, dan keberanian menjawab pertanyaan pendek. Setelah itu peserta bisa lanjut ke Speaking for Work & Interview.',
-    duration: 'Online 8/12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Beginner',
-    priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
-    sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
-    icon: 'grammar', color: 'teal', track: 'Program utama · Persiapan dasar', code: '[EB-A1]', intakeFullCamp: true, intakeNote: 'Full camp intake 11 Januari 2027 dibuka untuk program ini, minimum 8 peserta per kelas. Main class 08.00–12.00, camp pagi gabungan 05.30–06.15, camp malam gabungan 19.00–20.00, exam Jumat bergantian. Daftar & cek level sampai 8 Januari 2027.', image: '/images/gallery-3.jpg', imageAlt: 'Peserta Foundation Speaking berfoto bersama di depan area belajar English Booster Pare',
+    duration: 'Online 8/12/20 pertemuan · Di Pare 2 minggu–3 bulan', level: 'Beginner',
+    priceNote: 'per peserta · pilihan paling dipilih: tinggal di camp + belajar 6x sehari',
+    sessions: 'Online 90 menit/pertemuan · Di Pare kelas utama 60 menit Sen–Kam + ujian Jumat · Private 60 menit/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
+    icon: 'grammar', color: 'teal', track: 'Program utama · Persiapan dasar', intakeFullCamp: true, intakeNote: 'Kelas mulai 11 Januari 2027: tinggal di camp + belajar 6x sehari, minimum 8 peserta per kelas. Kelas utama 08.00–12.00, camp pagi 05.30–06.15, camp malam 19.00–20.00, ujian mingguan tiap Jumat. Daftar & cek level sampai 8 Januari 2027.', image: '/images/gallery-3.jpg', imageAlt: 'Peserta Foundation Speaking berfoto bersama di depan area belajar English Booster Pare',
     highlights: ['Kalimat dasar yang dipakai berulang','Kosakata diri, keluarga, dan kerja','Latihan tanya-jawab pendek','Rekomendasi naik level'],
     curriculum: [
       { week: 'Tahap 1', focus: 'Kalimat inti', detail: 'Pola kalimat sederhana untuk memperkenalkan diri dan aktivitas.' },
@@ -250,7 +250,7 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Cek kesiapan', detail: 'Menilai apakah peserta siap masuk program utama atau perlu penguatan lagi.' },
     ],
     outcome: 'Peserta bisa memperkenalkan diri, menjawab pertanyaan pendek, dan bercerita singkat dalam bahasa Inggris.',
-    includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan','Offline: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci, selain itu merchandise add-on Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
+    includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan','Di Pare: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci, selain itu bisa ditambah Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan kaos/tote bag fisik'],
     excludes: ['Jaminan naik level dalam waktu tertentu','Biaya program lanjutan','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
       ...onlineReguler('foundation', [[8, 249000], [12, 329000], [20, 449000]]),
@@ -270,18 +270,18 @@ export const programs: Program[] = [
     description: 'Program untuk rombongan sekolah dan institusi: English Camp dengan pilihan kamar Standard, VIP, dan VVIP, serta Career English Day. Harga English Camp disesuaikan dengan durasi, jumlah siswa, dan fasilitas yang dipilih, lalu ditulis dalam proposal. Susunan kegiatan mengikuti jumlah peserta, usia, tujuan, permintaan sekolah, dan kalender sekolah. Rombongan hospitality diarahkan ke SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar.',
     duration: 'Durasi English Camp disesuaikan kebutuhan · Career English Day sesuai proposal', level: 'Sekolah/institusi',
     priceNote: 'Harga English Camp di proposal, menyesuaikan durasi, jumlah siswa, dan fasilitas',
-    sessions: '5 kelas/hari atau sesuai permintaan sekolah · Senin–Kamis belajar, Jumat exam', ratio: 'Rombongan sekolah/institusi',
-    icon: 'business', color: 'navy', track: 'Untuk rombongan', code: '[EB-B]', image: '/images/about.jpg', imageAlt: 'Rombongan peserta dan pendamping berfoto bersama untuk program sekolah dan institusi English Booster Pare',
+    sessions: '5 kelas per hari atau sesuai permintaan sekolah · Senin–Kamis belajar, Jumat ujian mingguan', ratio: 'Rombongan sekolah/institusi',
+    icon: 'business', color: 'navy', track: 'Untuk rombongan', image: '/images/about.jpg', imageAlt: 'Rombongan peserta dan pendamping berfoto bersama untuk program sekolah dan institusi English Booster Pare',
     highlights: ['Pilihan kamar Standard, VIP, atau VVIP','5 kelas per hari atau sesuai permintaan sekolah','Makan 3×, tea break 2×, dan laundry','Kelas pendamping gratis dan outing standard'],
     curriculum: [
-      { week: 'Tahap 1', focus: 'Kebutuhan sekolah', detail: 'Jumlah peserta, jenjang, tujuan, tanggal, pilihan tier camp, dan permintaan khusus.' },
-      { week: 'Tahap 2', focus: 'Proposal', detail: 'Rundown, fasilitas tier, pendamping, harga final, dan hal yang belum termasuk ditulis jelas.' },
-      { week: 'Tahap 3', focus: 'Pelaksanaan', detail: 'English Camp: Senin–Kamis belajar, Jumat exam, dengan 5 kelas per hari atau sesuai permintaan sekolah. Career English Day mengikuti rundown proposal.' },
+      { week: 'Tahap 1', focus: 'Kebutuhan sekolah', detail: 'Jumlah peserta, jenjang, tujuan, tanggal, pilihan kamar camp, dan permintaan khusus.' },
+      { week: 'Tahap 2', focus: 'Proposal', detail: 'Rundown, fasilitas pilihan kamar, pendamping, harga final, dan hal yang belum termasuk ditulis jelas.' },
+      { week: 'Tahap 3', focus: 'Pelaksanaan', detail: 'English Camp: Senin–Kamis belajar, Jumat ujian, dengan 5 kelas per hari atau sesuai permintaan sekolah. Career English Day mengikuti rundown proposal.' },
       { week: 'Tahap 4', focus: 'Laporan', detail: 'Dokumentasi dan ringkasan kegiatan untuk sekolah.' },
     ],
     outcome: 'Sekolah menerima proposal tertulis berisi rundown, fasilitas, dan harga final sebelum memutuskan.',
-    includes: ['Proposal dan rundown tertulis','English Camp: camp English area dan Wi-Fi','Modul dan merchandise kaos, notebook, gantungan kunci, dan tote bag','5 kelas per hari atau sesuai permintaan sekolah; Senin–Kamis belajar, Jumat exam','Kelas pendamping gratis dan outing standard','Makan 3×, tea break 2×, dan laundry','Sertifikat fisik English Booster/LKP setelah menyelesaikan program dan penilaian sesuai ketentuan','Dokumentasi sesuai kesepakatan'],
-    excludes: ['Transport belum termasuk','Harga English Camp menyesuaikan durasi, jumlah siswa, dan fasilitas; harga final tertulis di proposal','Sertifikat fisik English Booster/LKP bukan sertifikat SK Diknas','Kebutuhan di luar fasilitas tier dan rincian proposal'],
+    includes: ['Proposal dan rundown tertulis','English Camp: camp English area dan Wi-Fi','Modul dan kaos, tote bag, dan gantungan kunci kaos, notebook, gantungan kunci, dan tote bag','5 kelas per hari atau sesuai permintaan sekolah; Senin–Kamis belajar, Jumat ujian','Kelas pendamping gratis dan outing standard','Makan 3×, tea break 2×, dan laundry','Sertifikat fisik English Booster/LKP setelah menyelesaikan program dan penilaian sesuai ketentuan','Dokumentasi sesuai kesepakatan'],
+    excludes: ['Transport belum termasuk','Harga English Camp menyesuaikan durasi, jumlah siswa, dan fasilitas; harga final tertulis di proposal','Sertifikat fisik English Booster/LKP bukan sertifikat SK Diknas','Kebutuhan di luar fasilitas pilihan kamar dan rincian proposal'],
     variants: [
       {
         id: 'rombongan-english-camp-standard', label: 'English Camp Standard',
@@ -317,11 +317,11 @@ export const englishCampDetails = {
     'Camp English area',
     'Wi-Fi',
     'Modul',
-    'Merchandise kaos, notebook, gantungan kunci, dan tote bag',
+    'Kaos, tote bag, dan gantungan kunci kaos, notebook, gantungan kunci, dan tote bag',
     'Sertifikat fisik English Booster/LKP sesuai ketentuan',
     'Outing standard',
     '5 kelas per hari atau sesuai permintaan sekolah',
-    'Senin–Kamis belajar, Jumat exam',
+    'Senin–Kamis belajar, Jumat ujian',
     'Kelas pendamping gratis',
     'Makan 3×',
     'Tea break 2×',
@@ -361,9 +361,9 @@ export const checkoutVariants = allVariants.filter(({ variant }) => variant.chec
 
 export const variantById = (id: string) => allVariants.find(({ variant }) => variant.id === id);
 
-/** Online: varian termurah. Offline intake 11 Jan: full camp Main 4, 1 bulan
- *  untuk Foundation/Speaking; Main 2 tanpa camp, 1 bulan untuk program yang
- *  full camp-nya daftar tunggu (Skor Karier/WHV-Ready). */
+/** Online: varian termurah. Offline kelas 11 Jan: tinggal di camp 4 kelas utama per hari, 1 bulan
+ *  untuk Foundation/Speaking; 2 kelas utama per hari tanpa camp, 1 bulan untuk program yang
+ *  paket tinggal di camp-nya daftar tunggu (Skor Karier/WHV-Ready). */
 export const startingReguler = (program: Program, mode: 'Online' | 'Offline') =>
   mode === 'Offline'
     ? program.intakeFullCamp === false
@@ -375,11 +375,11 @@ export const startingReguler = (program: Program, mode: 'Online' | 'Offline') =>
         .filter((v) => v.format === 'Reguler' && v.mode === mode)
         .sort((a, b) => a.price - b.price)[0];
 
-/** Label kartu untuk varian offline intake pertama. */
+/** Label kartu untuk varian offline kelas 11 Januari 2027. */
 export const offlineIntakeLabel = (program: Program) =>
   program.intakeFullCamp === false
-    ? 'Offline Main 2 · 1 bulan (intake 11 Jan)'
-    : 'Offline full camp Main 4 · 1 bulan';
+    ? 'Di Pare 2 kelas utama per hari · 1 bulan'
+    : 'Tinggal di camp + belajar 6x sehari · 1 bulan';
 
 export const recommendedOffline = (program: Program) =>
   program.variants.filter((v) => v.recommended);
@@ -390,8 +390,8 @@ export const priceSummary = (program: Program) => {
   const offline = startingReguler(program, 'Offline');
   if (online && offline) {
     return program.intakeFullCamp === false
-      ? `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Offline Main 2/hari 1 bulan ${formatPrice(offline.price)} · Full camp daftar tunggu intake berikutnya`
-      : `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Full camp Main 4/hari 1 bulan ${formatPrice(offline.price)} (intake 11 Jan 2027, min. 8 peserta/kelas)`;
+      ? `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Di Pare 2 kelas utama per hari 1 bulan ${formatPrice(offline.price)} · Paket tinggal di camp daftar tunggu kelas berikutnya`
+      : `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Tinggal di camp 4 kelas utama per hari 1 bulan ${formatPrice(offline.price)} (kelas 11 Jan 2027, min. 8 peserta/kelas)`;
   }
   return program.variants.map((v) => `${v.label}: ${variantPriceLabel(v)}`).join(' · ');
 };

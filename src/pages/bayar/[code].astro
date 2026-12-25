@@ -8,8 +8,8 @@ const { code = '' } = Astro.params;
 ---
 
 <BaseLayout
-  title="Pembayaran Invoice"
-  description="Halaman pembayaran invoice English Booster Pare dan SAIL Academy Pare."
+  title="Pembayaran Tagihan"
+  description="Halaman pembayaran tagihan English Booster Pare dan SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar."
   path="/bayar"
   noindex={true}
   bare={true}
@@ -17,16 +17,16 @@ const { code = '' } = Astro.params;
   <div class="pay-wrap" data-code={code}>
     <header class="pay-head">
       <p class="pay-brand" id="pay-brand">English Booster Pare</p>
-      <h1>Pembayaran Invoice</h1>
-      <p class="pay-sub" id="pay-sub">Memuat rincian invoice…</p>
+      <h1>Pembayaran Tagihan</h1>
+      <p class="pay-sub" id="pay-sub">Memuat rincian tagihan…</p>
     </header>
 
     <div class="pay-card" id="pay-loading">
-      <p class="pay-muted">Sebentar, rincian invoice sedang dimuat.</p>
+      <p class="pay-muted">Sebentar, rincian tagihan sedang dimuat.</p>
     </div>
 
     <div class="pay-card pay-hidden" id="pay-error">
-      <h2>Invoice tidak ditemukan</h2>
+      <h2>Tagihan tidak ditemukan</h2>
       <p class="pay-muted">
         Tautan pembayaran ini tidak ada di sistem kami. Periksa kembali tautan yang kamu terima,
         atau minta admin mengirimkan ulang.
@@ -36,9 +36,9 @@ const { code = '' } = Astro.params;
     <div class="pay-hidden" id="pay-main">
       <div class="pay-status" id="pay-status" role="status"></div>
 
-      <section class="pay-card" aria-label="Rincian invoice">
+      <section class="pay-card" aria-label="Rincian tagihan pembayaran">
         <div class="pay-row pay-row-head">
-          <span>Nomor invoice</span>
+          <span>Nomor tagihan</span>
           <strong id="pay-invoice-no">—</strong>
         </div>
         <div class="pay-row">
@@ -73,11 +73,11 @@ const { code = '' } = Astro.params;
           <strong id="pay-plan">—</strong>
         </div>
         <div class="pay-row pay-hidden" id="pay-dp-row">
-          <span>DP (30%, min. Rp250.000)</span>
+          <span>Uang muka/DP (30%, min. Rp250.000)</span>
           <span id="pay-dp">—</span>
         </div>
         <div class="pay-row">
-          <span>Status DP/sisa</span>
+          <span>Status uang muka/sisa</span>
           <strong id="pay-payment-state">—</strong>
         </div>
         <div class="pay-row pay-row-remaining">
@@ -90,19 +90,19 @@ const { code = '' } = Astro.params;
         </div>
       </section>
 
-      <section class="pay-card" aria-label="Syarat pembayaran, refund, dan reschedule">
-        <h2>Syarat pembayaran, refund &amp; reschedule</h2>
+      <section class="pay-card" aria-label="Syarat pembayaran, pengembalian uang, dan pindah jadwal">
+        <h2>Syarat pembayaran, pengembalian uang &amp; pindah jadwal</h2>
         <p class="pay-policy" id="pay-policy-text">{policyShortSummary}</p>
         <p class="pay-policy">
           <a href="/syarat-ketentuan" id="pay-policy-link">Baca Syarat &amp; Ketentuan lengkap</a>
-          <span id="pay-policy-note"> sebelum membayar. Ketentuan pada invoice ini adalah yang berlaku untukmu.</span>
+          <span id="pay-policy-note"> sebelum membayar. Ketentuan pada tagihan pembayaran ini adalah yang berlaku untukmu.</span>
         </p>
       </section>
 
       <div class="pay-card pay-hidden" id="pay-done">
-        <h2 id="pay-done-title">Invoice sudah lunas</h2>
+        <h2 id="pay-done-title">Tagihan sudah lunas</h2>
         <p class="pay-muted" id="pay-done-body">
-          Terima kasih, tidak ada sisa tagihan untuk invoice ini. Admin akan menghubungi kamu
+          Terima kasih, tidak ada sisa tagihan untuk tagihan ini. Admin akan menghubungi kamu
           lewat WhatsApp untuk langkah berikutnya.
         </p>
         <a class="pay-btn pay-btn-wa" id="pay-done-wa" href="#" target="_blank" rel="noopener">
@@ -114,7 +114,7 @@ const { code = '' } = Astro.params;
         <section class="pay-card pay-hidden" id="pay-online" aria-label="Bayar online">
           <h2>Bayar online</h2>
           <p class="pay-muted">
-            QRIS, virtual account, e-wallet, dan kartu lewat Midtrans. Status invoice berubah
+            QRIS, virtual account, e-wallet, dan kartu lewat pembayaran online. Status tagihan berubah
             otomatis setelah pembayaran terkonfirmasi.
           </p>
           <button type="button" class="pay-btn pay-btn-primary" id="pay-midtrans">
@@ -184,7 +184,7 @@ const { code = '' } = Astro.params;
 
             <p class="pay-note">
               Setelah bukti terkirim, statusnya <strong>menunggu verifikasi</strong>.
-              Invoice belum dinyatakan lunas sampai kami memeriksa bukti transfermu.
+              Tagihan belum dinyatakan lunas sampai kami memeriksa bukti transfermu.
             </p>
             <p class="pay-note pay-error-text pay-hidden" id="pay-form-error" role="alert"></p>
             <button type="submit" class="pay-btn pay-btn-accent" id="pay-submit">
@@ -195,8 +195,8 @@ const { code = '' } = Astro.params;
           <div class="pay-success pay-hidden" id="pay-success" role="status">
             <h3>Bukti diterima — menunggu verifikasi</h3>
             <p>
-              Terima kasih. Tim kami akan memeriksa bukti transfermu, lalu status invoice
-              diperbarui. Simpan bukti aslinya sampai status invoice berubah.
+              Terima kasih. Tim kami akan memeriksa bukti transfermu, lalu status tagihan
+              diperbarui. Simpan bukti aslinya sampai status tagihan berubah.
             </p>
           </div>
         </section>
@@ -289,7 +289,7 @@ const { code = '' } = Astro.params;
     menunggu: ['Belum dibayar', ''],
     jatuh_tempo: ['Sudah jatuh tempo', 'is-cancelled'],
     draft: ['Belum diterbitkan', ''],
-    refund: ['Invoice direfund', 'is-cancelled'],
+    refund: ['Uang dikembalikan', 'is-cancelled'],
     belum_bayar: ['Belum dibayar', ''],
     unpaid: ['Belum dibayar', ''],
     pending: ['Belum dibayar', ''],
@@ -298,10 +298,10 @@ const { code = '' } = Astro.params;
     menunggu_verifikasi: ['Menunggu verifikasi', 'is-pending'],
     lunas: ['Lunas', 'is-paid'],
     paid: ['Lunas', 'is-paid'],
-    batal: ['Invoice dibatalkan', 'is-cancelled'],
-    dibatalkan: ['Invoice dibatalkan', 'is-cancelled'],
-    cancelled: ['Invoice dibatalkan', 'is-cancelled'],
-    void: ['Invoice dibatalkan', 'is-cancelled'],
+    batal: ['Tagihan dibatalkan', 'is-cancelled'],
+    dibatalkan: ['Tagihan dibatalkan', 'is-cancelled'],
+    cancelled: ['Tagihan dibatalkan', 'is-cancelled'],
+    void: ['Tagihan dibatalkan', 'is-cancelled'],
   };
 
   let invoice = null;
@@ -317,7 +317,7 @@ const { code = '' } = Astro.params;
     $('pay-loading').classList.add('pay-hidden');
     $('pay-main').classList.remove('pay-hidden');
     $('pay-brand').textContent = inv.brand_label;
-    $('pay-sub').textContent = `Invoice ${inv.invoice_no} untuk ${inv.customer_name}`;
+    $('pay-sub').textContent = `Tagihan ${inv.invoice_no} untuk ${inv.customer_name}`;
     if (inv.policy?.summary) $('pay-policy-text').textContent = inv.policy.summary;
     if (inv.policy?.url) $('pay-policy-link').href = inv.policy.url;
     if (inv.policy?.link_label) $('pay-policy-link').textContent = inv.policy.link_label;
@@ -330,7 +330,7 @@ const { code = '' } = Astro.params;
     statusEl.textContent = paid
       ? 'Status: Lunas. Terima kasih.'
       : inv.pending_manual_payments > 0
-        ? `Status: ${label}. Bukti transfermu sedang menunggu verifikasi — invoice belum dinyatakan lunas sampai verifikasi selesai.`
+        ? `Status: ${label}. Bukti transfermu sedang menunggu verifikasi — tagihan belum dinyatakan lunas sampai verifikasi selesai.`
         : `Status: ${label}. Sisa tagihan ${rupiah(inv.remaining)}.`;
 
     $('pay-invoice-no').textContent = inv.invoice_no;
@@ -364,7 +364,7 @@ const { code = '' } = Astro.params;
     }
     $('pay-remaining').textContent = rupiah(inv.remaining);
     const isDpPlan = inv.payment_plan === 'dp' && inv.dp_amount > 0;
-    $('pay-plan').textContent = isDpPlan ? 'DP dulu, sisa menyusul' : 'Bayar lunas';
+    $('pay-plan').textContent = isDpPlan ? 'Uang muka (DP) dulu, sisa menyusul' : 'Bayar lunas';
     $('pay-plan-row').classList.remove('pay-hidden');
     if (isDpPlan) {
       $('pay-dp').textContent = rupiah(inv.dp_amount);
@@ -377,7 +377,7 @@ const { code = '' } = Astro.params;
       $('pay-due-now-row').classList.remove('pay-hidden');
     }
 
-    const waText = `Halo admin, saya ingin bertanya soal invoice ${inv.invoice_no}.`;
+    const waText = `Halo admin, saya ingin bertanya soal tagihan pembayaran ${inv.invoice_no}.`;
     $('pay-wa').href = waHref(inv, waText);
     $('pay-done-wa').href = waHref(inv, waText);
 
@@ -385,9 +385,9 @@ const { code = '' } = Astro.params;
       $('pay-options').classList.add('pay-hidden');
       $('pay-done').classList.remove('pay-hidden');
       if (cancelled) {
-        $('pay-done-title').textContent = 'Invoice dibatalkan';
+        $('pay-done-title').textContent = 'Tagihan dibatalkan';
         $('pay-done-body').textContent =
-          'Invoice ini sudah dibatalkan dan tidak bisa dibayar. Hubungi admin bila ini keliru.';
+          'Tagihan ini sudah dibatalkan dan tidak bisa dibayar. Hubungi admin bila ini keliru.';
       }
     } else {
       $('pay-options').classList.remove('pay-hidden');

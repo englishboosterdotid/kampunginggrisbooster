@@ -5,7 +5,7 @@ export const site = {
   url: 'https://kampunginggrisbooster.com',
   lang: 'id', locale: 'id_ID', currency: 'IDR',
   tagline: 'Latihan speaking untuk interview kerja, persiapan WHV, dan skor TOEIC/TOEFL',
-  description: 'Kursus bahasa Inggris di Kampung Inggris, Pare untuk speaking kerja dan interview, persiapan WHV, rombongan sekolah, dan TOEIC/TOEFL. Kelas reguler maksimal 8 peserta, tersedia online dan offline.',
+  description: 'Kursus bahasa Inggris di Kampung Inggris, Pare dan online. Belajar speaking dari dasar, persiapan interview kerja, WHV, dan skor TOEFL/TOEIC. Kelas kecil, maksimal 8 peserta.',
   phoneDisplay: '082231050500', phone: '+6282231050500', whatsapp: '6282231050500',
   sailWhatsapp: '6282231050400', sailPhoneDisplay: '082231050400',
   email: 'hello@kampunginggrisbooster.com',
@@ -24,39 +24,24 @@ export const site = {
   },
   stats: [
     { value: 8, suffix: '', label: 'Maks. peserta program utama' },
-    { value: 6, suffix: ' pertemuan/hari', label: 'Full camp Main 4 + camp pagi & malam' },
+    { value: 6, suffix: ' pertemuan/hari', label: 'Tinggal di camp 4 kelas utama per hari + camp pagi & malam' },
     { value: 3, suffix: '', label: 'Program kerja, sekolah, dan skor karier' },
     { value: 1, suffix: '', label: 'Rubrik + rekaman awal–akhir' },
   ],
-  trustBadges: ['LKP English Booster', 'Izin Dinas Pendidikan Kab. Kediri', 'Kelas maks. 8 peserta', 'Mock interview awal–akhir'],
+  trustBadges: ['LKP English Booster', 'Izin Dinas Pendidikan Kab. Kediri', 'Kelas maks. 8 peserta', 'Latihan wawancara awal–akhir'],
 } as const;
 export const fullAddress = `${site.address.street}, ${site.address.village}, ${site.address.district}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`;
-export function waLink(message = '[EB-A1] Halo English Booster, saya ingin konsultasi program.') {
+export function waLink(message = 'Halo English Booster, saya ingin konsultasi program.') {
   return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 }
-export function sailWaLink(message = '[SAIL-PESERTA] Halo SAIL Academy Pare, saya ingin bertanya program hospitality/kapal pesiar.') {
+export function sailWaLink(message = 'Halo SAIL Academy Pare, saya ingin bertanya program hospitality/kapal pesiar.') {
   return `https://wa.me/${site.sailWhatsapp}?text=${encodeURIComponent(message)}`;
 }
 export const navigation = [
-  { label: 'Beranda', href: '/' },
-  { label: 'Program', href: '/program', children: [
-    { label: 'Intake 11 Januari 2027', href: '/intake-11-januari-2027', description: 'Full camp Foundation & Speaking Kerja, cek level gratis' },
-    { label: 'Speaking for Work & Interview', href: '/program/speaking-kerja-interview', description: 'Reguler maks. 8 peserta, online/offline' },
-    { label: 'WHV-Ready', href: '/program/whv-ready', description: 'Skor, speaking kerja, audit kelayakan' },
-    { label: 'Skor Karier TOEIC/TOEFL', href: '/program/skor-karier-toeic-toefl', description: 'Latihan TOEIC/TOEFL dan interview' },
-    { label: 'Foundation Speaking', href: '/program/foundation-speaking', description: 'Persiapan dasar sebelum program utama' },
-    { label: 'Lihat Semua Program', href: '/program', description: 'Semua program dan biayanya' },
-    { label: 'SAIL Academy Pare ↗', href: 'https://sail.englishbooster.id', description: 'Sekolah Hospitality & Kapal Pesiar' },
-  ]},
-  { label: 'Untuk Sekolah', href: '/sekolah' },
-  { label: 'Biaya & Jadwal', href: '/biaya-jadwal' },
-  { label: 'Panduan', href: '/blog' },
-  { label: 'Tentang', href: '/tentang', children: [
-    { label: 'Tentang English Booster', href: '/tentang', description: 'Profil dan cara kerja' },
-    { label: 'Legalitas', href: '/legalitas', description: 'LKP dan nomor izin' },
-    { label: 'Galeri', href: '/galeri', description: 'Suasana dan merchandise' },
-    { label: 'FAQ', href: '/tentang#faq', description: 'Pertanyaan umum' },
-    { label: 'Kontak & Lokasi', href: '/kontak', description: 'Alamat dan WhatsApp' },
-  ]},
+  { label: 'Program', href: '/program' },
+  { label: 'Biaya', href: '/biaya-jadwal' },
+  { label: 'Rombongan', href: '/sekolah' },
+  { label: 'Tentang', href: '/tentang' },
+  { label: 'Artikel', href: '/blog' },
 ];
 export function absoluteUrl(path = '/') { return new URL(path, site.url).toString(); }

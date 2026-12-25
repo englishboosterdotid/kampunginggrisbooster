@@ -3,25 +3,25 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import ProgramCard from '../../components/ProgramCard.astro';
 import Icon from '../../components/Icon.astro';
-import CTA from '../../components/CTA.astro';
 import FAQ from '../../components/FAQ.astro';
-import Downloads from '../../components/Downloads.astro';
 import IntakeBanner from '../../components/IntakeBanner.astro';
 import { programs } from '../../data/programs';
 import { faqs } from '../../data/content';
 import { breadcrumbSchema } from '../../lib/seo';
-import { waLink, sailWaLink } from '../../lib/site';
+import { waLink } from '../../lib/site';
+const programFaqs = faqs.slice(0, 5);
 ---
-<BaseLayout title="Program English Booster Pare — Speaking, WHV, Skor Karier" description="Program English Booster Pare: Speaking for Work & Interview dan WHV-Ready sebagai program utama, rombongan sekolah, serta Skor Karier TOEIC/TOEFL." path="/program" schema={[breadcrumbSchema([{name:'Beranda',path:'/'},{name:'Program',path:'/program'}])]}>
-<PageHero eyebrow="Program" title="Macet saat interview, mengejar skor, atau persiapan WHV?" description="Pilih program sesuai kebutuhanmu. Intake 11 Januari 2027 membuka full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas, pendaftaran dan cek level ditutup 8 Januari 2027. Skor Karier dan WHV-Ready intake itu Main 1–2/hari, private, atau online; full camp-nya daftar tunggu intake berikutnya." crumbs={[{name:'Program',path:'/program'}]}>
-<div class="mt-7 flex flex-wrap justify-center gap-3"><a href="/cek-level" class="btn btn-accent">Cek Level</a><a href={waLink()} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>WhatsApp 082231050500</a></div>
+<BaseLayout title="Program English Booster Pare — Speaking, WHV, Skor TOEFL/TOEIC" description="Pilih program sesuai tujuanmu: speaking dari dasar, speaking kerja & interview, persiapan WHV, skor TOEFL/TOEIC, atau rombongan sekolah. Di Pare atau online, kelas maks. 8 peserta." path="/program" schema={[breadcrumbSchema([{name:'Beranda',path:'/'},{name:'Program',path:'/program'}])]}>
+<PageHero eyebrow="Program" title="Pilih program sesuai tujuanmu" description="Masih pemula, mau siap interview kerja, mengejar skor, atau persiapan WHV? Semua program bisa di Pare atau online. Kelas berikutnya mulai 11 Januari 2027, daftar sebelum 8 Januari 2027." crumbs={[{name:'Program',path:'/program'}]}>
+<div class="mt-7 flex flex-wrap justify-center gap-3"><a href="/pendaftaran" class="btn btn-accent">Daftar</a><a href={waLink('Halo English Booster, saya ingin cek level gratis dulu. Target saya: ...')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>Cek Level Gratis</a></div>
 </PageHero>
-<section class="container-x py-16"><IntakeBanner /><div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{programs.map((p,i)=><ProgramCard program={p} index={i}/>)}</div>
-<div class="mt-10 grid gap-5 lg:grid-cols-2">
-<article class="rounded-3xl bg-navy-900 p-7 text-white"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-400">Simulasi/diagnosis</p><h2 class="mt-3 text-2xl font-extrabold">English Booster Test</h2><p class="mt-3 text-sm leading-relaxed text-white/65">Sedang disiapkan di englishbooster.id untuk simulasi TOEFL, TOEIC, dan IELTS. Hasilnya perkiraan skor dan diagnosis per bagian, bukan skor resmi.</p><a href="https://englishbooster.id" class="btn btn-accent mt-6">englishbooster.id ↗</a></article>
-<article class="rounded-3xl border border-line bg-cream p-7"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-600">Sekolah Hospitality & Kapal Pesiar</p><h2 class="mt-3 text-2xl font-extrabold text-navy-900">SAIL Academy Pare</h2><p class="mt-3 text-sm leading-relaxed text-muted">Program F&B Service dan Housekeeping, persiapan Marlins, dan latihan interview agen ada di SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar.</p><div class="mt-6 flex flex-wrap gap-3"><a href="https://sail.englishbooster.id" class="btn btn-primary">sail.englishbooster.id ↗</a><a href={sailWaLink()} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>082231050400</a></div></article>
-</div></section>
-<Downloads/>
-<section class="container-x pb-16"><div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr]"><div><span class="eyebrow">FAQ</span><h2 class="section-title mt-4 text-navy-900">Sering ditanyakan sebelum memilih program</h2></div><FAQ items={faqs}/></div></section>
-<CTA primaryLabel="Chat WhatsApp" secondaryLabel="Biaya & Jadwal" secondaryHref="/biaya-jadwal"/>
+<section class="container-x py-12 sm:py-14">
+<IntakeBanner />
+<div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{programs.map((p,i)=><ProgramCard program={p} index={i}/>)}</div>
+<p class="mt-6 rounded-2xl border border-line bg-cream/60 px-5 py-4 text-sm leading-relaxed text-muted">
+  Mau kerja hospitality/kapal pesiar? Programnya ada di <a href="https://sail.englishbooster.id" class="font-bold text-navy-900 underline underline-offset-2">SAIL Academy Pare — Sekolah Hospitality &amp; Kapal Pesiar</a> (WhatsApp 082231050400).
+  Simulasi tes TOEFL/TOEIC/IELTS sedang disiapkan di <a href="https://englishbooster.id" class="font-bold text-navy-900 underline underline-offset-2">englishbooster.id</a> — hasilnya perkiraan skor, bukan skor resmi.
+</p>
+</section>
+<section class="container-x pb-14"><div class="grid gap-8 lg:grid-cols-[.8fr_1.2fr]"><div><span class="eyebrow">Tanya jawab</span><h2 class="section-title mt-4 text-navy-900">Sering ditanyakan sebelum memilih program</h2></div><FAQ items={programFaqs}/></div></section>
 </BaseLayout>

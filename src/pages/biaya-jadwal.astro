@@ -2,16 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import Downloads from '../components/Downloads.astro';
 import PriceTable from '../components/PriceTable.astro';
 import IntakeBanner from '../components/IntakeBanner.astro';
 import { programs } from '../data/programs';
-import { dpSummary, intakeGateSummary, policyShortSummary } from '../data/policy';
+import { dpSummary, policyShortSummary } from '../data/policy';
 import { waLink } from '../lib/site';
 import { breadcrumbSchema, courseSchema } from '../lib/seo';
 
 const schema = [
-  breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Biaya & Jadwal', path: '/biaya-jadwal' }]),
+  breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Biaya', path: '/biaya-jadwal' }]),
   ...programs.map((p) =>
     courseSchema({
       name: p.name,
@@ -26,60 +25,90 @@ const schema = [
     }),
   ),
 ];
+const labels: Record<string, string> = {
+  'foundation-speaking': 'Speaking dari Dasar',
+  'speaking-kerja-interview': 'Speaking Kerja & Interview',
+  'skor-karier-toeic-toefl': 'Skor TOEFL/TOEIC',
+  'whv-ready': 'WHV-Ready',
+  'rombongan-sekolah-institusi': 'Rombongan Sekolah',
+};
+const ordered = [...programs].sort((a, b) => {
+  const order = ['foundation-speaking', 'speaking-kerja-interview', 'skor-karier-toeic-toefl', 'whv-ready', 'rombongan-sekolah-institusi'];
+  return order.indexOf(a.slug) - order.indexOf(b.slug);
+});
 ---
 <BaseLayout
-  title="Biaya & Jadwal — English Booster Pare"
-  description="Biaya English Booster Pare intake 11 Januari 2027: full camp hanya Foundation dan Speaking Kerja minimum 8 peserta per kelas; Skor Karier dan WHV-Ready Main 1–2/hari, private, atau online. Online per pertemuan, offline 2 minggu–3 bulan, private, dan English Camp rombongan."
+  title="Biaya Kursus — English Booster Pare"
+  description="Biaya kursus English Booster Pare per peserta: tinggal di camp 1 bulan mulai Rp1.299.000, online mulai Rp249.000. Pilih program, tempat belajar, dan durasi untuk melihat harga final."
   path="/biaya-jadwal"
   schema={schema}
 >
   <PageHero
     eyebrow="Biaya program"
-    title="Biaya program: online per pertemuan, offline per durasi"
-    description="Semua harga per peserta. Online dihitung per pertemuan, offline per durasi dan intensitas Main class per hari. Rincian jadwal intake, fasilitas, dan DP ada di bawah."
-    crumbs={[{ name: 'Biaya & Jadwal', path: '/biaya-jadwal' }]}
+    title="Berapa biayanya?"
+    description="Semua harga per peserta dan sudah final untuk paket yang kamu pilih. Pilih program dulu, lalu tempat belajar dan durasinya — harganya langsung tampil."
+    crumbs={[{ name: 'Biaya', path: '/biaya-jadwal' }]}
   >
     <div class="mt-7 flex flex-wrap justify-center gap-3">
-      <a href={waLink()} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17} />Tanya jadwal via WhatsApp</a>
-      <a href="/cek-level" class="btn btn-outline">Cek Level Dulu</a>
+      <a href="/pendaftaran" class="btn btn-accent">Daftar</a>
+      <a href={waLink('Halo English Booster, saya ingin bertanya biaya dan jadwal program.')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17} />Tanya via WhatsApp</a>
     </div>
   </PageHero>
-  <section class="container-x space-y-10 py-16">
-    <IntakeBanner detailed />
-    {programs.map((p) => (
-      <article class="rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
-        <div class="flex flex-wrap items-start justify-between gap-4">
+
+  <section class="container-x py-12 sm:py-14">
+    <IntakeBanner />
+    <h2 class="mt-10 text-lg font-extrabold text-navy-900">1. Pilih program</h2>
+    <div class="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Pilih program">
+      {ordered.map((p, i) => (
+        <button
+          type="button"
+          data-program-tab={p.slug}
+          class:list={['rounded-full border px-4 py-2.5 text-sm font-extrabold', i === 0 ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-navy-900']}
+        >{labels[p.slug] ?? p.name}</button>
+      ))}
+    </div>
+
+    {ordered.map((p, i) => (
+      <article data-program-panel={p.slug} class:list={['mt-6 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8', i !== 0 && 'hidden']}>
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-600">{p.track}</p>
-            <h2 class="mt-1 text-xl font-extrabold text-navy-900">
-              <a href={`/program/${p.slug}`} class="hover:text-brand-600">{p.name}</a>
-            </h2>
-            <p class="mt-1 text-sm text-muted">{p.duration} · {p.ratio}</p>
+            <h2 class="text-xl font-extrabold text-navy-900"><a href={`/program/${p.slug}`} class="hover:text-brand-600">{p.name}</a></h2>
+            <p class="mt-1 text-sm text-muted">{p.tagline}</p>
           </div>
-          <a
-            href={waLink(`${p.code} Halo English Booster, saya ingin bertanya jadwal dan biaya ${p.name}.`)}
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-extrabold text-[#07351a]"
-          >
-            <Icon name="whatsapp" size={15} />Tanya jadwal
-          </a>
+          <a href={`/program/${p.slug}`} class="inline-flex shrink-0 items-center gap-1.5 text-sm font-extrabold text-navy-900">Detail program <Icon name="arrow-right" size={15} /></a>
         </div>
-        <div class="mt-6">
-          <PriceTable program={p} hideTitle />
-        </div>
+        <h3 class="mt-6 text-sm font-extrabold text-navy-900">2. Pilih tempat belajar &amp; paket</h3>
+        <div class="mt-3"><PriceTable program={p} hideTitle /></div>
       </article>
     ))}
-    <article class="rounded-3xl border border-line bg-cream/60 p-6 sm:p-8">
-      <h2 class="text-lg font-extrabold text-navy-900">Pembayaran, refund &amp; reschedule</h2>
-      <p class="mt-2 text-sm leading-relaxed text-muted">{dpSummary}</p>
-      <p class="mt-3 text-sm leading-relaxed text-muted">{intakeGateSummary}</p>
+
+    <article class="mt-8 rounded-3xl border border-line bg-cream/60 p-6 sm:p-8">
+      <h2 class="text-lg font-extrabold text-navy-900">Cara bayar &amp; ketentuan batal</h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted">{dpSummary} Kelas online dibayar lunas di awal.</p>
       <p class="mt-3 text-xs leading-relaxed text-muted">
         {policyShortSummary}{' '}
         <a href="/syarat-ketentuan" class="font-bold text-brand-600 hover:underline">Baca Syarat &amp; Ketentuan lengkap</a>.
       </p>
+      <p class="mt-3 text-xs text-muted">
+        <a href="/downloads/brosur-english-booster-pare.pdf" download class="font-bold text-navy-900 underline underline-offset-2">Unduh brosur (PDF)</a> ·
+        <a href="/downloads/flyer-english-booster-pare.pdf" download class="font-bold text-navy-900 underline underline-offset-2">Unduh flyer (PDF)</a>
+      </p>
     </article>
-    <p class="text-xs leading-relaxed text-muted">Tidak ada jaminan diterima kerja, lolos ballot/visa, atau skor resmi. Jadwal dan proposal dikonfirmasi tertulis sebelum pembayaran.</p>
+    <p class="mt-5 text-xs leading-relaxed text-muted">Jadwal dan harga final dikonfirmasi tertulis sebelum pembayaran. Hasil interview, visa, dan skor tes resmi tetap keputusan pihak masing-masing.</p>
   </section>
-  <Downloads />
 </BaseLayout>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-program-tab]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-program-panel]');
+  const select = (slug: string) => {
+    tabs.forEach((t) => {
+      const active = t.getAttribute('data-program-tab') === slug;
+      t.className = 'rounded-full border px-4 py-2.5 text-sm font-extrabold ' + (active ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-navy-900');
+    });
+    panels.forEach((p) => p.classList.toggle('hidden', p.getAttribute('data-program-panel') !== slug));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => select(t.getAttribute('data-program-tab') ?? '')));
+  const wanted = new URLSearchParams(location.search).get('program');
+  if (wanted && [...tabs].some((t) => t.getAttribute('data-program-tab') === wanted)) select(wanted);
+</script>

@@ -39,7 +39,7 @@ const refundRows = [
   {
     when: 'Kurang dari 3 hari kalender sebelum mulai, sampai sebelum pertemuan pertama',
     result:
-      '50% pembayaran terverifikasi, tanpa biaya administrasi tambahan. Kamu juga boleh memilih pindah satu kali ke intake berikutnya tanpa potongan bila kuota tersedia.',
+      '50% pembayaran terverifikasi, tanpa biaya administrasi tambahan. Kamu juga boleh memilih pindah satu kali ke kelas berikutnya tanpa potongan bila kuota tersedia.',
   },
   {
     when: 'Tidak hadir pada pertemuan pertama tanpa pemberitahuan',
@@ -60,12 +60,12 @@ const rombonganRows = [
 const offlineSchedule = intakeScheduleRows.map((r) => ({ time: r.time, activity: r.activity }));
 
 const offlineTotals = [
-  { choice: 'Main 1 tanpa camp', twoWeeks: '10 pertemuan', month: '20 pertemuan', twoMonths: '40 pertemuan', threeMonths: '60 pertemuan' },
-  { choice: 'Main 2 tanpa camp', twoWeeks: '18 pertemuan', month: '36 pertemuan', twoMonths: '72 pertemuan', threeMonths: '108 pertemuan' },
-  { choice: 'Main 3 tanpa camp', twoWeeks: '26 pertemuan', month: '52 pertemuan', twoMonths: '104 pertemuan', threeMonths: '156 pertemuan' },
-  { choice: 'Main 3 + camp', twoWeeks: '42 pertemuan', month: '84 pertemuan', twoMonths: '168 pertemuan', threeMonths: '252 pertemuan' },
-  { choice: 'Main 4 + camp (rekomendasi full camp)', twoWeeks: '50 pertemuan', month: '100 pertemuan', twoMonths: '200 pertemuan', threeMonths: '300 pertemuan' },
-  { choice: 'Main 5 + camp', twoWeeks: '58 pertemuan', month: '116 pertemuan', twoMonths: '232 pertemuan', threeMonths: '348 pertemuan' },
+  { choice: '1 kelas utama per hari tanpa camp', twoWeeks: '10 pertemuan', month: '20 pertemuan', twoMonths: '40 pertemuan', threeMonths: '60 pertemuan' },
+  { choice: '2 kelas utama per hari tanpa camp', twoWeeks: '18 pertemuan', month: '36 pertemuan', twoMonths: '72 pertemuan', threeMonths: '108 pertemuan' },
+  { choice: '3 kelas utama per hari tanpa camp', twoWeeks: '26 pertemuan', month: '52 pertemuan', twoMonths: '104 pertemuan', threeMonths: '156 pertemuan' },
+  { choice: '3 kelas utama per hari + camp', twoWeeks: '42 pertemuan', month: '84 pertemuan', twoMonths: '168 pertemuan', threeMonths: '252 pertemuan' },
+  { choice: '4 kelas utama per hari + camp (rekomendasi tinggal di camp)', twoWeeks: '50 pertemuan', month: '100 pertemuan', twoMonths: '200 pertemuan', threeMonths: '300 pertemuan' },
+  { choice: '5 kelas utama per hari + camp', twoWeeks: '58 pertemuan', month: '116 pertemuan', twoMonths: '232 pertemuan', threeMonths: '348 pertemuan' },
 ];
 
 const onlineSchedule = [
@@ -77,21 +77,21 @@ const onlineSchedule = [
 ---
 
 <BaseLayout
-  title="Syarat & Ketentuan — Refund, Reschedule, Jadwal"
-  description="Kebijakan refund dan reschedule English Booster Pare, intake 11 Januari 2027 full camp Foundation dan Speaking Kerja minimum 8 peserta per kelas, gerbang 8 Januari 2027, online bergilir, dan kehadiran minimum sertifikat 75%."
+  title="Syarat & Ketentuan — Pembayaran, Pengembalian Uang, Jadwal"
+  description="Syarat & ketentuan English Booster Pare: pembayaran dan uang muka (DP), pengembalian uang bila batal, pindah jadwal, jadwal kelas mulai 11 Januari 2027, dan kehadiran minimum sertifikat 75%."
   path="/syarat-ketentuan"
   schema={schema}
   keywords={['kebijakan refund english booster', 'syarat ketentuan kampung inggris pare', 'reschedule kursus pare']}
 >
   <PageHero
     eyebrow="Syarat & Ketentuan"
-    title="Refund, reschedule, dan jadwal kelas"
-    description={`Berlaku mulai ${POLICY_EFFECTIVE}. Intake berikutnya mulai ${INTAKE_START}; pendaftaran dan cek level ditutup ${INTAKE_DEADLINE}. Full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas.`}
+    title="Pembayaran, pengembalian uang, dan jadwal kelas"
+    description={`Berlaku mulai ${POLICY_EFFECTIVE}. Kelas berikutnya mulai ${INTAKE_START}; pendaftaran dan cek level ditutup ${INTAKE_DEADLINE}. Paket tinggal di camp + belajar 6x sehari dibuka untuk Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas.`}
     crumbs={[{ name: 'Syarat & Ketentuan', path: '/syarat-ketentuan' }]}
     align="left"
   >
     <div class="mt-7 flex flex-wrap gap-3">
-      <a href={waLink('[EB-DAFTAR] Halo English Booster, saya ingin daftar intake 11 Januari 2027 dan cek level dulu.')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]">
+      <a href={waLink('Halo English Booster, saya ingin daftar kelas mulai 11 Januari 2027 dan cek level dulu.')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]">
         <Icon name="whatsapp" size={17} />Daftar & cek level
       </a>
       <a href="/biaya-jadwal" class="btn btn-outline">Lihat Biaya & Jadwal</a>
@@ -102,7 +102,7 @@ const onlineSchedule = [
     <div class="mx-auto max-w-3xl">
       <div class="grid gap-3 sm:grid-cols-3">
         <div class="rounded-2xl border border-line bg-cream/60 p-4">
-          <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-600">Intake berikutnya</p>
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-600">Kelas berikutnya</p>
           <p class="mt-1 text-sm font-extrabold text-navy-900">{INTAKE_START}</p>
         </div>
         <div class="rounded-2xl border border-line bg-cream/60 p-4">
@@ -117,9 +117,9 @@ const onlineSchedule = [
         </div>
       </div>
 
-      <h2 class="mt-12 text-xl font-extrabold text-navy-900">Intake 11 Januari 2027: full camp, minimum kelas, dan gerbang 8 Januari</h2>
+      <h2 class="mt-12 text-xl font-extrabold text-navy-900">Kelas mulai 11 Januari 2027: paket tinggal di camp dan minimum peserta</h2>
       <ul class="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-muted">
-        <li>Full camp intake {INTAKE_START} hanya untuk <strong class="text-navy-900">Foundation Speaking</strong> dan <strong class="text-navy-900">Speaking for Work &amp; Interview</strong>, <strong class="text-navy-900">minimum 8 peserta per kelas</strong> (maks. 8 peserta). Pendaftaran dan cek level ditutup {INTAKE_DEADLINE}.</li>
+        <li>Tinggal di camp kelas {INTAKE_START} hanya untuk <strong class="text-navy-900">Foundation Speaking</strong> dan <strong class="text-navy-900">Speaking for Work &amp; Interview</strong>, <strong class="text-navy-900">minimum 8 peserta per kelas</strong> (maks. 8 peserta). Pendaftaran dan cek level ditutup {INTAKE_DEADLINE}.</li>
         <li>{intakeWaitlistSummary}</li>
         <li>{intakeGateSummary}</li>
         <li>Ketentuan minimum dan gerbang ini disampaikan admin sebelum menerima pembayaran. Tidak ada pengalihan, penundaan, atau perubahan program tanpa persetujuan peserta yang dicatat tertulis.</li>
@@ -127,26 +127,26 @@ const onlineSchedule = [
 
       <h2 class="mt-12 text-xl font-extrabold text-navy-900">1. Prinsip umum</h2>
       <ul class="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-muted">
-        <li>Ketentuan yang berlaku untukmu adalah ketentuan tertulis pada invoice, proposal, atau perjanjian saat kamu membayar. Perubahan kebijakan tidak berlaku surut tanpa persetujuanmu.</li>
+        <li>Ketentuan yang berlaku untukmu adalah ketentuan tertulis pada tagihan pembayaran, proposal, atau perjanjian saat kamu membayar. Perubahan kebijakan tidak berlaku surut tanpa persetujuanmu.</li>
         <li>Refund dihitung dari pembayaran yang benar-benar terverifikasi, dikurangi nilai layanan yang sudah kamu terima dan biaya pihak ketiga yang sudah terlanjur dibayar serta tidak dapat dikembalikan. Perhitungannya kami kirim tertulis.</li>
         <li>Tidak ada biaya administrasi tersembunyi. Biaya administrasi pembatalan peserta Rp100.000 per pendaftaran individu hanya dikenakan pada pembatalan yang diajukan setelah pembayaran terverifikasi dan sebelum kelas mulai pada kategori lebih dari 7 hari (lihat tabel di bawah), dan tidak dikenakan bila lembaga yang membatalkan atau mengubah jadwal secara material.</li>
         <li>Biaya Midtrans/payment gateway yang tidak dikembalikan penyedia hanya dipotong bila jumlahnya dapat dibuktikan dan sudah dijelaskan sebelum pembayaran.</li>
-        <li>Permintaan refund/reschedule diajukan tertulis melalui WhatsApp resmi English Booster. Tanggal dan jam pesan yang masuk pada jam layanan menjadi tanggal pengajuan; pesan di luar jam layanan dicatat pada jam layanan berikutnya, kecuali keadaan darurat yang dapat dibuktikan.</li>
+        <li>Permintaan pengembalian uang/pindah jadwal diajukan tertulis melalui WhatsApp resmi English Booster. Tanggal dan jam pesan yang masuk pada jam layanan menjadi tanggal pengajuan; pesan di luar jam layanan dicatat pada jam layanan berikutnya, kecuali keadaan darurat yang dapat dibuktikan.</li>
       </ul>
 
-      <h2 class="mt-12 text-xl font-extrabold text-navy-900">2. Pembayaran dan DP program offline</h2>
+      <h2 class="mt-12 text-xl font-extrabold text-navy-900">2. Pembayaran dan uang muka (DP) program di Pare</h2>
       <div class="mt-4 rounded-2xl border border-line bg-cream/60 p-5">
         <p class="text-[15px] leading-relaxed text-muted">{dpSummary}</p>
         <ul class="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-muted">
-          <li>Pilihan pembayaran program offline: <strong class="text-navy-900">DP 30% (minimal Rp250.000)</strong> atau <strong class="text-navy-900">bayar lunas</strong>. Nominal DP dan sisa tagihan dihitung otomatis di checkout dan invoice.</li>
-          <li>Kursi kelas dan camp baru terkunci setelah DP <strong class="text-navy-900">terverifikasi</strong>, bukan hanya setelah formulir dikirim atau bukti diunggah.</li>
-          <li>Sisa pembayaran paling lambat 3 hari sebelum kelas mulai. Untuk intake {INTAKE_START}, batasnya <strong class="text-navy-900">{DP_REMAINDER_DUE}</strong>.</li>
-          <li>DP mengikuti kebijakan refund final di bawah ini, dihitung dari pembayaran yang terverifikasi.</li>
-          <li>Bila sisa belum dibayar sampai batas tersebut, kursi dapat dilepas untuk peserta lain dan DP dialihkan ke intake berikutnya sesuai ketentuan yang berlaku.</li>
+          <li>Pilihan pembayaran program di Pare: <strong class="text-navy-900">uang muka (DP) 30% (minimal Rp250.000)</strong> atau <strong class="text-navy-900">bayar lunas</strong>. Nominal uang muka dan sisa tagihan dihitung otomatis di halaman pembayaran dan tagihan pembayaran.</li>
+          <li>Kursi kelas dan camp baru terkunci setelah uang muka <strong class="text-navy-900">terverifikasi</strong>, bukan hanya setelah formulir dikirim atau bukti diunggah.</li>
+          <li>Sisa pembayaran paling lambat 3 hari sebelum kelas mulai. Untuk kelas mulai {INTAKE_START}, batasnya <strong class="text-navy-900">{DP_REMAINDER_DUE}</strong>.</li>
+          <li>Uang muka mengikuti kebijakan pengembalian uang di bawah ini, dihitung dari pembayaran yang terverifikasi.</li>
+          <li>Bila sisa belum dibayar sampai batas tersebut, kursi dapat dilepas untuk peserta lain dan uang muka dialihkan ke kelas berikutnya sesuai ketentuan yang berlaku.</li>
         </ul>
       </div>
 
-      <h2 class="mt-12 text-xl font-extrabold text-navy-900">3. Refund reguler dan private</h2>
+      <h2 class="mt-12 text-xl font-extrabold text-navy-900">3. Pengembalian uang (refund) kelas reguler dan private</h2>
       <h3 class="mt-5 text-base font-extrabold text-navy-900">Pembatalan sebelum pertemuan pertama</h3>
       <div class="mt-4 overflow-x-auto rounded-2xl border border-line">
         <table class="w-full min-w-[540px] border-collapse text-left text-sm">
@@ -167,15 +167,15 @@ const onlineSchedule = [
         </table>
       </div>
       <p class="mt-3 text-sm leading-relaxed text-muted">
-        Modul digital yang sudah dibuka, merchandise yang sudah diterima, camp yang sudah ditempati, dan layanan lain yang sudah diterima dinilai terpisah secara wajar dan dirinci. Merchandise yang masih baru dan dikembalikan dapat mengurangi potongan.
+        Modul digital yang sudah dibuka, kaos, tote bag, dan gantungan kunci yang sudah diterima, camp yang sudah ditempati, dan layanan lain yang sudah diterima dinilai terpisah secara wajar dan dirinci. Kaos, tote bag, dan gantungan kunci yang masih baru dan dikembalikan dapat mengurangi potongan.
       </p>
 
       <h3 class="mt-8 text-base font-extrabold text-navy-900">Setelah kelas berjalan</h3>
       <ul class="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-muted">
         <li>Refund tunai tidak diberikan hanya karena berubah pikiran, jadwal pribadi berubah, atau tidak hadir.</li>
-        <li>Kamu dapat mengajukan pindah intake satu kali untuk sisa pertemuan yang belum terpakai, paling lambat sebelum 50% total pertemuan berjalan, bila kuota tersedia dan program/levelnya sama. Untuk offline, total pertemuan mengikuti pilihan main/camp dan durasimu (lihat tabel jadwal), dan 50% dihitung dari total itu.</li>
+        <li>Kamu dapat mengajukan pindah ke kelas berikutnya satu kali untuk sisa pertemuan yang belum terpakai, paling lambat sebelum 50% total pertemuan berjalan, bila kuota tersedia dan program/levelnya sama. Untuk offline, total pertemuan mengikuti pilihan kelas utama/camp dan durasimu (lihat tabel jadwal), dan 50% dihitung dari total itu.</li>
         <li>Sisa pertemuan dihitung dari pertemuan yang sudah dijadwalkan dan dapat kamu akses, termasuk yang tidak kamu hadiri tanpa persetujuan reschedule. Pertemuan yang dibatalkan lembaga tanpa pengganti tidak dihitung terpakai.</li>
-        <li>Sakit, urusan keluarga, atau keadaan darurat yang dapat dibuktikan dapat dipertimbangkan untuk pembekuan, pindah intake, atau refund proporsional sisa pertemuan, dikurangi layanan dan fasilitas yang sudah diterima.</li>
+        <li>Sakit, urusan keluarga, atau keadaan darurat yang dapat dibuktikan dapat dipertimbangkan untuk pembekuan, pindah ke kelas berikutnya, atau refund proporsional sisa pertemuan, dikurangi layanan dan fasilitas yang sudah diterima.</li>
         <li>Bila peserta dikeluarkan karena pelanggaran berat setelah peringatan tertulis, pembayaran untuk layanan yang sudah berjalan tidak dikembalikan; sisa yang belum berjalan diputuskan dengan rincian tertulis dan tetap menghormati hukum yang berlaku.</li>
       </ul>
 
@@ -215,23 +215,23 @@ const onlineSchedule = [
         <li>Keadaan kahar (bencana, larangan resmi, kondisi keselamatan) diprioritaskan pindah tanggal; refund mengikuti biaya yang belum terpakai dan bukti pengeluaran.</li>
       </ul>
 
-      <h2 class="mt-12 text-xl font-extrabold text-navy-900">5. Reschedule, pindah program, dan upgrade/downgrade</h2>
+      <h2 class="mt-12 text-xl font-extrabold text-navy-900">5. Pindah jadwal, pindah program, dan tambah/kurang kelas</h2>
       <ul class="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-muted">
         <li>Kelas reguler berjalan sesuai jadwal kelompok. Ketidakhadiran individu tidak otomatis mendapat kelas pengganti, dan dihitung per pertemuan, bukan per hari.</li>
         <li>Kalau berhalangan, beri tahu admin sebelum pertemuan pertama hari itu. Materi dan tugas yang terlewat akan diberikan, dan kamu dapat mengikuti sesi konsultasi singkat sesuai ketersediaan tutor.</li>
-        <li>Pindah intake reguler maksimum satu kali, diajukan sebelum 50% pertemuan berjalan, bila kuota tersedia. Selisih harga program atau mode dibayar sebelum pindah; kelebihan pembayaran menjadi kredit program, bukan otomatis tunai.</li>
-        <li>Pindah online ke offline atau sebaliknya mengikuti selisih harga paket tujuan yang tertulis. Fasilitas camp, merchandise, dan sertifikat fisik mengikuti ketentuan mode tujuan.</li>
-        <li><strong class="text-navy-900">Upgrade intensitas main/camp</strong> berlaku mulai Senin berikutnya dengan selisih harga prorata sisa minggu penuh. Upgrade tengah minggu hanya bila kursi tersedia, dihitung prorata sisa hari belajar, dan dicatat tertulis. Merchandise hanya dibayar sekali.</li>
+        <li>Pindah ke kelas berikutnya reguler maksimum satu kali, diajukan sebelum 50% pertemuan berjalan, bila kuota tersedia. Selisih harga program atau mode dibayar sebelum pindah; kelebihan pembayaran menjadi kredit program, bukan otomatis tunai.</li>
+        <li>Pindah online ke offline atau sebaliknya mengikuti selisih harga paket tujuan yang tertulis. Fasilitas camp, kaos, tote bag, dan gantungan kunci, dan sertifikat fisik mengikuti ketentuan mode tujuan.</li>
+        <li><strong class="text-navy-900">Upgrade intensitas kelas utama/camp</strong> berlaku mulai Senin berikutnya dengan selisih harga prorata sisa minggu penuh. Upgrade tengah minggu hanya bila kursi tersedia, dihitung prorata sisa hari belajar, dan dicatat tertulis. Kaos, tote bag, dan gantungan kunci hanya dibayar sekali.</li>
         <li><strong class="text-navy-900">Downgrade</strong> berlaku mulai periode berikutnya. Selisih periode yang sedang berjalan tidak dikembalikan tunai dan hanya menjadi kredit program berikutnya bila disetujui tertulis sebelum periode berakhir.</li>
-        <li>Perubahan hari atau jam yang material diumumkan tertulis sesegera mungkin. Bila kamu tidak dapat mengikuti jadwal baru, kamu dapat memilih kelas pengganti, pindah intake, atau refund proporsional pertemuan yang belum berjalan tanpa biaya administrasi. Kelas yang batal karena tutor atau lembaga diganti penuh, dan exam Jumat yang batal digeser ke hari kerja berikutnya yang disepakati.</li>
+        <li>Perubahan hari atau jam yang material diumumkan tertulis sesegera mungkin. Bila kamu tidak dapat mengikuti jadwal baru, kamu dapat memilih kelas pengganti, pindah ke kelas berikutnya, atau refund proporsional pertemuan yang belum berjalan tanpa biaya administrasi. Kelas yang batal karena tutor atau lembaga diganti penuh, dan ujian Jumat yang batal digeser ke hari kerja berikutnya yang disepakati.</li>
       </ul>
 
       <h2 class="mt-12 text-xl font-extrabold text-navy-900">6. Jadwal kelas</h2>
-      <h3 class="mt-5 text-base font-extrabold text-navy-900">Offline di Pare: jadwal full camp intake 11 Januari 2027</h3>
+      <h3 class="mt-5 text-base font-extrabold text-navy-900">Di Pare: jadwal paket tinggal di camp, kelas mulai 11 Januari 2027</h3>
       <p class="mt-3 text-[15px] leading-relaxed text-muted">
-        Full camp intake {INTAKE_START} hanya Foundation Speaking dan Speaking for Work &amp; Interview,
+        Tinggal di camp kelas {INTAKE_START} hanya Foundation Speaking dan Speaking for Work &amp; Interview,
         minimum 8 peserta per kelas, dengan jadwal di bawah. {intakeWaitlistSummary}
-        Pilihan offline lain (Main 1–2/hari, private, dan intensitas lain yang disepakati) dijual per
+        Pilihan lain di Pare (1–2 kelas utama per hari, private, dan jumlah kelas lain yang disepakati) dijual per
         durasi 2 minggu, 1, 2, atau 3 bulan dan dikonfirmasi tertulis sebelum bayar mengikuti
         ketersediaan tutor dan ruang.
       </p>
@@ -240,7 +240,7 @@ const onlineSchedule = [
           <thead>
             <tr class="bg-cream">
               <th class="px-4 py-3 font-extrabold text-navy-900">Jam WIB</th>
-              <th class="px-4 py-3 font-extrabold text-navy-900">Kegiatan full camp</th>
+              <th class="px-4 py-3 font-extrabold text-navy-900">Kegiatan tinggal di camp</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-line">
@@ -278,7 +278,7 @@ const onlineSchedule = [
         </table>
       </div>
       <p class="mt-3 text-sm leading-relaxed text-muted">
-        Total pertemuan di atas sudah termasuk exam Jumat. Slot dan program yang dibuka dikonfirmasi tertulis
+        Total pertemuan di atas sudah termasuk ujian Jumat. Slot dan program yang dibuka dikonfirmasi tertulis
         sebelum kamu membayar, mengikuti kuota tutor dan ruang. Minggu yang terpotong hari libur diganti agar
         total pertemuan pilihanmu tetap terpenuhi, kecuali disepakati tertulis lain.
       </p>
@@ -286,7 +286,7 @@ const onlineSchedule = [
       <h3 class="mt-8 text-base font-extrabold text-navy-900">Online reguler: bergilir Senin–Kamis 19.00–20.30 WIB</h3>
       <p class="mt-3 text-[15px] leading-relaxed text-muted">
         Satu slot malam dipakai bergilir, jadi tiap program online reguler bertemu 1× seminggu. Paket
-        8, 12, atau 20 pertemuan selesai dalam 8, 12, atau 20 minggu. Exam online dilakukan pada pertemuan
+        8, 12, atau 20 pertemuan selesai dalam 8, 12, atau 20 minggu. Ujian online dilakukan pada pertemuan
         ke-4, ke-8, dan akhir paket di slot program masing-masing.
       </p>
       <div class="mt-4 overflow-x-auto rounded-2xl border border-line">
@@ -311,22 +311,22 @@ const onlineSchedule = [
       <h3 class="mt-8 text-base font-extrabold text-navy-900">Private</h3>
       <p class="mt-3 text-[15px] leading-relaxed text-muted">
         Private 60 menit per sesi, fleksibel Senin–Sabtu dalam jam layanan {SERVICE_HOURS}, mengikuti
-        ketersediaan tutor dan tidak menabrak kelas reguler atau exam Jumat. Jadwal dikunci setelah
+        ketersediaan tutor dan tidak menabrak kelas reguler atau ujian Jumat. Jadwal dikunci setelah
         pembayaran tahap pertama terverifikasi.
       </p>
 
       <h2 class="mt-12 text-xl font-extrabold text-navy-900">7. Kehadiran dan sertifikat</h2>
       <p class="mt-3 text-[15px] leading-relaxed text-muted">
-        Kehadiran dicatat tiap pertemuan sesuai pilihan main/camp dan durasimu, termasuk exam Jumat.
+        Kehadiran dicatat tiap pertemuan sesuai pilihan kelas utama/camp dan durasimu, termasuk ujian Jumat.
         Sertifikat English Booster diterbitkan bila kehadiranmu minimal <strong class="text-navy-900">75% dari total
-        pertemuan terjadwal</strong> dan kamu mengikuti exam akhir atau mock assessment. Pertemuan yang dibatalkan
+        pertemuan terjadwal</strong> dan kamu mengikuti ujian akhir atau penilaian latihan. Pertemuan yang dibatalkan
         lembaga tanpa pengganti tidak mengurangi hitungan kehadiranmu. Bila kehadiran di bawah 75%, remedial
         dapat dipertimbangkan sesuai keputusan tutor dan pengelola.
       </p>
 
-      <h2 class="mt-12 text-xl font-extrabold text-navy-900">8. Cara mengajukan refund atau reschedule</h2>
+      <h2 class="mt-12 text-xl font-extrabold text-navy-900">8. Cara mengajukan pengembalian uang atau pindah jadwal</h2>
       <ol class="mt-4 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-muted">
-        <li>Kirim nama, program, nomor invoice, alasan, dan pilihanmu (refund atau reschedule) ke WhatsApp resmi English Booster <a class="font-semibold text-brand-600 hover:underline" href={waLink('[EB-REFUND] Halo English Booster, saya ingin mengajukan refund/reschedule. Nama: … Program: … Nomor invoice: …')} target="_blank" rel="noopener">{site.phoneDisplay}</a> pada jam layanan {SERVICE_HOURS}.</li>
+        <li>Kirim nama, program, nomor tagihan pembayaran, alasan, dan pilihanmu (pengembalian uang atau pindah jadwal) ke WhatsApp resmi English Booster <a class="font-semibold text-brand-600 hover:underline" href={waLink('Halo English Booster, saya ingin mengajukan pengembalian uang/pindah jadwal. Nama: … Program: … Nomor tagihan pembayaran: …')} target="_blank" rel="noopener">{site.phoneDisplay}</a> pada jam layanan {SERVICE_HOURS}.</li>
         <li>Admin mencatat tanggal pengajuan dan memeriksa data kehadiran, layanan yang sudah terpakai, serta fasilitas camp bila ada.</li>
         <li>Keputusan dan rincian perhitungan dikirim tertulis maksimum 3 hari kerja setelah data lengkap.</li>
         <li>Refund yang disetujui diproses maksimum 7 hari kerja untuk transfer langsung dan maksimum 14 hari kerja untuk Midtrans, terhitung sejak data rekening tujuan lengkap dan keputusan final. Waktu dana masuk setelah dilepas mengikuti bank atau payment gateway.</li>
@@ -336,7 +336,7 @@ const onlineSchedule = [
       <p class="mt-10 text-xs leading-relaxed text-muted">
         Halaman ini adalah syarat dan ketentuan English Booster Pare yang berlaku mulai {POLICY_EFFECTIVE}.
         Program hospitality dan kapal pesiar dijalankan SAIL Academy Pare — Sekolah Hospitality &amp; Kapal Pesiar
-        dengan ketentuan pada invoice atau proposalnya sendiri. Tidak ada jaminan diterima kerja, lolos
+        dengan ketentuan pada tagihan pembayaran atau proposalnya sendiri. Tidak ada jaminan diterima kerja, lolos
         ballot/visa, atau skor tes resmi; hasil akhir ditentukan perusahaan, penyelenggara tes, dan pihak berwenang masing-masing.
       </p>
 

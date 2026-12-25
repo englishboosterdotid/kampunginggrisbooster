@@ -30,7 +30,7 @@ const variantData = checkoutVariants.map(({ program, variant }) => ({
   dp: variant.mode === 'Offline' ? dpAmount(variant.price, DP_PERCENT) : variant.price,
   camp: Boolean(variant.camp),
   mainPerDay: variant.mainPerDay ?? null,
-  duration: variant.duration ?? '',
+  duration: variant.durationLabel ?? '',
 }));
 
 const first = variantData[0];
@@ -41,21 +41,21 @@ const first = variantData[0];
     <div>
       <h2 class="text-xl font-extrabold text-navy-900">Form pendaftaran</h2>
       <p class="mt-1 text-sm leading-relaxed text-muted">
-        Isi data dan pilih paket. Setelah itu kamu menerima invoice untuk pembayaran DP atau lunas.
+        Isi data dan pilih paket. Setelah itu kamu menerima tagihan pembayaran untuk uang muka (DP) atau lunas.
       </p>
     </div>
     <span class:list={[
       'rounded-full px-3 py-1 text-xs font-bold',
       midtransConfigured ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800',
     ]}>
-      {midtransConfigured ? 'Midtrans & transfer manual' : 'Transfer manual'}
+      {midtransConfigured ? 'Pembayaran online & transfer' : 'Transfer manual'}
     </span>
   </div>
 
   {!midtransConfigured && (
     <p class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-relaxed text-emerald-900">
-      Pembayaran DP atau lunas dilakukan lewat transfer manual. Setelah formulir terkirim,
-      unggah bukti transfer pada invoice yang kamu terima. Kursi dan camp terkunci setelah
+      Pembayaran uang muka (DP) atau lunas dilakukan lewat transfer manual. Setelah formulir terkirim,
+      unggah bukti transfer pada tagihan pembayaran yang kamu terima. Kursi dan camp terkunci setelah
       pembayaran terverifikasi.
     </p>
   )}
@@ -111,20 +111,19 @@ const first = variantData[0];
         </select>
       </div>
       <div>
-        <label class="label" for="reg-mode">Mode</label>
+        <label class="label" for="reg-mode">Belajar di mana?</label>
         <select id="reg-mode" class="input"></select>
       </div>
       <div>
-        <label class="label" for="reg-format">Format</label>
+        <label class="label" for="reg-format">Kelas reguler atau private?</label>
         <select id="reg-format" class="input"></select>
       </div>
       <div class="sm:col-span-2">
-        <label class="label" for="reg-variant">Durasi, intensitas, dan camp</label>
+        <label class="label" for="reg-variant">Pilihan paket (durasi, kelas per hari, camp)</label>
         <select id="reg-variant" name="variant" class="input" required></select>
         <p class="field-error hidden" data-error="variant"></p>
         <p class="mt-2 text-xs leading-relaxed text-muted">
-          Offline: Main 1–5 pertemuan/hari Senin–Kamis, Jumat exam. Paket camp termasuk kelas camp pagi dan malam.
-          Full camp Skor Karier/WHV-Ready intake pertama masuk daftar tunggu.
+          Di Pare: 1–5 kelas utama per hari, Senin–Kamis, plus ujian mingguan Jumat. Paket tinggal di camp termasuk kelas camp pagi dan malam. Paket tinggal di camp Skor TOEFL/TOEIC & WHV-Ready untuk kelas 11 Januari 2027 masuk daftar tunggu.
         </p>
       </div>
       <div>
@@ -147,7 +146,7 @@ const first = variantData[0];
         <span class="flex items-start gap-3">
           <input type="radio" name="paymentPlan" value="dp" class="mt-1" checked />
           <span>
-            <span class="block font-bold text-navy-900">DP {DP_PERCENT}%</span>
+            <span class="block font-bold text-navy-900">Uang muka (DP) {DP_PERCENT}%</span>
             <span class="mt-1 block text-sm text-muted">
               Minimal Rp{DP_MINIMUM.toLocaleString('id-ID')}. Kursi/camp terkunci setelah pembayaran terverifikasi.
             </span>
@@ -167,7 +166,7 @@ const first = variantData[0];
       </label>
     </div>
     <p id="reg-online-note" class="mt-3 hidden rounded-xl bg-slate-50 px-4 py-3 text-sm text-muted">
-      Paket online dibayar lunas. DP hanya untuk program offline.
+      Paket online dibayar lunas. Uang muka (DP) hanya untuk program di Pare.
     </p>
     <p class="field-error hidden" data-error="paymentPlan"></p>
 
@@ -186,8 +185,8 @@ const first = variantData[0];
             checked
           />
           <span>
-            <span class="block font-bold text-navy-900">Midtrans</span>
-            <span class="mt-1 block text-sm text-muted">QRIS, virtual account, e-wallet, dan metode lain di halaman Snap.</span>
+            <span class="block font-bold text-navy-900">Pembayaran online</span>
+            <span class="mt-1 block text-sm text-muted">QRIS, virtual account, e-wallet, dan metode lain di halaman pembayaran online.</span>
           </span>
         </span>
       </label>
@@ -197,7 +196,7 @@ const first = variantData[0];
           <input type="radio" name="paymentMethod" value="manual" class="mt-1" checked={!midtransConfigured} />
           <span>
             <span class="block font-bold text-navy-900">Transfer langsung</span>
-            <span class="mt-1 block text-sm text-muted">Setelah invoice terbit, transfer lalu unggah buktinya untuk kami verifikasi.</span>
+            <span class="mt-1 block text-sm text-muted">Setelah tagihan pembayaran terbit, transfer lalu unggah buktinya untuk kami verifikasi.</span>
           </span>
         </span>
       </label>
@@ -217,7 +216,7 @@ const first = variantData[0];
         <dd id="reg-summary-due" class="text-lg font-extrabold"></dd>
       </div>
       <div id="reg-summary-remaining-row" class="flex justify-between gap-4">
-        <dt class="text-white/65">Sisa setelah DP</dt>
+        <dt class="text-white/65">Sisa setelah uang muka</dt>
         <dd id="reg-summary-remaining" class="font-semibold"></dd>
       </div>
     </dl>
@@ -228,7 +227,7 @@ const first = variantData[0];
     <span>
       Saya menyetujui
       <a href="/syarat-ketentuan" target="_blank" rel="noopener" class="font-bold text-brand-700 underline underline-offset-2">
-        Syarat &amp; Ketentuan, kebijakan DP, refund, dan reschedule
+        Syarat &amp; Ketentuan, termasuk ketentuan uang muka, pengembalian uang, dan pindah jadwal
       </a>
       English Booster.
     </span>
@@ -244,10 +243,10 @@ const first = variantData[0];
 
   <button id="reg-submit" type="submit" class="btn btn-primary mt-5 w-full text-base">
     <Icon name="arrow-right" size={18} />
-    <span id="reg-submit-text">Buat invoice &amp; lanjut pembayaran</span>
+    <span id="reg-submit-text">Daftar &amp; Lanjut ke Pembayaran</span>
   </button>
   <p class="mt-3 text-center text-xs leading-relaxed text-muted">
-    Setelah formulir terkirim, kamu menerima invoice untuk pembayaran DP atau lunas.
+    Setelah formulir terkirim, kamu menerima tagihan pembayaran untuk uang muka (DP) atau lunas.
     Kursi dan camp terkunci setelah pembayaran terverifikasi.
   </p>
 </form>
@@ -285,12 +284,14 @@ const first = variantData[0];
       return variantData.find((v) => v.id === variantEl.value) || variantData[0];
     }
 
+    const displayLabel = (value) =>
+      ({ Offline: 'Di Pare (offline)', Online: 'Online', Reguler: 'Kelas reguler (maks. 8 peserta)', Private: 'Private 1-on-1' })[value] || value;
     function fillSelect(el, values, selected) {
       el.innerHTML = '';
       values.forEach((value) => {
         const option = document.createElement('option');
         option.value = value;
-        option.textContent = value;
+        option.textContent = displayLabel(value);
         el.appendChild(option);
       });
       if (values.includes(selected)) el.value = selected;
@@ -349,8 +350,8 @@ const first = variantData[0];
       const method = form.querySelector('input[name="paymentMethod"]:checked')?.value;
       submitText.textContent =
         method === 'midtrans'
-          ? 'Buat invoice & bayar via Midtrans'
-          : 'Buat invoice & transfer manual';
+          ? 'Daftar & Bayar Online'
+          : 'Daftar & Transfer Manual';
     }
 
     programEl.addEventListener('change', () => refreshModes());
@@ -409,7 +410,7 @@ const first = variantData[0];
       if (!form.reportValidity()) return;
 
       submitEl.disabled = true;
-      submitText.textContent = 'Membuat invoice…';
+      submitText.textContent = 'Membuat tagihan pembayaran…';
       const data = new FormData(form);
       const payload = {
         name: data.get('name'),
@@ -444,8 +445,8 @@ const first = variantData[0];
         }
         sessionStorage.removeItem('eb_registration_key');
         successEl.textContent = result.warning
-          ? `Invoice ${result.invoiceNo} dibuat. ${result.warning}`
-          : `Invoice ${result.invoiceNo} dibuat. Mengalihkan ke pembayaran…`;
+          ? `Tagihan pembayaran ${result.invoiceNo} dibuat. ${result.warning}`
+          : `Tagihan pembayaran ${result.invoiceNo} dibuat. Mengalihkan ke pembayaran…`;
         successEl.classList.remove('hidden');
         window.setTimeout(() => {
           window.location.href = result.redirectUrl || result.paymentUrl;

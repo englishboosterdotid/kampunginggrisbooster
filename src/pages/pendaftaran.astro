@@ -12,7 +12,7 @@ import { breadcrumbSchema } from '../lib/seo';
 import { resolveMidtrans } from '../lib/integrations';
 
 // Form pendaftaran selalu tampil. Status Midtrans hanya menentukan metode
-// pembayaran yang aktif; bila key belum tersimpan, invoice tetap dibuat dan
+// pembayaran yang aktif; bila key belum tersimpan, tagihan pembayaran tetap dibuat dan
 // peserta diarahkan ke transfer manual + unggah bukti.
 let payments = false;
 try {
@@ -23,14 +23,14 @@ try {
 
 const steps = [
   { n: '01', title: 'Isi formulir', body: 'Lengkapi data diri dan pilihan program.' },
-  { n: '02', title: 'Pilih DP atau lunas', body: payments ? 'Program offline bisa DP 30% (minimal Rp250.000) atau lunas. Bayar lewat Midtrans atau transfer manual dan unggah bukti. Kursi dan camp terkunci setelah pembayaran terverifikasi.' : 'Program offline bisa DP 30% (minimal Rp250.000) atau lunas lewat transfer manual. Unggah bukti transfer pada invoice; kursi dan camp terkunci setelah pembayaran terverifikasi.' },
-  { n: '03', title: 'Lunasi sisa tepat waktu', body: 'Sisa pembayaran paling lambat 3 hari sebelum kelas mulai. Untuk intake Senin, 11 Januari 2027, batasnya 8 Januari 2027.' },
-  { n: '04', title: 'Datang & mulai', body: 'Admin mengonfirmasi jadwal, lalu kelas dimulai sesuai intake.' },
+  { n: '02', title: 'Pilih uang muka atau lunas', body: payments ? 'Program di Pare bisa uang muka (DP) 30% (minimal Rp250.000) atau lunas, dibayar online atau transfer manual. Kursi dan camp terkunci setelah pembayaran terverifikasi.' : 'Program di Pare bisa uang muka (DP) 30% (minimal Rp250.000) atau lunas lewat transfer manual. Unggah bukti transfer pada tagihan pembayaran; kursi dan camp terkunci setelah pembayaran terverifikasi.' },
+  { n: '03', title: 'Lunasi sisa tepat waktu', body: 'Sisa pembayaran paling lambat 3 hari sebelum kelas mulai. Untuk kelas mulai Senin, 11 Januari 2027, batasnya 8 Januari 2027.' },
+  { n: '04', title: 'Datang & mulai', body: 'Admin mengonfirmasi jadwal, lalu kamu mulai belajar sesuai jadwal kelasmu.' },
 ];
 
 const included = [
   'Cek level dan rekomendasi program',
-  'Invoice resmi dengan rincian harga per peserta',
+  'Tagihan pembayaran dengan rincian harga per peserta',
   'Jadwal kelas dari admin',
   'Rincian termasuk dan belum termasuk',
 ];
@@ -38,7 +38,7 @@ const included = [
 
 <BaseLayout
   title="Pendaftaran Kursus Bahasa Inggris — English Booster Pare"
-  description="Daftar intake 11 Januari 2027 English Booster Pare, ditutup 8 Januari 2027. Full camp hanya Foundation dan Speaking Kerja minimum 8 peserta per kelas; Skor Karier dan WHV-Ready Main 1–2/hari, private, atau online."
+  description="Daftar kursus English Booster Pare. Kelas berikutnya mulai 11 Januari 2027, pendaftaran ditutup 8 Januari 2027. Di Pare bisa uang muka (DP) 30% minimal Rp250.000; online dibayar lunas."
   path="/pendaftaran"
   schema={[
     breadcrumbSchema([
@@ -52,7 +52,7 @@ const included = [
   <PageHero
     eyebrow="Pendaftaran"
     title="Pendaftaran program"
-    description="Intake Senin, 11 Januari 2027: pendaftaran dan cek level ditutup Jumat, 8 Januari 2027. Full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas. Isi formulir di bawah, atau cek level dulu kalau masih ragu. Setelah formulir terkirim, kamu menerima invoice untuk pembayaran DP atau lunas."
+    description="Isi formulir di bawah, atau cek level gratis dulu kalau masih ragu. Kelas berikutnya mulai Senin, 11 Januari 2027 — pendaftaran dan cek level ditutup Jumat, 8 Januari 2027. Setelah formulir terkirim, kamu menerima tagihan pembayaran untuk uang muka (DP) atau lunas."
     crumbs={[{ name: 'Pendaftaran', path: '/pendaftaran' }]}
   />
 
@@ -70,9 +70,9 @@ const included = [
           <Icon name="alert" size={18} class="mt-0.5 shrink-0 text-crimson-600" />
           <p class="text-xs leading-relaxed text-navy-800">
             <strong class="font-bold">Tempatmu belum terpesan</strong> hanya dengan mengirim formulir.
-            Kursi kelas dan camp baru terkunci setelah DP 30% (minimal Rp250.000) atau pembayaran lunas terverifikasi.
+            Kursi kelas dan camp baru terkunci setelah uang muka (DP) 30% (minimal Rp250.000) atau pembayaran lunas terverifikasi.
             {' '}Sisa pembayaran paling lambat 3 hari sebelum kelas mulai; bila belum dibayar sampai
-            batas itu, kursi dapat dilepas dan DP dialihkan ke intake berikutnya sesuai{' '}
+            batas itu, kursi dapat dilepas dan uang muka dialihkan ke kelas berikutnya sesuai{' '}
             <a href="/syarat-ketentuan" class="font-bold underline underline-offset-2">Syarat &amp; Ketentuan</a>.
           </p>
         </div>
@@ -110,10 +110,10 @@ const included = [
           <p class="mt-4 border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
             Program <strong class="font-bold text-navy-900">online</strong> termasuk modul dan
             e-sertifikat; sertifikat fisik bisa dikirim dengan ongkos kirim ditanggung peserta,
-            tanpa camp dan merchandise fisik. Program
-            <strong class="font-bold text-navy-900"> offline</strong> termasuk modul dan
-            sertifikat fisik; paket camp mulai 1 bulan termasuk merchandise, selain itu
-            merchandise add-on Rp99.000. Makan peserta individu tidak termasuk, hanya rombongan
+            tanpa camp dan tanpa kaos/tote bag fisik. Program
+            <strong class="font-bold text-navy-900"> di Pare</strong> termasuk modul dan
+            sertifikat fisik; paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci, selain itu
+            kaos, tote bag, dan gantungan kunci sebagai tambahan Rp99.000. Makan peserta individu tidak termasuk, hanya rombongan
             atau permintaan khusus dengan biaya tertulis.
           </p>
         </div>

@@ -186,7 +186,7 @@ const locale = site.locale;
     )}
   </head>
 
-  <body class={`min-h-screen bg-white antialiased ${bodyClass}`}>
+  <body class={`min-h-screen bg-white antialiased ${bare ? '' : 'pb-[76px] lg:pb-0'} ${bodyClass}`}>
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-white"

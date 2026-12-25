@@ -6,10 +6,10 @@ import { site } from '../lib/site';
 export interface Props {
   /** Pre-selected program slug */
   program?: string;
-  /** "contact" light enquiry, "register" full registration, "intake" landing intake */
+  /** "contact" light enquiry, "register" full registration, "kelas" landing kelas */
   variant?: 'contact' | 'register' | 'intake';
   source?: string;
-  /** Batasi pilihan program ke slug ini (landing intake: Foundation + Speaking). */
+  /** Batasi pilihan program ke slug ini (landing kelas: Foundation + Speaking). */
   programSlugs?: string[];
 }
 
@@ -41,11 +41,11 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
     </span>
     <div>
       <h2 class="text-lg font-extrabold text-navy-900">
-        {isIntake ? 'Daftar / cek level gratis — Intake 11 Januari 2027' : isRegister ? 'Formulir Pendaftaran' : 'Kirim Pertanyaan'}
+        {isIntake ? 'Daftar / cek level gratis — Kelas mulai 11 Januari 2027' : isRegister ? 'Formulir Pendaftaran' : 'Kirim Pertanyaan'}
       </h2>
       <p class="text-xs text-muted">
         {isIntake
-          ? 'Cek level gratis dan tidak wajib daftar. Admin memetakan levelmu, lalu mengonfirmasi program, biaya, dan DP secara tertulis sebelum kamu membayar.'
+          ? 'Cek level gratis dan tidak wajib daftar. Admin memetakan levelmu, lalu mengonfirmasi program, biaya, dan uang muka (DP) secara tertulis sebelum kamu membayar.'
           : isRegister ? 'Isi data di bawah, tim kami menghubungi dalam 1×24 jam.' : 'Kami balas biasanya dalam hitungan menit di jam kerja.'}
       </p>
     </div>
@@ -107,14 +107,14 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
             {p.name}
           </option>
         ))}
-        {!isIntake && <option value="Merchandise">Merchandise</option>}
+        {!isIntake && <option value="Kaos, tote bag, dan gantungan kunci">Kaos, tote bag, dan gantungan kunci</option>}
       </select>
     </div>
 
     {isIntake && (
       <>
         <div class="sm:col-span-1">
-          <label for="lf-duration" class="mb-1.5 block text-xs font-bold text-navy-900">Durasi full camp yang diminati</label>
+          <label for="lf-duration" class="mb-1.5 block text-xs font-bold text-navy-900">Durasi yang diminati</label>
           <select id="lf-duration" name="duration" class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10">
             <option>1 bulan</option>
             <option>2 minggu</option>

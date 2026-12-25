@@ -37,7 +37,7 @@ const variantLabel = foundVariant
 
 const baseAmount =
   payment?.total_amount ?? foundVariant?.variant.price ?? payment?.gross_amount ?? 0;
-// Sisa tagihan DP: tersimpan saat checkout; data lama dihitung dari harga paket.
+// Sisa tagihan DP: tersimpan saat pembayaran online; data lama dihitung dari harga paket.
 const remaining =
   payment && payment.kind === 'dp'
     ? payment.remaining_amount ?? Math.max(baseAmount - payment.gross_amount, 0)
@@ -181,7 +181,7 @@ const pageTitle = view
               Kursi kelas dan camp terkunci. Sisa <strong>{formatRupiah(remaining)}</strong> paling
               lambat <strong>{dueLabel}</strong> (3 hari sebelum kelas mulai).
               {remainderOverdue &&
-                ' Batas itu sudah lewat: kursi dapat dilepas dan DP dialihkan ke intake berikutnya sesuai ketentuan — segera hubungi admin.'}
+                ' Batas itu sudah lewat: kursi dapat dilepas dan DP dialihkan ke kelas berikutnya sesuai ketentuan — segera hubungi admin.'}
             </p>
           )}
 

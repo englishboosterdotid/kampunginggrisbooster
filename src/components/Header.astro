@@ -4,58 +4,40 @@ import Logo from './Logo.astro';
 import { navigation, waLink } from '../lib/site';
 export interface Props { overlay?: boolean; currentPath?: string; }
 const { overlay = false, currentPath = '/' } = Astro.props;
-const isActive = (href: string) => href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+const isActive = (href: string) => currentPath === href || currentPath.startsWith(href + '/');
 ---
 <header id="site-header" class:list={['fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300', overlay ? 'is-overlay theme-dark' : 'is-solid']}>
   <div class="container-x">
     <div class="flex h-[72px] items-center justify-between gap-3">
       <Logo size="md" />
-      <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Navigasi utama">
-        {navigation.map((item) => item.children ? (
-          <div class="group relative">
-            <a href={item.href} class:list={['eb-nav-link inline-flex items-center gap-1', isActive(item.href) && 'is-active']} aria-haspopup="true">
-              {item.label}<Icon name="chevron-down" size={14} />
-            </a>
-            <div class="invisible absolute left-0 top-full w-[320px] translate-y-2 pt-3 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-              <div class="overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-lift">
-                {item.children.map((child) => (
-                  <a href={child.href} class="block rounded-xl px-4 py-3 hover:bg-cream focus:bg-cream">
-                    <span class="block text-sm font-extrabold text-navy-900">{child.label}</span>
-                    <span class="mt-0.5 block text-xs leading-relaxed text-muted">{child.description}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : (
+      <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+        {navigation.map((item) => (
           <a href={item.href} class:list={['eb-nav-link', isActive(item.href) && 'is-active']} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
         ))}
       </nav>
       <div class="hidden items-center gap-2 lg:flex">
-        <a href="/cek-level" class="btn btn-accent btn-sm">Cek Level</a>
-        <a href={waLink()} target="_blank" rel="noopener" class="btn btn-sm bg-[#25D366] text-[#07351a] shadow-[0_12px_28px_-12px_rgba(37,211,102,.8)] hover:bg-[#1eb85a]">
+        <a href={waLink()} target="_blank" rel="noopener" class="btn btn-sm bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]">
           <Icon name="whatsapp" size={16} />WhatsApp
         </a>
+        <a href="/pendaftaran" class="btn btn-accent btn-sm">Daftar</a>
       </div>
-      <button id="menu-toggle" type="button" class="eb-menu-btn inline-flex h-11 w-11 items-center justify-center rounded-xl border xl:hidden" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-menu">
+      <button id="menu-toggle" type="button" class="eb-menu-btn inline-flex h-11 w-11 items-center justify-center rounded-xl border lg:hidden" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-menu">
         <Icon name="menu" size={22} class="menu-open-icon" /><Icon name="x" size={22} class="menu-close-icon hidden" />
       </button>
     </div>
   </div>
-  <div id="mobile-menu" class="eb-mobile-panel absolute inset-x-0 top-full hidden border-t border-line bg-white shadow-lift xl:hidden">
+  <div id="mobile-menu" class="eb-mobile-panel absolute inset-x-0 top-full hidden border-t border-line bg-white shadow-lift lg:hidden">
     <nav class="container-x flex flex-col gap-1 py-4" aria-label="Navigasi seluler">
-      {navigation.map((item) => item.children ? (
-        <details class="rounded-xl border border-line/70 px-3 py-1">
-          <summary class="flex cursor-pointer list-none items-center justify-between py-3 font-bold text-navy-900">{item.label}<Icon name="chevron-down" size={16} /></summary>
-          <div class="pb-3">
-            {item.children.map((child) => <a href={child.href} class="block rounded-lg px-3 py-2.5 hover:bg-cream"><span class="block text-sm font-bold text-navy-900">{child.label}</span><span class="text-xs text-muted">{child.description}</span></a>)}
-          </div>
-        </details>
-      ) : <a href={item.href} class="flex items-center justify-between rounded-xl px-4 py-3 font-semibold text-navy-900 hover:bg-cream">{item.label}<Icon name="chevron-right" size={16} class="text-muted/60" /></a>)}
-      <div class="mt-3 grid gap-2.5 border-t border-line pt-4 sm:grid-cols-2">
-        <a href="/cek-level" class="btn btn-accent w-full">Cek Level</a>
-        <a href={waLink()} target="_blank" rel="noopener" class="btn w-full bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17} />WhatsApp 082231050500</a>
+      {navigation.map((item) => (
+        <a href={item.href} class="flex items-center justify-between rounded-xl px-4 py-3 font-semibold text-navy-900 hover:bg-cream" aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}<Icon name="chevron-right" size={16} class="text-muted/60" /></a>
+      ))}
+      <div class="mt-3 grid grid-cols-2 gap-2.5 border-t border-line pt-4">
+        <a href="/pendaftaran" class="btn btn-accent w-full">Daftar</a>
+        <a href={waLink()} target="_blank" rel="noopener" class="btn w-full bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17} />WhatsApp</a>
       </div>
+      <p class="px-4 pt-3 text-xs text-muted">
+        Mau kerja hospitality/kapal pesiar? <a href="https://sail.englishbooster.id" class="font-bold text-navy-900 underline underline-offset-2">SAIL Academy Pare — Sekolah Hospitality &amp; Kapal Pesiar</a>
+      </p>
     </nav>
   </div>
 </header>
@@ -70,5 +52,5 @@ const isActive = (href: string) => href === '/' ? currentPath === '/' : currentP
   panel?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
   document.addEventListener('click',e=>{if(!isOpen())return; const t=e.target as Node; if(panel?.contains(t)||toggle?.contains(t))return; setMenu(false);});
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){setMenu(false); toggle?.focus();}});
-  window.addEventListener('resize',()=>{if(window.innerWidth>=1280)setMenu(false)});
+  window.addEventListener('resize',()=>{if(window.innerWidth>=1024)setMenu(false)});
 </script>

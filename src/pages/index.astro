@@ -3,76 +3,165 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import ProgramCard from '../components/ProgramCard.astro';
-import PostCard from '../components/PostCard.astro';
 import FAQ from '../components/FAQ.astro';
-import CTA from '../components/CTA.astro';
-import Downloads from '../components/Downloads.astro';
-import IntakeBanner from '../components/IntakeBanner.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
 import ResponsiveImage from '../components/ResponsiveImage.astro';
-import { programs } from '../data/programs';
-import { features, steps, faqs, testimonials } from '../data/content';
-import { site, waLink, sailWaLink } from '../lib/site';
+import { programs, formatPrice, startingReguler } from '../data/programs';
+import { faqs, testimonials } from '../data/content';
+import { site, waLink } from '../lib/site';
 import { getDb, getPublishedPosts } from '../lib/db';
 import { faqSchema, courseSchema, breadcrumbSchema } from '../lib/seo';
 let latestPosts: Awaited<ReturnType<typeof getPublishedPosts>> = [];
 try { latestPosts = await getPublishedPosts(getDb(Astro.locals), 3); } catch { latestPosts = []; }
 const schema = [faqSchema(faqs), breadcrumbSchema([{name:'Beranda',path:'/'}]), ...programs.map(p=>courseSchema({name:p.name,description:p.description,duration:p.duration,level:p.level,offers:p.variants.map(v=>({name:`${p.name} — ${v.label}`,price:v.price,priceFrom:v.priceFrom}))}))];
+const foundation = programs.find((p) => p.slug === 'foundation-speaking')!;
+const speaking = programs.find((p) => p.slug === 'speaking-kerja-interview')!;
+const foundationCamp = foundation.variants.find((v) => v.recommended && v.durationId === '1-bulan')!;
+const speakingCamp = speaking.variants.find((v) => v.recommended && v.durationId === '1-bulan')!;
+const onlineMulai = Math.min(...programs.map((p) => startingReguler(p, 'Online')?.price ?? Infinity).filter((n) => Number.isFinite(n)));
+const tujuan = [
+  { title: 'Speaking dari Dasar', name: 'Foundation Speaking', body: 'Masih pemula atau sudah lama tidak praktik? Bangun kalimat dasar dan keberanian menjawab pertanyaan pendek.', href: '/program/foundation-speaking', harga: `Tinggal di camp 1 bulan ${formatPrice(foundationCamp.price)} · Online mulai ${formatPrice(startingReguler(foundation,'Online')!.price)}` },
+  { title: 'Speaking Kerja & Interview', name: 'Speaking for Work & Interview', body: 'Sudah paham dasar, tapi macet saat interview? Latihan menjawab pertanyaan kerja, plus CV bahasa Inggris.', href: '/program/speaking-kerja-interview', harga: `Tinggal di camp 1 bulan ${formatPrice(speakingCamp.price)} · Online mulai ${formatPrice(startingReguler(speaking,'Online')!.price)}` },
+  { title: 'Skor TOEFL/TOEIC', name: 'Skor Karier TOEIC/TOEFL + Interview', body: 'Mengejar skor untuk seleksi kerja atau syarat karier? Latihan terarah per bagian tes, plus latihan interview singkat.', href: '/program/skor-karier-toeic-toefl', harga: `Online mulai ${formatPrice(startingReguler(programs.find((p)=>p.slug==='skor-karier-toeic-toefl')!,'Online')!.price)} per peserta` },
+];
 ---
-<BaseLayout title="English Booster Pare — Latihan Speaking untuk Interview Kerja" description={site.description} path="/" schema={schema} image="/images/og-default.jpg" imageAlt="Peserta English Booster Pare latihan speaking untuk interview kerja di Kampung Inggris" headerOverlay>
-  <section class="relative overflow-hidden bg-navy-900 pb-24 pt-[104px]">
-    <div class="container-x relative grid items-center gap-14 lg:grid-cols-[1.05fr_.95fr]">
+<BaseLayout title="English Booster Pare — Kursus Bahasa Inggris di Kampung Inggris" description={site.description} path="/" schema={schema} image="/images/og-default.jpg" imageAlt="Peserta English Booster Pare latihan speaking di Kampung Inggris" headerOverlay>
+  {/* 1. Hero */}
+  <section class="relative overflow-hidden bg-navy-900 pb-16 pt-[104px] sm:pb-20">
+    <div class="container-x relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
       <div class="max-w-2xl">
-        <span class="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-bold text-white/80">Kursus bahasa Inggris di Kampung Inggris, Pare · Online juga tersedia</span>
-        <h1 class="mt-6 text-[2.35rem] font-extrabold leading-[1.05] text-white sm:text-6xl">Sudah belajar bahasa Inggris, tapi masih <span class="text-crimson-400">macet saat interview?</span></h1>
-        <p class="mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">Ikut Speaking for Work &amp; Interview di kelas kecil maksimal 8 peserta — online per pertemuan, atau offline full camp di Pare dengan 6 pertemuan/hari Senin–Kamis plus exam Jumat. Kamu mock interview di awal dan akhir program, melihat progresmu dari rekaman dan rubrik speaking, dan pulang dengan CV bahasa Inggris. Bisa online atau offline di Kampung Inggris, Pare.</p>
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="/cek-level" class="btn btn-accent">Cek Level <Icon name="arrow-right" size={17}/></a>
-          <a href="/program" class="btn btn-ghost">Lihat Program</a>
-          <a href={waLink()} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]"><Icon name="whatsapp" size={18}/>082231050500</a>
+        <span class="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-bold text-white/80">Kursus bahasa Inggris di Kampung Inggris, Pare · Online juga bisa</span>
+        <h1 class="mt-5 text-[2.2rem] font-extrabold leading-[1.08] text-white sm:text-5xl">Berani ngomong bahasa Inggris, <span class="text-crimson-400">dari dasar sampai siap interview kerja.</span></h1>
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">Belajar di kelas kecil maksimal 8 peserta, tinggal di camp di Pare atau online dari rumah. Kelas berikutnya mulai <strong class="text-white">11 Januari 2027</strong> — pendaftaran dibuka sampai 8 Januari 2027.</p>
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          <a href="/pendaftaran" class="btn btn-accent">Daftar <Icon name="arrow-right" size={17}/></a>
+          <a href={waLink('Halo English Booster, saya ingin cek level gratis dulu. Target saya: ...')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]"><Icon name="whatsapp" size={18}/>Cek Level Gratis via WhatsApp</a>
         </div>
-        <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-xs font-semibold text-white/65">
-          {site.trustBadges.map(b=><li class="inline-flex items-center gap-2"><Icon name="check-circle" size={15} class="text-crimson-400"/>{b}</li>)}
+        <ul class="mt-7 flex flex-wrap gap-x-6 gap-y-2.5 text-xs font-semibold text-white/65">
+          <li class="inline-flex items-center gap-2"><Icon name="check-circle" size={15} class="text-crimson-400"/>LKP English Booster, izin Dinas Pendidikan Kab. Kediri</li>
+          <li class="inline-flex items-center gap-2"><Icon name="check-circle" size={15} class="text-crimson-400"/>Kelas maks. 8 peserta</li>
+          <li class="inline-flex items-center gap-2"><Icon name="check-circle" size={15} class="text-crimson-400"/>Harga jelas per peserta</li>
         </ul>
       </div>
       <div class="relative overflow-hidden rounded-[2rem] border border-white/12 shadow-2xl">
-        <ResponsiveImage src="/images/hero.jpg" alt="Tutor mendampingi peserta English Booster Pare berlatih speaking untuk interview kerja" sizes="(max-width:1024px) 100vw, 520px" loading="eager" fetchpriority="high" class="aspect-[4/5] max-h-[520px] w-full object-cover object-center sm:aspect-[5/6] lg:max-h-none"/>
-        <div class="absolute inset-x-3 bottom-3 rounded-2xl bg-navy-950/85 p-4 sm:inset-x-4 sm:bottom-4 sm:p-5 text-white backdrop-blur">
-          <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-400">Yang kamu bawa pulang</p>
-          <p class="mt-2 text-sm leading-relaxed text-white/75">Rekaman mock interview awal dan akhir, rubrik speaking, dan CV bahasa Inggris.</p>
-        </div>
+        <ResponsiveImage src="/images/hero.jpg" alt="Tutor mendampingi peserta English Booster Pare berlatih speaking untuk interview kerja" sizes="(max-width:1024px) 100vw, 520px" loading="eager" fetchpriority="high" class="aspect-[16/10] w-full object-cover object-center lg:aspect-[5/6] lg:max-h-[520px]"/>
       </div>
     </div>
   </section>
-  <section class="container-x pt-12 sm:pt-16"><IntakeBanner detailed /></section>
-  <section class="container-x py-16 sm:py-20">
-    <SectionHeading eyebrow="Pilih sesuai kebutuhan" title="Mulai dari kebutuhanmu sekarang" description="Mau lancar menjawab interview, persiapan WHV, rombongan sekolah, atau mengejar skor TOEIC/TOEFL sebelum tenggat seleksi? Pilih programnya di bawah. Untuk hospitality dan kapal pesiar, programnya ada di SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar." align="left"/>
-    <div class="mt-10 grid gap-5 lg:grid-cols-3">
-      <article class="rounded-3xl bg-navy-900 p-7 text-white"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-400">Program utama</p><h2 class="mt-4 text-xl font-extrabold">Speaking Kerja + WHV-Ready</h2><p class="mt-3 text-sm leading-relaxed text-white/65">Untuk pencari kerja yang sering macet menjawab pertanyaan interview, dan calon WHV yang perlu skor bahasa plus speaking untuk kerja.</p><a href="/program/speaking-kerja-interview" class="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-white">Lihat program utama <Icon name="arrow-right" size={15}/></a></article>
-      <article class="card p-7"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-600">Untuk rombongan</p><h2 class="mt-4 text-xl font-extrabold text-navy-900">Rombongan Sekolah</h2><p class="mt-3 text-sm leading-relaxed text-muted">English Camp rombongan dengan pilihan kamar Standard, VIP, dan VVIP, serta Career English Day. Harga English Camp menyesuaikan durasi, jumlah siswa, dan fasilitas, tertulis di proposal.</p><a href="/sekolah" class="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-navy-900">Untuk sekolah <Icon name="arrow-right" size={15}/></a></article>
-      <article class="card p-7"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-600">Sprint pendukung</p><h2 class="mt-4 text-xl font-extrabold text-navy-900">Skor Karier</h2><p class="mt-3 text-sm leading-relaxed text-muted">Latihan TOEIC/TOEFL terarah untuk tenggat seleksi, tetap ada latihan interview-nya.</p><a href="/program/skor-karier-toeic-toefl" class="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-navy-900">Lihat sprint <Icon name="arrow-right" size={15}/></a></article>
+
+  {/* 2. Pilih tujuanmu */}
+  <section class="container-x py-14 sm:py-16">
+    <SectionHeading eyebrow="Pilih tujuanmu" title="Kamu mau fokus ke mana dulu?" description="Tiga pintu masuk utama. Belum yakin? Cek level gratis lewat WhatsApp, admin bantu pilihkan." align="left"/>
+    <div class="mt-8 grid gap-5 lg:grid-cols-3">
+      {tujuan.map((t) => (
+        <article class="card flex flex-col p-7">
+          <h2 class="text-xl font-extrabold text-navy-900">{t.title}</h2>
+          <p class="mt-1 text-sm font-semibold text-brand-600">{t.name}</p>
+          <p class="mt-3 flex-1 text-sm leading-relaxed text-muted">{t.body}</p>
+          <p class="mt-4 border-t border-line pt-4 text-sm font-bold text-navy-900">{t.harga} <span class="font-semibold text-muted">per peserta</span></p>
+          <a href={t.href} class="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-navy-900">Lihat program <Icon name="arrow-right" size={15}/></a>
+        </article>
+      ))}
+    </div>
+    <p class="mt-5 rounded-2xl border border-line bg-cream/60 px-5 py-4 text-sm leading-relaxed text-muted">
+      Kebutuhan lain:
+      <a href="/program/whv-ready" class="font-bold text-navy-900 underline underline-offset-2">persiapan WHV</a> ·
+      <a href="/biaya-jadwal" class="font-bold text-navy-900 underline underline-offset-2">kelas online &amp; private 1-on-1</a> ·
+      <a href="/sekolah" class="font-bold text-navy-900 underline underline-offset-2">rombongan sekolah/institusi</a> ·
+      mau kerja hospitality/kapal pesiar? <a href="https://sail.englishbooster.id" class="font-bold text-navy-900 underline underline-offset-2">SAIL Academy Pare — Sekolah Hospitality &amp; Kapal Pesiar</a>
+    </p>
+  </section>
+
+  {/* 3. Cara belajar di Pare */}
+  <section class="bg-cream py-14 sm:py-16"><div class="container-x">
+    <SectionHeading eyebrow="Cara belajar di Pare" title="Tinggal di camp, praktik ngomong tiap hari" align="left"/>
+    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <article class="card p-6"><span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600"><Icon name="map-pin" size={21}/></span><h3 class="mt-4 font-extrabold text-navy-900">Tinggal di camp</h3><p class="mt-2 text-sm leading-relaxed text-muted">Tidur dan beraktivitas di camp bersama peserta lain, jadi bahasa Inggris kepakai di luar kelas juga.</p></article>
+      <article class="card p-6"><span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600"><Icon name="users" size={21}/></span><h3 class="mt-4 font-extrabold text-navy-900">6 kelas per hari</h3><p class="mt-2 text-sm leading-relaxed text-muted">Senin–Kamis: kelas camp pagi 05.30, kelas utama 4x, kelas camp malam 19.00. Kelas kecil, maks. 8 peserta.</p></article>
+      <article class="card p-6"><span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600"><Icon name="award" size={21}/></span><h3 class="mt-4 font-extrabold text-navy-900">Ujian tiap Jumat</h3><p class="mt-2 text-sm leading-relaxed text-muted">Ujian mingguan tiap Jumat pagi supaya kamu tahu progresmu, bukan sekadar merasa bisa.</p></article>
+      <article class="card p-6"><span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600"><Icon name="book" size={21}/></span><h3 class="mt-4 font-extrabold text-navy-900">Modul + sertifikat</h3><p class="mt-2 text-sm leading-relaxed text-muted">Modul belajar dan sertifikat fisik sudah termasuk. Paket camp 1 bulan juga termasuk kaos, tote bag, dan gantungan kunci.</p></article>
+    </div>
+    <p class="mt-5 text-sm text-muted">Kelas mulai 11 Januari 2027: Foundation 08.00–12.00, Speaking Kerja 13.00–17.00, minimum 8 peserta per kelas. <a href="/intake-11-januari-2027" class="font-bold text-navy-900 underline underline-offset-2">Lihat jadwal lengkapnya</a>.</p>
+  </div></section>
+
+  {/* 4. Bukti */}
+  <section class="container-x py-14 sm:py-16">
+    <SectionHeading eyebrow="Testimoni" title="Kata peserta dan rombongan" align="left"/>
+    <div class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{testimonials.map((t,i)=><TestimonialCard {...t} index={i}/>)}</div>
+  </section>
+
+  {/* 5. Biaya */}
+  <section class="bg-cream py-14 sm:py-16"><div class="container-x">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <SectionHeading eyebrow="Biaya" title="Harga jelas, per peserta" description="Tidak ada harga coret-coretan. Ini tiga pilihan yang paling sering diambil." align="left"/>
+      <a href="/biaya-jadwal" class="btn btn-outline shrink-0">Lihat Semua Biaya</a>
+    </div>
+    <div class="mt-8 grid gap-5 lg:grid-cols-3">
+      <article class="relative rounded-3xl border-2 border-crimson-500/60 bg-white p-7 shadow-soft">
+        <span class="chip chip-crimson absolute -top-3 left-6">Paling Dipilih</span>
+        <h3 class="mt-2 text-lg font-extrabold text-navy-900">Tinggal di Camp 1 Bulan</h3>
+        <p class="mt-1 text-sm text-muted">Belajar 6x sehari, Senin–Kamis, ujian tiap Jumat.</p>
+        <dl class="mt-5 space-y-3">
+          <div class="flex items-baseline justify-between gap-3"><dt class="text-sm font-semibold text-muted">Foundation (dari dasar)</dt><dd class="text-xl font-extrabold text-navy-900">{formatPrice(foundationCamp.price)}</dd></div>
+          <div class="flex items-baseline justify-between gap-3"><dt class="text-sm font-semibold text-muted">Speaking Kerja &amp; Interview</dt><dd class="text-xl font-extrabold text-navy-900">{formatPrice(speakingCamp.price)}</dd></div>
+        </dl>
+        <p class="mt-1 text-xs text-muted">per peserta</p>
+        <ul class="mt-5 space-y-2 border-t border-line pt-5 text-sm text-muted">
+          {['Camp + kelas camp pagi & malam','Modul dan sertifikat fisik','Kaos, tote bag, gantungan kunci','Bisa uang muka (DP) 30%, min. Rp250.000'].map((x)=><li class="flex gap-2.5"><Icon name="check-circle" size={16} class="mt-0.5 shrink-0 text-teal-500"/>{x}</li>)}
+        </ul>
+        <a href="/pendaftaran" class="btn btn-accent mt-6 w-full">Daftar</a>
+      </article>
+      <article class="card flex flex-col p-7">
+        <h3 class="text-lg font-extrabold text-navy-900">Kelas di Pare, Tanpa Camp</h3>
+        <p class="mt-1 text-sm text-muted">Buat yang sudah punya tempat tinggal di Pare atau mau kelas lebih ringan, 1–5 kelas utama per hari.</p>
+        <p class="mt-5 text-xl font-extrabold text-navy-900">Mulai {formatPrice(249000)} <span class="text-sm font-semibold text-muted">per peserta · 2 minggu</span></p>
+        <ul class="mt-5 flex-1 space-y-2 border-t border-line pt-5 text-sm text-muted">
+          {['Pilih 2 minggu sampai 3 bulan','Modul dan sertifikat fisik termasuk','Bisa tambah tinggal di camp kapan saja'].map((x)=><li class="flex gap-2.5"><Icon name="check-circle" size={16} class="mt-0.5 shrink-0 text-teal-500"/>{x}</li>)}
+        </ul>
+        <a href="/biaya-jadwal" class="btn btn-outline mt-6 w-full">Hitung Biayaku</a>
+      </article>
+      <article class="card flex flex-col p-7">
+        <h3 class="text-lg font-extrabold text-navy-900">Online dari Rumah</h3>
+        <p class="mt-1 text-sm text-muted">Kelas online 90 menit per pertemuan, malam hari, maks. 8 peserta. Ada juga private 1-on-1.</p>
+        <p class="mt-5 text-xl font-extrabold text-navy-900">Mulai {formatPrice(onlineMulai)} <span class="text-sm font-semibold text-muted">per peserta · 8 pertemuan</span></p>
+        <ul class="mt-5 flex-1 space-y-2 border-t border-line pt-5 text-sm text-muted">
+          {['Modul dan e-sertifikat termasuk','Jadwal malam, cocok sambil kerja/kuliah','Private 1-on-1 mulai Rp329.000 / 4 sesi'].map((x)=><li class="flex gap-2.5"><Icon name="check-circle" size={16} class="mt-0.5 shrink-0 text-teal-500"/>{x}</li>)}
+        </ul>
+        <a href="/biaya-jadwal" class="btn btn-outline mt-6 w-full">Lihat Biaya Online</a>
+      </article>
+    </div>
+    <p class="mt-5 text-xs leading-relaxed text-muted">Makan dan transport tidak termasuk untuk peserta individu. Rombongan sekolah: harga di proposal. <a href="/downloads/brosur-english-booster-pare.pdf" download class="font-bold text-navy-900 underline underline-offset-2">Unduh brosur (PDF)</a> · Simulasi tes TOEFL/TOEIC/IELTS sedang disiapkan di <a href="https://englishbooster.id" class="font-bold text-navy-900 underline underline-offset-2">englishbooster.id</a>.</p>
+  </div></section>
+
+  {/* 6. FAQ + artikel ringkas */}
+  <section class="container-x py-14 sm:py-16">
+    <div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
+      <div>
+        <SectionHeading eyebrow="Tanya jawab" title="Yang sering ditanyakan sebelum daftar" align="left"/>
+        {latestPosts.length > 0 && (
+          <div class="mt-8">
+            <h3 class="text-sm font-extrabold uppercase tracking-wide text-navy-900">Artikel terbaru</h3>
+            <ul class="mt-3 space-y-2.5">
+              {latestPosts.map((post) => <li><a href={`/blog/${post.slug}`} class="text-sm font-semibold text-brand-600 hover:underline">{post.title}</a></li>)}
+            </ul>
+            <a href="/blog" class="mt-3 inline-flex items-center gap-1.5 text-sm font-extrabold text-navy-900">Semua artikel <Icon name="arrow-right" size={14}/></a>
+          </div>
+        )}
+      </div>
+      <FAQ items={faqs}/>
     </div>
   </section>
-  <section class="bg-cream py-16 sm:py-20"><div class="container-x">
-    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end"><SectionHeading eyebrow="Program" title="Bandingkan program, durasi, dan biayanya" description="Harga per peserta ditulis di tiap kartu. Intake 11 Januari 2027: full camp hanya Foundation dan Speaking Kerja (minimum 8 peserta per kelas); Skor Karier dan WHV-Ready Main 1–2/hari, private, atau online, full camp-nya daftar tunggu intake berikutnya. Kalau masih ragu, cek level dulu lewat WhatsApp — bertanya dulu tidak wajib daftar." align="left"/><a href="/biaya-jadwal" class="btn btn-outline shrink-0">Biaya & Jadwal</a></div>
-    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{programs.map((p,i)=><ProgramCard program={p} index={i}/>)}</div>
-  </div></section>
-  <section class="container-x py-16 sm:py-20">
-    <SectionHeading eyebrow="Cara kerja" title="Yang dinilai pewawancara adalah jawabanmu" description="Karena itu latihannya fokus menjawab pertanyaan interview, dan progresmu bisa kamu lihat sendiri dari rekaman awal–akhir."/>
-    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{features.map(f=><article class="card p-6"><span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600"><Icon name={f.icon} size={21}/></span><h3 class="mt-5 font-extrabold text-navy-900">{f.title}</h3><p class="mt-2 text-sm leading-relaxed text-muted">{f.body}</p></article>)}</div>
-    <ol class="mt-12 grid gap-4 md:grid-cols-4">{steps.map(s=><li class="rounded-2xl border border-line p-5"><span class="text-sm font-extrabold text-crimson-500">{s.step}</span><h3 class="mt-3 font-extrabold text-navy-900">{s.title}</h3><p class="mt-2 text-sm leading-relaxed text-muted">{s.body}</p></li>)}</ol>
+
+  {/* 7. CTA penutup */}
+  <section class="container-x pb-16 sm:pb-20">
+    <div class="rounded-[2rem] bg-navy-900 px-6 py-12 text-center sm:px-12">
+      <h2 class="mx-auto max-w-2xl text-2xl font-extrabold leading-tight text-white sm:text-3xl">Kelas berikutnya mulai 11 Januari 2027. Amankan kursimu sebelum 8 Januari.</h2>
+      <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/65">Daftar online dan bayar uang muka (DP) untuk mengunci kursi dan camp, atau cek level gratis dulu lewat WhatsApp. Bertanya dulu tidak wajib daftar.</p>
+      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="/pendaftaran" class="btn btn-accent w-full sm:w-auto">Daftar Sekarang</a>
+        <a href={waLink('Halo English Booster, saya ingin cek level gratis dulu. Target saya: ...')} target="_blank" rel="noopener" class="btn w-full bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a] sm:w-auto"><Icon name="whatsapp" size={17}/>Cek Level Gratis · 082231050500</a>
+      </div>
+      <p class="mt-6 text-xs text-white/45">Kami membantu persiapanmu; hasil interview, visa, dan skor tes resmi tetap keputusan pihak masing-masing.</p>
+    </div>
   </section>
-  <section class="bg-navy-900 py-16 text-white sm:py-20"><div class="container-x grid gap-6 lg:grid-cols-2">
-    <article class="rounded-3xl border border-white/12 bg-white/[0.04] p-7 sm:p-9"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-400">Produk digital</p><h2 class="mt-3 text-3xl font-extrabold">English Booster Test</h2><p class="mt-4 text-sm leading-relaxed text-white/65">Simulasi dan diagnosis TOEFL, TOEIC, serta IELTS sedang disiapkan di <strong class="text-white">englishbooster.id</strong>. Hasilnya prediction dan diagnosis per bagian, bukan skor resmi.</p><div class="mt-7 flex flex-wrap gap-3"><a href="https://englishbooster.id" class="btn btn-accent">englishbooster.id ↗</a><a href={waLink('[TEST] Halo English Booster, saya ingin bertanya tentang English Booster Test.')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>Tanya Test</a></div></article>
-    <article class="rounded-3xl border border-white/12 bg-white/[0.04] p-7 sm:p-9"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-400">Unit program terkait</p><h2 class="mt-3 text-3xl font-extrabold">SAIL Academy Pare</h2><p class="mt-1 font-bold text-white/85">Sekolah Hospitality & Kapal Pesiar</p><p class="mt-4 text-sm leading-relaxed text-white/65">Program F&B Service dan Housekeeping, persiapan Marlins, dan latihan interview agen untuk yang mau kerja di hospitality atau kapal pesiar.</p><div class="mt-7 flex flex-wrap gap-3"><a href="https://sail.englishbooster.id" class="btn btn-accent">sail.englishbooster.id ↗</a><a href={sailWaLink()} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17}/>082231050400</a></div></article>
-  </div></section>
-  <section class="container-x py-16 sm:py-20">
-    <SectionHeading eyebrow="Testimoni" title="Kata peserta dan rombongan" description="Pengalaman peserta individu, orang tua peserta, dan rombongan mahasiswa yang belajar di English Booster." align="left"/>
-    <div class="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{testimonials.map((t,i)=><TestimonialCard {...t} index={i}/>)}</div>
-  </section>
-  <Downloads/>
-  {latestPosts.length > 0 && <section class="bg-cream py-16 sm:py-20"><div class="container-x"><div class="flex items-end justify-between gap-6"><SectionHeading eyebrow="Panduan" title="Panduan sebelum daftar kursus di Pare" align="left"/><a href="/blog" class="hidden text-sm font-extrabold text-navy-900 sm:inline-flex">Semua panduan →</a></div><div class="mt-10 grid gap-5 md:grid-cols-3">{latestPosts.map((post,i)=><PostCard post={post} index={i}/>)}</div></div></section>}
-  <section class="container-x py-16 sm:py-20"><div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr]"><SectionHeading eyebrow="FAQ" title="Yang sering ditanyakan sebelum daftar" align="left"/><FAQ items={faqs}/></div></section>
-  <CTA primaryLabel="Chat WhatsApp 082231050500" secondaryLabel="Cek Level" secondaryHref="/cek-level"/>
 </BaseLayout>

@@ -3,11 +3,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
 import CTA from '../../components/CTA.astro';
-import ProgramCard from '../../components/ProgramCard.astro';
 import PriceTable from '../../components/PriceTable.astro';
 import { programs, formatPrice, offlineIntakeLabel, priceSummary, startingReguler, type Program } from '../../data/programs';
 import { courseSchema, breadcrumbSchema } from '../../lib/seo';
 import { waLink, site } from '../../lib/site';
+import FAQ from '../../components/FAQ.astro';
+import { faqs } from '../../data/content';
 
 export function getStaticPaths() {
   return programs.map((program) => ({ params: { slug: program.slug }, props: { program } }));
@@ -36,7 +37,7 @@ const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
 // Open Graph image per program — reuse the gallery photography so every
 // program shares a real photo instead of a generic placeholder.
 const image = program.image;
-const waMessage = `${program.code} Halo English Booster, saya tertarik dengan program ${program.name}. Bisa minta info jadwal dan biayanya?`;
+const waMessage = `Halo English Booster, saya tertarik dengan program ${program.name}. Bisa minta info jadwal dan biayanya?`;
 
 const crumbs = [
   { name: 'Beranda', path: '/' },
@@ -105,7 +106,7 @@ const schema = [
           <div class="mt-8 flex flex-col gap-3 sm:flex-row">
             {program.slug !== 'rombongan-sekolah-institusi' ? (
               <a href={`/pendaftaran?program=${program.slug}`} class="btn btn-accent">
-                Daftar & Bayar Online
+                Daftar
                 <Icon name="arrow-right" size={18} />
               </a>
             ) : (
@@ -141,7 +142,7 @@ const schema = [
                 <dt class="text-sm font-semibold text-white/65">{offlineIntakeLabel(program)}</dt>
                 <dd class="text-right text-xl font-extrabold text-white">
                   {formatPrice(offlineStart.price)}
-                  <span class="block text-[11px] font-medium text-white/50">{program.intakeFullCamp === false ? `${offlineStart.totalMeetings} pertemuan · full camp daftar tunggu` : `6 pertemuan/hari · ${offlineStart.totalMeetings} pertemuan · min. 8 peserta/kelas`}</span>
+                  <span class="block text-[11px] font-medium text-white/50">{program.intakeFullCamp === false ? `per peserta · paket camp daftar tunggu` : `per peserta · min. 8 peserta/kelas`}</span>
                 </dd>
               </div>
             </dl>
@@ -160,13 +161,13 @@ const schema = [
           )}
           {onlineStart && offlineStart ? (
             <div class="mt-4 space-y-2 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/65">
-              <p><strong class="font-bold text-white">Semua harga per peserta.</strong> Rincian durasi dan intensitas ada di bagian Biaya.</p>
+              <p><strong class="font-bold text-white">Semua harga per peserta.</strong> Pilihan durasi dan harga lengkap ada di bagian Biaya di bawah.</p>
               <p><strong class="font-bold text-white">Online:</strong> modul + e-sertifikat. Sertifikat fisik bisa dikirim, ongkir ditanggung peserta.</p>
-              <p><strong class="font-bold text-white">Offline:</strong> modul + sertifikat fisik. Paket camp mulai 1 bulan termasuk merchandise; makan individu tidak termasuk.</p>
+              <p><strong class="font-bold text-white">Di Pare:</strong> modul + sertifikat fisik. Paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci; makan individu tidak termasuk.</p>
             </div>
           ) : (
             <p class="mt-4 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/65">
-              <strong class="font-bold text-white">English Camp termasuk:</strong> camp, modul, merchandise, makan 3×, tea break 2×, laundry, &amp; sertifikat fisik.
+              <strong class="font-bold text-white">English Camp termasuk:</strong> camp, modul, kaos, tote bag, dan gantungan kunci, makan 3×, tea break 2×, laundry, &amp; sertifikat fisik.
             </p>
           )}
 
@@ -192,11 +193,11 @@ const schema = [
           <p class="mt-5 flex items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] text-white/60">
             <Icon name="shield" size={14} class="shrink-0 text-teal-400" />
             <span>
-              <strong class="font-bold text-white">Intake 11 Januari 2027:</strong>
+              <strong class="font-bold text-white">Kelas mulai 11 Januari 2027:</strong>
               {program.intakeFullCamp === true
-                ? <> full camp dibuka, minimum 8 peserta/kelas. Daftar &amp; cek level sampai 8 Januari 2027.</>
-                : <> tersedia Main 1–2/hari, private, atau online. Full camp masuk daftar tunggu.</>}
-              {' '}Offline bisa DP 30% (min. Rp250.000) atau lunas.
+                ? <> tinggal di camp + belajar 6x sehari, minimum 8 peserta per kelas. Daftar &amp; cek level sampai 8 Januari 2027.</>
+                : <> tersedia 1–2 kelas utama per hari, private, atau online. Paket tinggal di camp masuk daftar tunggu.</>}
+              {' '}Di Pare bisa uang muka (DP) 30% (min. Rp250.000) atau lunas.
               <a href="/syarat-ketentuan" class="font-bold text-white underline underline-offset-2">Ketentuan lengkap</a>
             </span>
           </p>
@@ -223,7 +224,7 @@ const schema = [
         <!-- Curriculum -->
         <h2 class="mt-14 text-xl font-extrabold text-navy-900 sm:text-2xl">Rincian kurikulum</h2>
         <p class="mt-2 text-sm text-muted">
-          Materi dibagi per tahap, dari yang paling dasar sampai simulasi akhir.
+          Dari yang paling dasar sampai latihan akhir.
         </p>
 
         <ol class="relative mt-8">
@@ -299,17 +300,17 @@ const schema = [
 
           {onlineStart && offlineStart ? (
             <p class="mt-5 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">
-              Semua harga per peserta. Offline bisa DP 30% (min. Rp250.000) atau lunas; rincian paket dan fasilitas ada di bagian Biaya.
+              Semua harga per peserta. Di Pare bisa uang muka (DP) 30% (min. Rp250.000) atau lunas.
             </p>
           ) : (
             <p class="mt-5 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">
-              English Camp termasuk camp, modul, merchandise, makan 3×, tea break 2×, laundry, &amp; sertifikat fisik.
+              English Camp termasuk camp, modul, kaos, tote bag, dan gantungan kunci, makan 3×, tea break 2×, laundry, &amp; sertifikat fisik.
             </p>
           )}
 
           {program.slug !== 'rombongan-sekolah-institusi' && (
             <a href={`/pendaftaran?program=${program.slug}`} class="btn btn-accent mt-6 w-full">
-              Daftar & Bayar Online
+              Daftar
               <Icon name="arrow-right" size={17} />
             </a>
           )}
@@ -338,7 +339,7 @@ const schema = [
   <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
     {rombongan.length
       ? 'English Camp rombongan tersedia dengan pilihan kamar Standard, VIP, dan VVIP. Harga disesuaikan dengan durasi, jumlah siswa, dan fasilitas yang dipilih, lalu ditulis sebagai harga final dalam proposal. Career English Day mulai Rp3.000.000 per rombongan (min. 50 peserta). Transport belum termasuk.'
-      : program.intakeFullCamp === false ? 'Semua harga per peserta. Online dihitung per pertemuan; offline per durasi. Pada intake 11 Januari 2027 pilih Main 1–2/hari, private, atau online—full camp masuk daftar tunggu.' : 'Semua harga per peserta. Online dihitung per pertemuan; offline per durasi dan intensitas Main class per hari.'}
+      : program.intakeFullCamp === false ? 'Semua harga per peserta. Pilih tempat belajar dan paket di bawah, harga finalnya langsung tampil. Kelas mulai 11 Januari 2027: pilih 1–2 kelas utama per hari, private, atau online — paket tinggal di camp masuk daftar tunggu.' : 'Semua harga per peserta. Pilih tempat belajar, durasi, dan jumlah kelas per hari di bawah — harga finalnya langsung tampil.'}
   </p>
   <div class="mt-6 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
     <PriceTable program={program} hideTitle />
@@ -359,14 +360,18 @@ const schema = [
         </a>
       </div>
 
-      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {related.map((p, i) => (
-          <ProgramCard program={p} index={i} />
+      <div class="mt-8 grid gap-3 sm:grid-cols-3">
+        {related.map((p) => (
+          <a href={`/program/${p.slug}`} class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand-200">
+            <span class="block font-extrabold text-navy-900">{p.name}</span>
+            <span class="mt-1 block text-sm leading-relaxed text-muted">{p.tagline}</span>
+          </a>
         ))}
       </div>
     </div>
   </section>
 
+  <section class="container-x pb-16"><div class="grid gap-8 lg:grid-cols-[.8fr_1.2fr]"><div><span class="eyebrow">Tanya jawab</span><h2 class="section-title mt-4 text-navy-900">Sering ditanyakan</h2></div><FAQ items={faqs.slice(0, 5)} /></div></section>
   <CTA
     title={`Siap mulai ${program.name}?`}
     description={rombongan.length ? "Durasi, pilihan kamar, rundown, harga final, dan ketentuan pembayaran dikonfirmasi tertulis dalam proposal sebelum sekolah membayar." : "Jadwal dan ketentuan pembayaran dikonfirmasi admin secara tertulis sebelum kamu membayar."}

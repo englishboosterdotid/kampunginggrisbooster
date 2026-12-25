@@ -2,19 +2,19 @@
 import Icon from './Icon.astro';
 import { downloads, merchandise } from '../data/content';
 ---
-<section class="container-x py-16 sm:py-20" aria-labelledby="merchandise-download">
-  <div class="grid gap-12 lg:grid-cols-[1.15fr_.85fr]">
+<section class="container-x py-12 sm:py-14" aria-labelledby="unduhan-judul">
+  <div class="grid gap-8 lg:grid-cols-[1.15fr_.85fr]">
     <div>
-      <span class="eyebrow">Merchandise</span>
-      <h2 id="merchandise-download" class="section-title mt-4 text-navy-900">Kaos, tote bag, dan gantungan kunci</h2>
-      <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted">Program offline individu termasuk modul dan sertifikat fisik English Booster/LKP; kaos, tote bag, dan gantungan kunci termasuk pada paket camp mulai 1 bulan, selain itu merchandise add-on Rp99.000. English Camp rombongan juga mendapat notebook, makan 3×, tea break 2×, laundry, dan sertifikat fisik. Program online termasuk modul dan e-sertifikat, tanpa camp dan merchandise fisik; sertifikat fisik (hard certificate) bisa dikirim dengan ongkos kirim ditanggung peserta. Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis. Sertifikat diterbitkan setelah peserta menyelesaikan program dan penilaian sesuai ketentuan.</p>
-      <div class="mt-8 grid gap-4 min-[420px]:grid-cols-3">
+      <span class="eyebrow">Yang kamu dapat</span>
+      <h2 id="unduhan-judul" class="section-title mt-4 text-navy-900">Kaos, tote bag, dan gantungan kunci</h2>
+      <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted">Paket tinggal di camp mulai 1 bulan sudah termasuk kaos, tote bag, dan gantungan kunci. Paket lain bisa menambahnya seharga Rp99.000. Semua program di Pare termasuk modul dan sertifikat fisik; program online termasuk modul dan e-sertifikat.</p>
+      <div class="mt-6 grid gap-4 min-[420px]:grid-cols-3">
         {merchandise.map(item => <figure class="overflow-hidden rounded-2xl border border-line bg-[#f7f5f0] shadow-soft"><div class="flex aspect-[4/3] items-center justify-center p-5 min-[420px]:aspect-square sm:p-6"><img src={item.image} alt={item.alt} loading="lazy" width="900" height="900" class="max-h-full w-full object-contain object-center drop-shadow-[0_14px_18px_rgba(15,31,67,0.16)]"/></div><figcaption class="border-t border-line bg-white p-4 text-sm font-bold text-navy-900">{item.name}</figcaption></figure>)}
       </div>
     </div>
     <div class="rounded-3xl bg-navy-900 p-6 text-white sm:p-8">
       <span class="text-xs font-extrabold uppercase tracking-[0.16em] text-crimson-400">Unduhan PDF</span>
-      <h2 class="mt-3 text-2xl font-extrabold">Flyer & brosur</h2>
+      <h2 class="mt-3 text-2xl font-extrabold">Flyer &amp; brosur</h2>
       <p class="mt-3 text-sm leading-relaxed text-white/65">Simpan atau bagikan ke calon peserta, orang tua, dan pihak sekolah.</p>
       <div class="mt-6 grid gap-3">
         {downloads.map(d => <a href={d.href} download class="flex items-center justify-between gap-4 rounded-2xl border border-white/12 bg-white/[0.05] p-4 transition hover:border-crimson-400/50 hover:bg-white/[0.09]"><span><span class="block text-sm font-extrabold">{d.name}</span><span class="mt-1 block text-xs text-white/55">{d.note}</span></span><Icon name="arrow-right" size={17}/></a>)}

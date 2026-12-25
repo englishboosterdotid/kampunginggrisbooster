@@ -25,11 +25,11 @@ import { breadcrumbSchema, faqSchema } from '../lib/seo';
 import { absoluteUrl, fullAddress, site, waLink } from '../lib/site';
 
 /*
- * Landing khusus intake 11 Januari 2027.
+ * Landing khusus kelas mulai 11 Januari 2027.
  * Harga diambil dari data program yang sama dengan halaman program/checkout
- * (full camp = Main 4/hari + camp pagi & malam), kebijakan dari policy.ts.
+ * (tinggal di camp = 4 kelas utama per hari + camp pagi & malam), kebijakan dari policy.ts.
  * Sisa kursi HANYA ditampilkan bila admin mengaktifkan
- * intake_seats_public=1 di Pengaturan > Intake dan angka terkonfirmasi
+ * intake_seats_public=1 di Pengaturan > Kelas dan angka terkonfirmasi
  * terisi dari data nyata; selain itu halaman tidak menyebut angka kursi.
  */
 
@@ -44,7 +44,7 @@ const intakePrograms = [
   {
     program: speaking,
     mainTime: '13.00–17.00',
-    audience: 'Sudah paham dasar, tapi sering macet menjawab interview. Kamu latihan jawaban kerja, mock interview, dan CV bahasa Inggris.',
+    audience: 'Sudah paham dasar, tapi sering macet menjawab interview. Kamu latihan jawaban kerja, latihan wawancara, dan CV bahasa Inggris.',
   },
 ].map(({ program, mainTime, audience }) => ({
   program,
@@ -98,7 +98,7 @@ try {
     };
   }
 } catch (err) {
-  console.error('intake seats unavailable, hiding seat counts', err);
+  console.error('kelas seats unavailable, hiding seat counts', err);
 }
 
 const seatFor = (slug: string) =>
@@ -107,34 +107,34 @@ const seatFor = (slug: string) =>
 const faqs = [
   {
     q: 'Cek levelnya benar gratis? Wajib daftar setelahnya?',
-    a: 'Cek level untuk intake ini gratis dan tidak wajib daftar. Admin memetakan levelmu lewat WhatsApp, lalu menyarankan Foundation Speaking atau Speaking for Work & Interview yang sesuai. Setelah memilih paket, formulir pendaftaran membuat invoice untuk DP atau pembayaran lunas.',
+    a: 'Cek level untuk kelas ini gratis dan tidak wajib daftar. Admin memetakan levelmu lewat WhatsApp, lalu menyarankan Foundation Speaking atau Speaking for Work & Interview yang sesuai. Setelah memilih paket, formulir pendaftaran membuat tagihan pembayaran untuk DP atau pembayaran lunas.',
   },
   {
     q: 'Kapan kelas mulai dan kapan pendaftaran ditutup?',
     a: `Kelas mulai ${INTAKE_START} di Kampung Inggris, Pare. Pendaftaran dan cek level ditutup ${INTAKE_DEADLINE} pukul 20.00 WIB. Admin melayani 08.00–20.00 WIB; pesan di luar jam layanan dibalas pada jam layanan berikutnya.`,
   },
   {
-    q: 'Berapa DP-nya dan kapan sisanya dibayar?',
-    a: 'Program offline bisa dibayar DP 30% dari biaya program, minimal Rp250.000, atau langsung lunas. Kursi kelas dan camp terkunci setelah DP terverifikasi. Sisa pembayaran paling lambat 8 Januari 2027 (3 hari sebelum kelas mulai).',
+    q: 'Berapa uang mukanya (DP) dan kapan sisanya dibayar?',
+    a: 'Program di Pare bisa dibayar uang muka (DP) 30% dari biaya program, minimal Rp250.000, atau langsung lunas. Kursi kelas dan camp terkunci setelah uang muka terverifikasi. Sisa pembayaran paling lambat 8 Januari 2027 (3 hari sebelum kelas mulai).',
   },
   {
-    q: 'Apa yang sudah termasuk biaya program full camp?',
-    a: 'Full camp Main 4/hari + camp termasuk tempat tinggal camp, kelas camp pagi dan malam, modul, dan sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan. Paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci; paket 2 minggu merchandise add-on Rp99.000. Makan peserta individu tidak termasuk (hanya rombongan atau permintaan khusus dengan biaya tertulis) dan transport belum termasuk.',
+    q: 'Biaya paket tinggal di camp sudah termasuk apa saja?',
+    a: 'Paket tinggal di camp + belajar 6x sehari sudah termasuk tempat tinggal di camp, kelas camp pagi dan malam, modul, dan sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan. Paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci; paket 2 minggu kaos, tote bag, dan gantungan kunci sebagai tambahan Rp99.000. Makan peserta individu tidak termasuk (hanya rombongan atau permintaan khusus dengan biaya tertulis) dan transport belum termasuk.',
   },
   {
     q: 'Kalau kelas belum mencapai 8 peserta pada 8 Januari 2027?',
     a: intakeGateSummary,
   },
   {
-    q: 'Saya mau Skor Karier atau WHV-Ready full camp, bisa?',
-    a: `${intakeWaitlistSummary} Chat admin untuk masuk daftar tunggu full camp intake berikutnya, atau ambil Main 1–2/hari, private, atau online pada intake ini.`,
+    q: 'Saya mau Skor TOEFL/TOEIC atau WHV-Ready tinggal di camp, bisa?',
+    a: `${intakeWaitlistSummary} Chat admin untuk masuk daftar tunggu paket tinggal di camp kelas berikutnya, atau ambil 1–2 kelas utama per hari, private, atau online untuk kelas ini.`,
   },
 ];
 
 const schema = [
   breadcrumbSchema([
     { name: 'Beranda', path: '/' },
-    { name: 'Intake 11 Januari 2027', path: INTAKE_PATH },
+    { name: 'Kelas mulai 11 Januari 2027', path: INTAKE_PATH },
   ]),
   faqSchema(faqs),
   ...intakePrograms.map(({ program, variants }) => {
@@ -142,8 +142,8 @@ const schema = [
     return {
       '@context': 'https://schema.org',
       '@type': 'Course',
-      name: `${program.name} — Full Camp Intake 11 Januari 2027`,
-      description: `${program.description} Full camp Main 4/hari + camp pagi dan malam di Kampung Inggris, Pare, mulai ${INTAKE_START}; pendaftaran dan cek level gratis ditutup ${INTAKE_DEADLINE}.`,
+      name: `${program.name} — Kelas Mulai 11 Januari 2027`,
+      description: `${program.description} Tinggal di camp 4 kelas utama per hari + camp pagi dan malam di Kampung Inggris, Pare, mulai ${INTAKE_START}; pendaftaran dan cek level gratis ditutup ${INTAKE_DEADLINE}.`,
       provider: { '@id': `${site.url}/#organization` },
       inLanguage: 'id-ID',
       url: absoluteUrl(INTAKE_PATH),
@@ -152,11 +152,11 @@ const schema = [
         courseMode: 'onsite',
         startDate: INTAKE_START_ISO,
         location: { '@type': 'Place', name: site.name, address: fullAddress },
-        courseWorkload: '6 pertemuan/hari Senin–Kamis + exam Jumat',
+        courseWorkload: '6 pertemuan/hari Senin–Kamis + ujian Jumat',
       },
       offers: variants.map((v) => ({
         '@type': 'Offer',
-        name: `${program.name} full camp ${v.durationLabel} (Main 4/hari + camp)`,
+        name: `${program.name} tinggal di camp ${v.durationLabel} (4 kelas utama per hari + camp)`,
         price: v.price,
         priceCurrency: 'IDR',
         validThrough: INTAKE_DEADLINE_ISO,
@@ -172,22 +172,22 @@ const schema = [
 
 const waIntake = (programName: string) =>
   waLink(
-    `[EB-INTAKE-11JAN] Halo English Booster, saya ingin cek level gratis untuk ${programName} full camp intake 11 Januari 2027. Durasi yang saya minati: ... Level saya sekarang: ...`,
+    `Halo English Booster, saya ingin cek level gratis untuk ${programName}, kelas mulai 11 Januari 2027 (tinggal di camp). Durasi yang saya minati: ... Level saya sekarang: ...`,
   );
 ---
 
 <BaseLayout
-  title="Intake 11 Januari 2027 — Full Camp Foundation & Speaking Kerja di Pare"
-  description="Full camp English Booster Pare mulai Senin, 11 Januari 2027: Foundation Speaking dan Speaking for Work & Interview, 6 pertemuan/hari, minimum 8 peserta per kelas. Cek level gratis, DP 30% minimal Rp250.000, pendaftaran ditutup Jumat, 8 Januari 2027."
+  title="Kelas Mulai 11 Januari 2027 — Foundation & Speaking Kerja di Pare"
+  description="Kelas English Booster Pare mulai Senin, 11 Januari 2027: tinggal di camp + belajar 6x sehari untuk Foundation Speaking dan Speaking Kerja, minimum 8 peserta per kelas. Cek level gratis, uang muka (DP) 30% minimal Rp250.000, pendaftaran ditutup 8 Januari 2027."
   path={INTAKE_PATH}
   schema={schema}
   image="/images/hero.jpg"
-  imageAlt="Peserta English Booster Pare berlatih speaking bersama tutor untuk intake full camp 11 Januari 2027"
+  imageAlt="Peserta English Booster Pare berlatih speaking bersama tutor untuk kelas tinggal di camp 11 Januari 2027"
   headerOverlay
   keywords={[
-    'intake kampung inggris januari 2027',
+    'kelas kampung inggris januari 2027',
     'kursus bahasa inggris pare januari 2027',
-    'full camp kampung inggris',
+    'tinggal di camp kampung inggris',
     'foundation speaking pare',
     'speaking interview pare',
     'cek level bahasa inggris gratis',
@@ -197,15 +197,15 @@ const waIntake = (programName: string) =>
     <div class="container-x relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
       <div class="max-w-2xl">
         <span class="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-bold text-white/80">
-          Intake berikutnya · Kampung Inggris, Pare
+          Kelas berikutnya · Kampung Inggris, Pare
         </span>
         <h1 class="mt-6 text-[2.2rem] font-extrabold leading-[1.08] text-white sm:text-5xl">
-          Full camp mulai <span class="text-crimson-400">11 Januari 2027</span> — Foundation &amp; Speaking Kerja
+          Kelas mulai <span class="text-crimson-400">11 Januari 2027</span> — Foundation &amp; Speaking Kerja
         </h1>
         <p class="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
-          Dua kelas saja pada intake ini: <strong class="text-white">Foundation Speaking</strong> untuk yang masih di level dasar,
+          Dua pilihan kelas yang mulai 11 Januari 2027: <strong class="text-white">Foundation Speaking</strong> untuk yang masih di level dasar,
           dan <strong class="text-white">Speaking for Work &amp; Interview</strong> untuk yang sering macet menjawab interview.
-          Main class 4× sehari plus camp pagi dan malam — total 6 pertemuan/hari Senin–Kamis, exam Jumat.
+          Tinggal di camp + belajar 6x sehari Senin–Kamis (kelas utama 4x, camp pagi, camp malam), ujian mingguan tiap Jumat.
           Kelas kecil, minimum dan maksimum 8 peserta per kelas.
         </p>
 
@@ -241,7 +241,7 @@ const waIntake = (programName: string) =>
         </div>
         <ul class="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-xs font-semibold text-white/65">
           <li class="inline-flex items-center gap-2"><Icon name="check-circle" size={15} class="text-crimson-400" />Cek level gratis, tidak wajib daftar</li>
-          <li class="inline-flex items-center gap-2"><Icon name="check-circle" size={15} class="text-crimson-400" />DP 30% minimal Rp250.000</li>
+          <li class="inline-flex items-center gap-2"><Icon name="check-circle" size={15} class="text-crimson-400" />Uang muka (DP) 30% minimal Rp250.000</li>
           <li class="inline-flex items-center gap-2"><Icon name="check-circle" size={15} class="text-crimson-400" />Camp, modul &amp; sertifikat fisik termasuk</li>
         </ul>
       </div>
@@ -264,14 +264,14 @@ const waIntake = (programName: string) =>
     </div>
   </section>
 
-  <section class="container-x py-14 sm:py-16" aria-label="Pilihan kelas intake 11 Januari 2027">
+  <section class="container-x py-14 sm:py-16" aria-label="Pilihan kelas mulai 11 Januari 2027">
     <div class="grid gap-6 lg:grid-cols-2">
       {intakePrograms.map(({ program, mainTime, audience, variants }) => {
         const seat = seatFor(program.slug);
         return (
           <article class="card flex flex-col p-6 sm:p-8">
             <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-600">
-              Main class {mainTime} WIB · Senin–Kamis
+              Kelas utama {mainTime} WIB · Senin–Kamis
             </p>
             <h2 class="mt-2 text-2xl font-extrabold text-navy-900">{program.name}</h2>
             <p class="mt-3 text-sm leading-relaxed text-muted">{audience}</p>
@@ -298,7 +298,7 @@ const waIntake = (programName: string) =>
                   <tr>
                     <th class="w-[30%] px-3 py-3 sm:px-4">Durasi</th>
                     <th class="px-3 py-3 sm:px-4">Biaya program</th>
-                    <th class="w-[36%] px-3 py-3 sm:px-4">DP 30%</th>
+                    <th class="w-[36%] px-3 py-3 sm:px-4">Uang muka (DP) 30%</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
@@ -322,12 +322,12 @@ const waIntake = (programName: string) =>
               </table>
             </div>
             <p class="mt-3 text-xs leading-relaxed text-muted">
-              Harga per peserta, full camp Main 4/hari + camp. DP 30% minimal Rp250.000 atau lunas;
-              sisa paling lambat 8 Januari 2027. Kursi dan camp terkunci setelah DP terverifikasi.
+              Harga per peserta, tinggal di camp + belajar 6x sehari. Uang muka (DP) 30% minimal Rp250.000 atau lunas;
+              sisa paling lambat 8 Januari 2027. Kursi dan camp terkunci setelah uang muka terverifikasi.
             </p>
 
             <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-              <a href={`/pendaftaran?program=${program.slug}`} class="btn btn-accent flex-1">Daftar & Bayar DP</a>
+              <a href={`/pendaftaran?program=${program.slug}`} class="btn btn-accent flex-1">Daftar</a>
               <a href="#daftar" class="btn btn-outline flex-1">Cek Level Gratis</a>
               <a
                 href={waIntake(program.name)}
@@ -349,26 +349,26 @@ const waIntake = (programName: string) =>
 
     <p class="mt-6 rounded-2xl border border-line bg-cream p-5 text-sm leading-relaxed text-muted">
       Sudah termasuk camp, modul, dan sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan.
-      Paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci; paket 2 minggu merchandise
-      add-on Rp99.000. Makan peserta individu tidak termasuk, hanya rombongan atau permintaan khusus dengan biaya
+      Paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci; paket 2 minggu kaos, tote bag, dan gantungan kunci
+      tambahan Rp99.000. Makan peserta individu tidak termasuk, hanya rombongan atau permintaan khusus dengan biaya
       tertulis. Transport belum termasuk.
     </p>
   </section>
 
-  <section class="bg-cream py-14 sm:py-16" aria-label="Jadwal full camp">
+  <section class="bg-cream py-14 sm:py-16" aria-label="Jadwal tinggal di camp">
     <div class="container-x grid gap-10 lg:grid-cols-[.85fr_1.15fr]">
       <div>
         <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-600">Jadwal</p>
-        <h2 class="mt-2 text-2xl font-extrabold text-navy-900 sm:text-3xl">Sehari di full camp</h2>
+        <h2 class="mt-2 text-2xl font-extrabold text-navy-900 sm:text-3xl">Sehari belajar di camp</h2>
         <p class="mt-3 text-sm leading-relaxed text-muted">
           Kelas camp pagi dan malam digabung untuk kedua kelas, dengan drill dibedakan per level.
-          Main class dipisah supaya materi Foundation dan Speaking Kerja tidak tercampur.
-          Jumat pagi exam mingguan bergantian per kelas.
+          Kelas utama dipisah supaya materi Foundation dan Speaking Kerja tidak tercampur.
+          Jumat pagi ujian mingguan bergantian per kelas.
         </p>
         <ol class="mt-6 space-y-4 text-sm leading-relaxed text-muted">
           <li><strong class="text-navy-900">1. Cek level gratis</strong> — isi formulir atau chat WhatsApp sebelum 8 Januari 2027.</li>
-          <li><strong class="text-navy-900">2. Konfirmasi tertulis</strong> — admin memastikan kelas, durasi, biaya, dan DP sebelum kamu membayar.</li>
-          <li><strong class="text-navy-900">3. DP 30%</strong> — minimal Rp250.000; kursi dan camp terkunci setelah DP terverifikasi.</li>
+          <li><strong class="text-navy-900">2. Konfirmasi tertulis</strong> — admin memastikan kelas, durasi, biaya, dan uang muka sebelum kamu membayar.</li>
+          <li><strong class="text-navy-900">3. Uang muka (DP) 30%</strong> — minimal Rp250.000; kursi dan camp terkunci setelah uang muka terverifikasi.</li>
           <li><strong class="text-navy-900">4. Lunasi sisa</strong> — paling lambat 8 Januari 2027, lalu kelas mulai 11 Januari 2027.</li>
         </ol>
         <p class="mt-6 text-xs leading-relaxed text-muted">{intakeGateSummary}</p>
@@ -400,9 +400,9 @@ const waIntake = (programName: string) =>
         <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-crimson-600">Mulai dari cek level</p>
         <h2 class="mt-2 text-2xl font-extrabold text-navy-900 sm:text-3xl">Belum yakin masuk kelas mana?</h2>
         <p class="mt-3 text-sm leading-relaxed text-muted">
-          Isi formulir ini untuk cek level gratis intake 11 Januari 2027. Admin menghubungi lewat WhatsApp
+          Isi formulir ini untuk cek level gratis kelas mulai 11 Januari 2027. Admin menghubungi lewat WhatsApp
           {site.phoneDisplay} pada jam layanan 08.00–20.00 WIB, memetakan levelmu, dan mengonfirmasi kelas yang
-          sesuai. Mengirim formulir belum memesan kursi; kursi terkunci setelah DP terverifikasi.
+          sesuai. Mengirim formulir belum memesan kursi; kursi terkunci setelah uang muka terverifikasi.
         </p>
         <div class="mt-6 rounded-2xl border border-line bg-cream p-5 text-sm leading-relaxed text-muted">
           <p><strong class="text-navy-900">Skor Karier / WHV-Ready?</strong> {intakeWaitlistSummary}</p>
@@ -413,7 +413,7 @@ const waIntake = (programName: string) =>
           </p>
         </div>
         <p class="mt-4 text-xs leading-relaxed text-muted">
-          Ketentuan DP, refund, dan reschedule mengikuti
+          Ketentuan uang muka, pengembalian uang, dan pindah jadwal mengikuti
           <a class="font-bold text-navy-900 underline" href="/syarat-ketentuan">Syarat &amp; Ketentuan</a> yang berlaku.
           Tidak ada janji diterima kerja, lolos seleksi, atau skor tertentu.
         </p>
@@ -426,7 +426,7 @@ const waIntake = (programName: string) =>
     </div>
   </section>
 
-  <section class="container-x pb-16 sm:pb-20" aria-label="Pertanyaan umum intake">
+  <section class="container-x pb-16 sm:pb-20" aria-label="Pertanyaan umum kelas">
     <h2 class="text-2xl font-extrabold text-navy-900 sm:text-3xl">Yang sering ditanyakan</h2>
     <div class="mt-6">
       <FAQ items={faqs} />
@@ -447,7 +447,7 @@ const waIntake = (programName: string) =>
       const tick = () => {
         const diff = target - Date.now();
         if (!Number.isFinite(target) || diff <= 0) {
-          value.textContent = 'Pendaftaran intake ini sudah ditutup — chat admin untuk intake berikutnya.';
+          value.textContent = 'Pendaftaran kelas ini sudah ditutup — chat admin untuk kelas berikutnya.';
           return;
         }
         const totalMinutes = Math.floor(diff / 60000);

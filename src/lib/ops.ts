@@ -543,7 +543,26 @@ async function seedCatalogIfEmpty(db: OpsDb) {
  * 4) promosikan admin existing paling awal jadi owner bila belum ada owner,
  * 5) seed settings (INSERT OR IGNORE) dan katalog (hanya bila kosong).
  */
+let ensuredAt = 0;
+let ensuring: Promise<void> | null = null;
+
 export async function ensureOps(db: OpsDb): Promise<void> {
+  // Cache per isolate: migrasi idempoten tetap jalan di request pertama dan
+  // berkala, tanpa membebani setiap request admin.
+  if (Date.now() - ensuredAt < 10 * 60 * 1000) return;
+  if (!ensuring) {
+    ensuring = ensureOpsInner(db)
+      .then(() => {
+        ensuredAt = Date.now();
+      })
+      .finally(() => {
+        ensuring = null;
+      });
+  }
+  return ensuring;
+}
+
+async function ensureOpsInner(db: OpsDb): Promise<void> {
   for (const [backup, source] of BACKUPS) {
     try {
       await db.prepare(`CREATE TABLE IF NOT EXISTS ${backup} AS SELECT * FROM ${source}`).run();

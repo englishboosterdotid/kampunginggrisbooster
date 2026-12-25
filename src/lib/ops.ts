@@ -940,7 +940,21 @@ export async function ensureOps(db: OpsDb): Promise<void> {
   return ensuring;
 }
 
+const OPS_SCHEMA_VERSION = '20261225-2';
+
 async function ensureOpsInner(db: OpsDb): Promise<void> {
+  // Fast-path: Pages Functions sering memakai isolate baru, jadi cache
+  // in-memory saja tidak cukup. Bila marker versi skema sudah ada, lewati
+  // seluruh DDL/backup/PRAGMA/seed yang mahal di setiap request admin.
+  try {
+    const marker = await db
+      .prepare(`SELECT value FROM settings WHERE key = 'ops_schema_version' LIMIT 1`)
+      .first<{ value: string }>();
+    if (marker?.value === OPS_SCHEMA_VERSION) return;
+  } catch {
+    /* Tabel settings belum ada (instalasi kosong) — lanjut migrasi penuh. */
+  }
+
   for (const [backup, source] of BACKUPS) {
     try {
       await db.prepare(`CREATE TABLE IF NOT EXISTS ${backup} AS SELECT * FROM ${source}`).run();
@@ -1006,6 +1020,14 @@ async function ensureOpsInner(db: OpsDb): Promise<void> {
     // menjatuhkan seluruh API operasional (termasuk menu Dokumen).
     console.error('catalog description cleanup failed', err);
   }
+
+  await db
+    .prepare(
+      `INSERT INTO settings (key, value) VALUES ('ops_schema_version', ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+    )
+    .bind(OPS_SCHEMA_VERSION)
+    .run();
 }
 
 /* ------------------------------------------------------------------ */

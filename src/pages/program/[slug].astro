@@ -103,9 +103,20 @@ const schema = [
           </p>
 
           <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            {program.slug !== 'rombongan-sekolah-institusi' ? (
+              <a href={`/pendaftaran?program=${program.slug}`} class="btn btn-accent">
+                Daftar & Bayar Online
+                <Icon name="arrow-right" size={18} />
+              </a>
+            ) : (
+              <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]">
+                <Icon name="whatsapp" size={18} />
+                Minta Proposal Rombongan
+              </a>
+            )}
             <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]">
               <Icon name="whatsapp" size={18} />
-              Tanya Jadwal & Biaya
+              Tanya Admin
             </a>
             <a href="/cek-level" class="btn btn-ghost">
               Cek Level
@@ -296,7 +307,13 @@ const schema = [
             </p>
           )}
 
-          <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn mt-6 w-full bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]">
+          {program.slug !== 'rombongan-sekolah-institusi' && (
+            <a href={`/pendaftaran?program=${program.slug}`} class="btn btn-accent mt-6 w-full">
+              Daftar & Bayar Online
+              <Icon name="arrow-right" size={17} />
+            </a>
+          )}
+          <a href={waLink(waMessage)} target="_blank" rel="noopener" class="btn mt-2.5 w-full bg-[#25D366] text-[#07351a] hover:bg-[#1eb85a]">
             <Icon name="whatsapp" size={17} />
             Tanya Admin
           </a>

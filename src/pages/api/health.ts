@@ -3,6 +3,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { alertFailure } from '../../lib/alert';
 import { getDb } from '../../lib/db';
+import { resolveMidtrans } from '../../lib/integrations';
 
 /**
  * `/api/health` — one endpoint an uptime monitor can poll.
@@ -75,9 +76,17 @@ export const GET: APIRoute = async ({ locals }) => {
       });
     }
 
+    const midtrans = await resolveMidtrans(locals).catch(() => null);
     return json({
       ok: true,
       db: 'ok',
+      payments: {
+        midtrans_configured: Boolean(midtrans?.configured),
+        midtrans_environment: midtrans?.isProduction ? 'production' : 'sandbox',
+        server_key_present: Boolean(midtrans?.serverKeyPresent),
+        client_key_present: Boolean(midtrans?.clientKeyPresent),
+        placeholder: Boolean(midtrans?.placeholder),
+      },
       published,
       minimum,
       latency_ms: Date.now() - started,

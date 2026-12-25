@@ -1,0 +1,459 @@
+---
+import Icon from './Icon.astro';
+import { checkoutVariants, programs } from '../data/programs';
+import { DP_MINIMUM, DP_PERCENT, INTAKE_START_ISO, dpAmount } from '../data/policy';
+
+interface Props {
+  midtransConfigured?: boolean;
+  initialProgram?: string;
+  initialVariant?: string;
+}
+
+const {
+  midtransConfigured = false,
+  initialProgram = '',
+  initialVariant = '',
+} = Astro.props;
+
+const programOptions = programs
+  .filter((program) => checkoutVariants.some((item) => item.program.slug === program.slug))
+  .map((program) => ({ slug: program.slug, name: program.name }));
+
+const variantData = checkoutVariants.map(({ program, variant }) => ({
+  id: variant.id,
+  programSlug: program.slug,
+  programName: program.name,
+  label: variant.label,
+  mode: variant.mode,
+  format: variant.format,
+  price: variant.price,
+  dp: variant.mode === 'Offline' ? dpAmount(variant.price, DP_PERCENT) : variant.price,
+  camp: Boolean(variant.camp),
+  mainPerDay: variant.mainPerDay ?? null,
+  duration: variant.duration ?? '',
+}));
+
+const first = variantData[0];
+---
+
+<form id="registration-form" class="card p-5 sm:p-7" novalidate>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 class="text-xl font-extrabold text-navy-900">Form pendaftaran</h2>
+      <p class="mt-1 text-sm leading-relaxed text-muted">
+        Isi data, pilih paket, lalu lanjut ke pembayaran. Invoice otomatis masuk admin.
+      </p>
+    </div>
+    <span class:list={[
+      'rounded-full px-3 py-1 text-xs font-bold',
+      midtransConfigured ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800',
+    ]}>
+      {midtransConfigured ? 'Midtrans aktif' : 'Transfer manual tersedia'}
+    </span>
+  </div>
+
+  {!midtransConfigured && (
+    <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
+      Midtrans belum aktif karena Server Key/Client Key belum tersimpan di Pengaturan admin.
+      Pendaftaran tetap membuat invoice; pembayaran dilakukan lewat transfer manual dan unggah bukti.
+    </p>
+  )}
+
+  <fieldset class="mt-6">
+    <legend class="text-sm font-extrabold text-navy-900">1. Data peserta</legend>
+    <div class="mt-3 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="label" for="reg-name">Nama lengkap</label>
+        <input id="reg-name" name="name" class="input" autocomplete="name" required placeholder="Nama sesuai identitas" />
+        <p class="field-error hidden" data-error="name"></p>
+      </div>
+      <div>
+        <label class="label" for="reg-phone">WhatsApp aktif</label>
+        <input id="reg-phone" name="phone" class="input" type="tel" autocomplete="tel" required placeholder="08xxxxxxxxxx" />
+        <p class="field-error hidden" data-error="phone"></p>
+      </div>
+      <div>
+        <label class="label" for="reg-email">Email <span class="font-medium text-muted">(opsional)</span></label>
+        <input id="reg-email" name="email" class="input" type="email" autocomplete="email" placeholder="nama@email.com" />
+        <p class="field-error hidden" data-error="email"></p>
+      </div>
+      <div>
+        <label class="label" for="reg-domicile">Domisili</label>
+        <input id="reg-domicile" name="domicile" class="input" autocomplete="address-level2" placeholder="Kota/kabupaten" />
+      </div>
+      <div>
+        <label class="label" for="reg-level">Level bahasa Inggris sekarang</label>
+        <select id="reg-level" name="level" class="input">
+          <option value="">Belum tahu / belum cek level</option>
+          <option>Pemula</option>
+          <option>Dasar</option>
+          <option>Menengah</option>
+          <option>Lanjutan</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="reg-target">Target utama</label>
+        <input id="reg-target" name="target" class="input" placeholder="Contoh: interview kerja, WHV, skor TOEIC" />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="mt-7 border-t border-line pt-6">
+    <legend class="text-sm font-extrabold text-navy-900">2. Program dan paket</legend>
+    <div class="mt-3 grid gap-4 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label class="label" for="reg-program">Program</label>
+        <select id="reg-program" class="input" required>
+          {programOptions.map((program) => (
+            <option value={program.slug} selected={program.slug === initialProgram}>{program.name}</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label class="label" for="reg-mode">Mode</label>
+        <select id="reg-mode" class="input"></select>
+      </div>
+      <div>
+        <label class="label" for="reg-format">Format</label>
+        <select id="reg-format" class="input"></select>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="label" for="reg-variant">Durasi, intensitas, dan camp</label>
+        <select id="reg-variant" name="variant" class="input" required></select>
+        <p class="field-error hidden" data-error="variant"></p>
+        <p class="mt-2 text-xs leading-relaxed text-muted">
+          Offline: Main 1–5 pertemuan/hari Senin–Kamis, Jumat exam. Paket camp termasuk kelas camp pagi dan malam.
+          Full camp Skor Karier/WHV-Ready intake pertama masuk daftar tunggu.
+        </p>
+      </div>
+      <div>
+        <label class="label" for="reg-start">Rencana mulai</label>
+        <input id="reg-start" name="startDate" class="input" type="date" value={INTAKE_START_ISO} />
+        <p class="field-error hidden" data-error="startDate"></p>
+      </div>
+      <div>
+        <label class="label" for="reg-notes">Catatan <span class="font-medium text-muted">(opsional)</span></label>
+        <input id="reg-notes" name="notes" class="input" placeholder="Jadwal, kebutuhan khusus, atau pertanyaan" />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="mt-7 border-t border-line pt-6">
+    <legend class="text-sm font-extrabold text-navy-900">3. Pembayaran</legend>
+
+    <div id="reg-plan-wrap" class="mt-3 grid gap-3 sm:grid-cols-2">
+      <label class="cursor-pointer rounded-xl border border-line p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+        <span class="flex items-start gap-3">
+          <input type="radio" name="paymentPlan" value="dp" class="mt-1" checked />
+          <span>
+            <span class="block font-bold text-navy-900">DP {DP_PERCENT}%</span>
+            <span class="mt-1 block text-sm text-muted">
+              Minimal Rp{DP_MINIMUM.toLocaleString('id-ID')}. Kursi/camp terkunci setelah pembayaran terverifikasi.
+            </span>
+            <span id="reg-dp-amount" class="mt-2 block font-extrabold text-brand-700"></span>
+          </span>
+        </span>
+      </label>
+      <label class="cursor-pointer rounded-xl border border-line p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+        <span class="flex items-start gap-3">
+          <input type="radio" name="paymentPlan" value="full" class="mt-1" />
+          <span>
+            <span class="block font-bold text-navy-900">Bayar lunas</span>
+            <span class="mt-1 block text-sm text-muted">Satu kali pembayaran, tanpa sisa tagihan.</span>
+            <span id="reg-full-amount" class="mt-2 block font-extrabold text-brand-700"></span>
+          </span>
+        </span>
+      </label>
+    </div>
+    <p id="reg-online-note" class="mt-3 hidden rounded-xl bg-slate-50 px-4 py-3 text-sm text-muted">
+      Paket online dibayar lunas. DP hanya untuk program offline.
+    </p>
+    <p class="field-error hidden" data-error="paymentPlan"></p>
+
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <label class:list={[
+        'rounded-xl border border-line p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50',
+        midtransConfigured ? 'cursor-pointer' : 'cursor-not-allowed opacity-60',
+      ]}>
+        <span class="flex items-start gap-3">
+          <input
+            type="radio"
+            name="paymentMethod"
+            value="midtrans"
+            class="mt-1"
+            checked={midtransConfigured}
+            disabled={!midtransConfigured}
+          />
+          <span>
+            <span class="block font-bold text-navy-900">Midtrans</span>
+            <span class="mt-1 block text-sm text-muted">QRIS, virtual account, e-wallet, dan metode lain di halaman Snap.</span>
+          </span>
+        </span>
+      </label>
+      <label class="cursor-pointer rounded-xl border border-line p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+        <span class="flex items-start gap-3">
+          <input type="radio" name="paymentMethod" value="manual" class="mt-1" checked={!midtransConfigured} />
+          <span>
+            <span class="block font-bold text-navy-900">Transfer langsung</span>
+            <span class="mt-1 block text-sm text-muted">Invoice dibuat dulu, lalu unggah bukti transfer untuk diverifikasi finance.</span>
+          </span>
+        </span>
+      </label>
+    </div>
+
+    <dl class="mt-5 space-y-2 rounded-xl bg-navy-900 p-4 text-sm text-white">
+      <div class="flex justify-between gap-4">
+        <dt class="text-white/65">Paket dipilih</dt>
+        <dd id="reg-summary-package" class="max-w-[65%] text-right font-semibold">{first?.label}</dd>
+      </div>
+      <div class="flex justify-between gap-4">
+        <dt class="text-white/65">Harga per peserta</dt>
+        <dd id="reg-summary-total" class="font-bold"></dd>
+      </div>
+      <div class="flex justify-between gap-4 border-t border-white/15 pt-2">
+        <dt class="text-white/65">Bayar sekarang</dt>
+        <dd id="reg-summary-due" class="text-lg font-extrabold"></dd>
+      </div>
+      <div id="reg-summary-remaining-row" class="flex justify-between gap-4">
+        <dt class="text-white/65">Sisa setelah DP</dt>
+        <dd id="reg-summary-remaining" class="font-semibold"></dd>
+      </div>
+    </dl>
+  </fieldset>
+
+  <label class="mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-line p-4 text-sm leading-relaxed text-slate-700">
+    <input id="reg-consent" name="consent" type="checkbox" class="mt-1 h-4 w-4 shrink-0" required />
+    <span>
+      Saya menyetujui
+      <a href="/syarat-ketentuan" target="_blank" rel="noopener" class="font-bold text-brand-700 underline underline-offset-2">
+        Syarat &amp; Ketentuan, kebijakan DP, refund, dan reschedule
+      </a>
+      English Booster.
+    </span>
+  </label>
+  <p class="field-error hidden" data-error="consent"></p>
+
+  <div class="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+    <label>Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <p id="reg-error" class="mt-4 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert"></p>
+  <p id="reg-success" class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800" role="status"></p>
+
+  <button id="reg-submit" type="submit" class="btn btn-primary mt-5 w-full text-base">
+    <Icon name="arrow-right" size={18} />
+    <span id="reg-submit-text">Buat invoice &amp; lanjut pembayaran</span>
+  </button>
+  <p class="mt-3 text-center text-xs leading-relaxed text-muted">
+    Data masuk sebagai lead, peserta menunggu pembayaran, dan invoice di admin.
+    Kursi/camp terkunci setelah DP atau pembayaran lunas terverifikasi.
+  </p>
+</form>
+
+<style>
+  .field-error {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #b91c1c;
+  }
+</style>
+
+<script define:vars={{ variantData, initialProgram, initialVariant, midtransConfigured }}>
+  const form = document.getElementById('registration-form');
+  if (form) {
+    const startedAt = Date.now();
+    const programEl = document.getElementById('reg-program');
+    const modeEl = document.getElementById('reg-mode');
+    const formatEl = document.getElementById('reg-format');
+    const variantEl = document.getElementById('reg-variant');
+    const startEl = document.getElementById('reg-start');
+    const errorEl = document.getElementById('reg-error');
+    const successEl = document.getElementById('reg-success');
+    const submitEl = document.getElementById('reg-submit');
+    const submitText = document.getElementById('reg-submit-text');
+    const rupiah = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    const unique = (items) => [...new Set(items)];
+
+    const initial = variantData.find((v) => v.id === initialVariant);
+    if (initial) programEl.value = initial.programSlug;
+    else if (initialProgram) programEl.value = initialProgram;
+
+    function currentVariant() {
+      return variantData.find((v) => v.id === variantEl.value) || variantData[0];
+    }
+
+    function fillSelect(el, values, selected) {
+      el.innerHTML = '';
+      values.forEach((value) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        el.appendChild(option);
+      });
+      if (values.includes(selected)) el.value = selected;
+    }
+
+    function refreshModes(preferredMode, preferredFormat, preferredVariant) {
+      const byProgram = variantData.filter((v) => v.programSlug === programEl.value);
+      fillSelect(modeEl, unique(byProgram.map((v) => v.mode)), preferredMode);
+      const byMode = byProgram.filter((v) => v.mode === modeEl.value);
+      fillSelect(formatEl, unique(byMode.map((v) => v.format)), preferredFormat);
+      refreshVariants(preferredVariant);
+    }
+
+    function refreshVariants(preferredVariant) {
+      const options = variantData.filter(
+        (v) =>
+          v.programSlug === programEl.value &&
+          v.mode === modeEl.value &&
+          v.format === formatEl.value,
+      );
+      variantEl.innerHTML = '';
+      options.forEach((variant) => {
+        const option = document.createElement('option');
+        option.value = variant.id;
+        option.textContent = `${variant.label} — ${rupiah(variant.price)}/peserta`;
+        variantEl.appendChild(option);
+      });
+      if (options.some((v) => v.id === preferredVariant)) variantEl.value = preferredVariant;
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const variant = currentVariant();
+      if (!variant) return;
+      const offline = variant.mode === 'Offline';
+      document.getElementById('reg-plan-wrap').classList.toggle('hidden', !offline);
+      document.getElementById('reg-online-note').classList.toggle('hidden', offline);
+      if (!offline) {
+        form.querySelector('input[name="paymentPlan"][value="full"]').checked = true;
+      }
+      if (offline && !startEl.value) startEl.value = '2027-01-11';
+
+      const plan = form.querySelector('input[name="paymentPlan"]:checked')?.value || 'full';
+      const due = offline && plan === 'dp' ? variant.dp : variant.price;
+      document.getElementById('reg-dp-amount').textContent = rupiah(variant.dp);
+      document.getElementById('reg-full-amount').textContent = rupiah(variant.price);
+      document.getElementById('reg-summary-package').textContent =
+        `${variant.programName} — ${variant.label}`;
+      document.getElementById('reg-summary-total').textContent = rupiah(variant.price);
+      document.getElementById('reg-summary-due').textContent = rupiah(due);
+      document.getElementById('reg-summary-remaining').textContent = rupiah(variant.price - due);
+      document
+        .getElementById('reg-summary-remaining-row')
+        .classList.toggle('hidden', !(offline && plan === 'dp'));
+
+      const method = form.querySelector('input[name="paymentMethod"]:checked')?.value;
+      submitText.textContent =
+        method === 'midtrans'
+          ? 'Buat invoice & bayar via Midtrans'
+          : 'Buat invoice & transfer manual';
+    }
+
+    programEl.addEventListener('change', () => refreshModes());
+    modeEl.addEventListener('change', () => refreshModes(modeEl.value));
+    formatEl.addEventListener('change', () => refreshVariants());
+    variantEl.addEventListener('change', updateSummary);
+    form.querySelectorAll('input[name="paymentPlan"], input[name="paymentMethod"]').forEach((el) => {
+      el.addEventListener('change', updateSummary);
+    });
+
+    refreshModes(initial?.mode, initial?.format, initial?.id);
+
+    function showFieldErrors(fields) {
+      form.querySelectorAll('[data-error]').forEach((el) => {
+        const message = fields?.[el.dataset.error];
+        el.textContent = message || '';
+        el.classList.toggle('hidden', !message);
+      });
+    }
+
+    function tracking() {
+      const params = new URLSearchParams(window.location.search);
+      const stored = {};
+      try {
+        Object.assign(stored, JSON.parse(sessionStorage.getItem('eb_utm') || '{}'));
+      } catch {}
+      const result = {};
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((key) => {
+        result[key] = params.get(key) || stored[key] || '';
+      });
+      result.landing_path = window.location.pathname;
+      result.referrer = document.referrer || '';
+      return result;
+    }
+
+    function idempotencyKey() {
+      let key = sessionStorage.getItem('eb_registration_key');
+      if (!key) {
+        key = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+        sessionStorage.setItem('eb_registration_key', key);
+      }
+      return key;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      showFieldErrors({});
+      errorEl.classList.add('hidden');
+      successEl.classList.add('hidden');
+
+      if (!document.getElementById('reg-consent').checked) {
+        showFieldErrors({ consent: 'Centang persetujuan Syarat & Ketentuan dulu.' });
+        document.getElementById('reg-consent').focus();
+        return;
+      }
+      if (!form.reportValidity()) return;
+
+      submitEl.disabled = true;
+      submitText.textContent = 'Membuat invoice…';
+      const data = new FormData(form);
+      const payload = {
+        name: data.get('name'),
+        phone: data.get('phone'),
+        email: data.get('email'),
+        domicile: data.get('domicile'),
+        level: data.get('level'),
+        target: data.get('target'),
+        notes: data.get('notes'),
+        variant: variantEl.value,
+        startDate: startEl.value,
+        paymentPlan: data.get('paymentPlan') || 'full',
+        paymentMethod: data.get('paymentMethod') || (midtransConfigured ? 'midtrans' : 'manual'),
+        consent: true,
+        website: data.get('website') || '',
+        elapsed: Date.now() - startedAt,
+        source: 'pendaftaran-online',
+        idempotencyKey: idempotencyKey(),
+        ...tracking(),
+      };
+
+      try {
+        const response = await fetch('/api/registration', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) {
+          showFieldErrors(result.fields || {});
+          throw new Error(result.error || 'Pendaftaran gagal diproses.');
+        }
+        sessionStorage.removeItem('eb_registration_key');
+        successEl.textContent = result.warning
+          ? `Invoice ${result.invoiceNo} dibuat. ${result.warning}`
+          : `Invoice ${result.invoiceNo} dibuat. Mengalihkan ke pembayaran…`;
+        successEl.classList.remove('hidden');
+        window.setTimeout(() => {
+          window.location.href = result.redirectUrl || result.paymentUrl;
+        }, result.warning ? 900 : 350);
+      } catch (error) {
+        errorEl.textContent = error instanceof Error ? error.message : 'Pendaftaran gagal diproses.';
+        errorEl.classList.remove('hidden');
+        submitEl.disabled = false;
+        updateSummary();
+      }
+    });
+  }
+</script>

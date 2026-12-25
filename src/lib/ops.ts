@@ -640,6 +640,7 @@ const ADD_COLUMNS: Record<string, Array<[string, string]>> = {
     ['payment_plan', `TEXT DEFAULT 'lunas'`],
     ['dp_amount', 'INTEGER DEFAULT 0'],
     ['start_date', 'TEXT'],
+    ['registration_key', 'TEXT'],
   ],
   ops_participants: [['group_name', 'TEXT']],
   ops_schedule: [['group_name', 'TEXT']],
@@ -940,7 +941,7 @@ export async function ensureOps(db: OpsDb): Promise<void> {
   return ensuring;
 }
 
-const OPS_SCHEMA_VERSION = '20261225-2';
+const OPS_SCHEMA_VERSION = '20261225-3-registration';
 
 async function ensureOpsInner(db: OpsDb): Promise<void> {
   // Fast-path: Pages Functions sering memakai isolate baru, jadi cache
@@ -979,6 +980,15 @@ async function ensureOpsInner(db: OpsDb): Promise<void> {
       }
     }
   }
+
+  await db
+    .prepare(
+      `CREATE UNIQUE INDEX IF NOT EXISTS idx_ops_invoices_registration_key
+         ON ops_invoices(registration_key)
+         WHERE registration_key IS NOT NULL AND registration_key <> ''`,
+    )
+    .run()
+    .catch(() => {});
 
   await db.batch([
     // Admin existing paling awal menjadi owner — hanya bila belum ada owner.
@@ -1708,6 +1718,35 @@ export async function recomputeInvoice(
     )
     .bind(paid, remaining, status, id)
     .run();
+
+  // DP terverifikasi/lunas mengaktifkan peserta yang dibuat dari form publik.
+  const dpTarget = Math.max(0, Number(inv.dp_amount ?? 0));
+  const paymentConfirmed =
+    paid > 0 &&
+    (remaining === 0 ||
+      (String(inv.payment_plan ?? '').toLowerCase() === 'dp' && dpTarget > 0 && paid >= dpTarget));
+  if (paymentConfirmed && inv.participant_id) {
+    await db
+      .prepare(
+        `UPDATE ops_participants SET status = 'active', updated_at = datetime('now')
+          WHERE id = ? AND status = 'waiting'`,
+      )
+      .bind(inv.participant_id)
+      .run()
+      .catch(() => {});
+    const participant = await db
+      .prepare(`SELECT lead_id FROM ops_participants WHERE id = ? LIMIT 1`)
+      .bind(inv.participant_id)
+      .first<{ lead_id: number | null }>()
+      .catch(() => null);
+    if (participant?.lead_id) {
+      await db
+        .prepare(`UPDATE leads SET status = 'terdaftar', updated_at = datetime('now') WHERE id = ?`)
+        .bind(participant.lead_id)
+        .run()
+        .catch(() => {});
+    }
+  }
 
   const fresh = await db.prepare(`SELECT * FROM ops_invoices WHERE id = ? LIMIT 1`).bind(id).first<Record<string, unknown>>();
   return fresh ? hydrateRow('invoices', ENTITIES.invoices, fresh) : null;

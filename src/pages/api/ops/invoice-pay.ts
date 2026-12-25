@@ -1,8 +1,9 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { getDb, getSettings, updatePaymentSnap } from '../../../lib/db';
-import { createSnapTransaction, makeOrderId, midtransConfig } from '../../../lib/midtrans';
+import { getDb, getSettings } from '../../../lib/db';
+import { createInvoiceSnap } from '../../../lib/invoice-payment';
+import { canonicalOrigin, resolveMidtransFromSettings } from '../../../lib/integrations';
 // Backend ops dibangun paralel; kontrak nama fungsi ini yang disepakati.
 import { audit, assertCsrf, ensureOps, OpsError, requireUser } from '../../../lib/ops';
 
@@ -42,22 +43,6 @@ type InvoiceRow = {
 
 const CANCELLED = new Set(['batal', 'dibatalkan', 'cancelled', 'canceled', 'void', 'refund', 'draft']);
 const PAID = new Set(['lunas', 'paid', 'settled']);
-
-/**
- * Migrasi aditif saja: tambah kolom invoice_id ke payments bila belum ada.
- * Data existing tidak diubah; backup D1 wajib sebelum migrasi produksi.
- */
-async function ensurePaymentsInvoiceColumn(db: D1Database): Promise<boolean> {
-  const { results } = await db.prepare(`PRAGMA table_info(payments)`).all<{ name: string }>();
-  if ((results ?? []).some((c: { name: string }) => c.name === 'invoice_id')) return true;
-  try {
-    await db.prepare(`ALTER TABLE payments ADD COLUMN invoice_id INTEGER`).run();
-    return true;
-  } catch (err) {
-    console.error('payments.invoice_id migration failed', err);
-    return false;
-  }
-}
 
 export const POST: APIRoute = async ({ request, locals, url }) => {
   let user;
@@ -120,90 +105,12 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
     }
 
     const settings = await getSettings(db);
-    const config = midtransConfig({
-      midtrans_server_key: settings.midtrans_server_key,
-      midtrans_client_key: settings.midtrans_client_key,
-      midtrans_is_production: settings.midtrans_is_production,
-    });
-    if (!config.configured) {
-      return json(
-        { error: 'Pembayaran online belum aktif. Hubungi admin via WhatsApp.', code: 'not_configured' },
-        503,
-      );
-    }
-
-    // Rencana DP: tagih DP dulu sampai terverifikasi, setelah itu sisa.
-    const plan = String(inv.payment_plan ?? 'lunas').toLowerCase() === 'dp' ? 'dp' : 'lunas';
-    const dpTarget = Math.max(0, Math.round(inv.dp_amount || 0));
-    const paidSoFar = Math.max(0, Math.round(inv.paid_amount || 0));
-    const amountDueNow =
-      plan === 'dp' && dpTarget > paidSoFar
-        ? Math.min(remaining, dpTarget - paidSoFar)
-        : remaining;
-    const isDpCharge = plan === 'dp' && dpTarget > paidSoFar;
-
-    const orderId = makeOrderId(/sail/i.test(inv.brand ?? '') ? 'SAIL' : 'EB');
-    const hasInvoiceColumn = await ensurePaymentsInvoiceColumn(db);
-    const kind = isDpCharge || amountDueNow < Math.round(inv.total) ? 'dp' : 'full';
-
-    // Baris payments dulu, baru Snap: webhook selalu menemukan order-nya.
-    if (hasInvoiceColumn) {
-      await db
-        .prepare(
-          `INSERT INTO payments
-             (order_id, invoice_id, program_slug, customer_name, customer_email, customer_phone,
-              gross_amount, total_amount, remaining_amount, due_date, kind)
-           VALUES (?, ?, 'invoice', ?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-        .bind(
-          orderId, inv.id, inv.customer_name, inv.customer_email, inv.customer_phone,
-          amountDueNow, Math.round(inv.total), Math.max(remaining - amountDueNow, 0),
-          inv.due_date, kind,
-        )
-        .run();
-    } else {
-      await db
-        .prepare(
-          `INSERT INTO payments
-             (order_id, program_slug, customer_name, customer_email, customer_phone, gross_amount, kind)
-           VALUES (?, 'invoice', ?, ?, ?, ?, ?)`,
-        )
-        .bind(orderId, inv.customer_name, inv.customer_email, inv.customer_phone, amountDueNow, kind)
-        .run();
-    }
-
-    const result = await createSnapTransaction(config, {
-      orderId,
-      grossAmount: amountDueNow,
-      items: [
-        {
-          id: `invoice-${inv.invoice_no}`.slice(0, 50),
-          name: `${isDpCharge ? 'DP' : 'Pembayaran'} invoice ${inv.invoice_no}`.slice(0, 50),
-          price: amountDueNow,
-          quantity: 1,
-        },
-      ],
-      customer: {
-        name: inv.customer_name,
-        email: inv.customer_email || undefined,
-        phone: inv.customer_phone || undefined,
-      },
-      finishUrl: `${url.origin}/bayar/${encodeURIComponent(inv.public_code)}`,
-      notificationUrl: `${url.origin}/api/payments/notification`,
-      expiryMinutes: 60 * 24,
-    });
-
+    const config = resolveMidtransFromSettings(locals, settings);
+    const result = await createInvoiceSnap(db, inv, canonicalOrigin(locals, url.origin), config);
     if (!result.ok) {
-      await db
-        .prepare(`UPDATE payments SET status = 'failed', updated_at = datetime('now') WHERE order_id = ?`)
-        .bind(orderId)
-        .run()
-        .catch(() => {});
-      console.error('invoice-pay snap create failed', result.error);
-      return json({ error: result.error, code: 'snap_failed' }, 502);
+      return json({ error: result.error, code: result.code }, result.status);
     }
-
-    await updatePaymentSnap(db, orderId, result.token, result.redirectUrl);
+    const { orderId, amount: amountDueNow } = result;
     await audit(db, user, 'invoice.midtrans.create', 'invoices', inv.id, {
       order_id: orderId,
       invoice_no: inv.invoice_no,

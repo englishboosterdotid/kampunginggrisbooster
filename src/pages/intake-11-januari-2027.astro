@@ -107,7 +107,7 @@ const seatFor = (slug: string) =>
 const faqs = [
   {
     q: 'Cek levelnya benar gratis? Wajib daftar setelahnya?',
-    a: 'Cek level untuk intake ini gratis dan tidak wajib daftar. Admin memetakan levelmu lewat WhatsApp, lalu menyarankan Foundation Speaking atau Speaking for Work & Interview yang sesuai. Kamu baru membayar setelah program, biaya, dan ketentuan DP dikonfirmasi tertulis.',
+    a: 'Cek level untuk intake ini gratis dan tidak wajib daftar. Admin memetakan levelmu lewat WhatsApp, lalu menyarankan Foundation Speaking atau Speaking for Work & Interview yang sesuai. Setelah memilih paket, formulir pendaftaran membuat invoice untuk DP atau pembayaran lunas.',
   },
   {
     q: 'Kapan kelas mulai dan kapan pendaftaran ditutup?',
@@ -327,7 +327,8 @@ const waIntake = (programName: string) =>
             </p>
 
             <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-              <a href="#daftar" class="btn btn-accent flex-1">Cek Level Gratis</a>
+              <a href={`/pendaftaran?program=${program.slug}`} class="btn btn-accent flex-1">Daftar & Bayar DP</a>
+              <a href="#daftar" class="btn btn-outline flex-1">Cek Level Gratis</a>
               <a
                 href={waIntake(program.name)}
                 target="_blank"

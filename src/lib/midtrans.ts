@@ -21,6 +21,9 @@ export type MidtransEnv = {
   midtrans_server_key?: string;
   midtrans_client_key?: string;
   midtrans_is_production?: string;
+  MIDTRANS_SERVER_KEY?: string;
+  MIDTRANS_CLIENT_KEY?: string;
+  MIDTRANS_IS_PRODUCTION?: string;
 };
 
 /** Resolved, validated config. */
@@ -29,6 +32,10 @@ export type MidtransConfig = {
   clientKey: string;
   isProduction: boolean;
   configured: boolean;
+  /** Diagnostik aman untuk admin/health: hanya boolean, bukan nilai key. */
+  serverKeyPresent: boolean;
+  clientKeyPresent: boolean;
+  placeholder: boolean;
   /** Snap.js script URL for the current environment. */
   snapJsUrl: string;
   /** Snap API base for the current environment. */
@@ -36,9 +43,10 @@ export type MidtransConfig = {
 };
 
 export function midtransConfig(env: MidtransEnv): MidtransConfig {
-  const serverKey = (env.midtrans_server_key ?? '').trim();
-  const clientKey = (env.midtrans_client_key ?? '').trim();
-  const isProduction = (env.midtrans_is_production ?? '0').trim() === '1';
+  const serverKey = (env.midtrans_server_key || env.MIDTRANS_SERVER_KEY || '').trim();
+  const clientKey = (env.midtrans_client_key || env.MIDTRANS_CLIENT_KEY || '').trim();
+  const productionRaw = (env.midtrans_is_production || env.MIDTRANS_IS_PRODUCTION || '0').trim().toLowerCase();
+  const isProduction = productionRaw === '1' || productionRaw === 'true' || productionRaw === 'production';
 
   // Placeholders are treated as "not configured" so the UI does not show a
   // false green badge, matching how ImageKit credentials are handled.
@@ -49,6 +57,9 @@ export function midtransConfig(env: MidtransEnv): MidtransConfig {
     clientKey,
     isProduction,
     configured: Boolean(serverKey && clientKey) && !looksPlaceholder,
+    serverKeyPresent: Boolean(serverKey),
+    clientKeyPresent: Boolean(clientKey),
+    placeholder: looksPlaceholder,
     snapJsUrl: isProduction
       ? 'https://app.midtrans.com/snap/snap.js'
       : 'https://app.sandbox.midtrans.com/snap/snap.js',
@@ -132,11 +143,15 @@ export function mapStatus(n: MidtransNotification): 'pending' | 'paid' | 'failed
   switch (n.transaction_status) {
     case 'pending':
     case 'authorize':
-      return 'pending';
+    case 'capture':
+      // Capture yang belum paid berarti fraud challenge/review.
+      return n.fraud_status === 'deny' ? 'failed' : 'pending';
     case 'expire':
       return 'expired';
     case 'refund':
     case 'partial_refund':
+    case 'chargeback':
+    case 'partial_chargeback':
       return 'refunded';
     // deny | cancel | failure
     default:
@@ -275,6 +290,7 @@ export async function createSnapTransaction(
           : {}),
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15000),
     });
 
     const json = (await res.json().catch(() => ({}))) as {
@@ -309,7 +325,7 @@ export async function createSnapTransaction(
  */
 export function makeOrderId(prefix = 'EB'): string {
   const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14); // YYYYMMDDHHmmss
-  const rand = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).slice(0, 5);
+  const rand = Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
   return `${prefix}-${stamp}-${rand}`.slice(0, 50);
 }
 

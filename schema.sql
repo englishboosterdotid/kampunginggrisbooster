@@ -109,6 +109,11 @@ CREATE TABLE payments (
   snap_redirect    TEXT,
   raw_notification TEXT,                     -- last verified payload, for audit
   paid_at          TEXT,
+  invoice_id       INTEGER,
+  participant_id   INTEGER,
+  total_amount     INTEGER,
+  remaining_amount INTEGER,
+  due_date         TEXT,
   created_at       TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at       TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (lead_id) REFERENCES leads (id) ON DELETE SET NULL
@@ -152,3 +157,8 @@ INSERT INTO settings (key, value) VALUES
   ('imagekit_folder', '/english-booster/blog'),
   ('midtrans_is_production', '0'),
   ('midtrans_dp_percent', '30');
+
+
+-- Kolom operasional yang ditambah runtime secara aditif juga dicatat di sini
+-- agar restore skema tidak berbeda dari database live.
+-- ops_invoices.registration_key TEXT + unique index parsial dibuat ensureOps().

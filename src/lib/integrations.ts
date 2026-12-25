@@ -12,6 +12,7 @@
 import type { APIContext } from 'astro';
 import { getDb, getSettings } from './db';
 import { imageKitConfig, type ImageKitEnv } from './imagekit';
+import { midtransConfig, type MidtransConfig, type MidtransEnv } from './midtrans';
 
 export function imageKitEnvFrom(
   env: ImageKitEnv,
@@ -29,4 +30,51 @@ export function imageKitEnvFrom(
 export async function resolveImageKit(locals: APIContext['locals']) {
   const settings = await getSettings(getDb(locals));
   return imageKitConfig(imageKitEnvFrom(locals.runtime?.env ?? {}, settings));
+}
+
+
+export function midtransEnvFrom(
+  env: MidtransEnv,
+  settings: Record<string, string>,
+): MidtransEnv {
+  const settingsComplete = Boolean(settings.midtrans_server_key?.trim() && settings.midtrans_client_key?.trim());
+  const envComplete = Boolean(
+    (env.midtrans_server_key || env.MIDTRANS_SERVER_KEY)?.trim() &&
+      (env.midtrans_client_key || env.MIDTRANS_CLIENT_KEY)?.trim(),
+  );
+  // Satu sumber utuh agar environment tidak tercampur: settings admin yang
+  // lengkap menang; bila belum lengkap, pasangan key Cloudflare dipakai utuh.
+  // Ini mencegah seed midtrans_is_production='0' menimpa env production.
+  if (settingsComplete || !envComplete) {
+    return {
+      midtrans_server_key: settings.midtrans_server_key || env.midtrans_server_key || env.MIDTRANS_SERVER_KEY,
+      midtrans_client_key: settings.midtrans_client_key || env.midtrans_client_key || env.MIDTRANS_CLIENT_KEY,
+      midtrans_is_production: settingsComplete
+        ? settings.midtrans_is_production
+        : settings.midtrans_is_production || env.midtrans_is_production || env.MIDTRANS_IS_PRODUCTION,
+    };
+  }
+  return {
+    MIDTRANS_SERVER_KEY: env.midtrans_server_key || env.MIDTRANS_SERVER_KEY,
+    MIDTRANS_CLIENT_KEY: env.midtrans_client_key || env.MIDTRANS_CLIENT_KEY,
+    MIDTRANS_IS_PRODUCTION: env.midtrans_is_production || env.MIDTRANS_IS_PRODUCTION,
+  };
+}
+
+/** Settings admin menang; environment Cloudflare menjadi fallback. */
+export async function resolveMidtrans(locals: APIContext['locals']): Promise<MidtransConfig> {
+  const settings = await getSettings(getDb(locals));
+  return midtransConfig(midtransEnvFrom(locals.runtime?.env ?? {}, settings));
+}
+
+export function resolveMidtransFromSettings(
+  locals: APIContext['locals'],
+  settings: Record<string, string>,
+): MidtransConfig {
+  return midtransConfig(midtransEnvFrom(locals.runtime?.env ?? {}, settings));
+}
+
+export function canonicalOrigin(locals: APIContext['locals'], fallback: string): string {
+  const configured = (locals.runtime?.env?.SITE_URL ?? '').trim().replace(/\/$/, '');
+  return configured.startsWith('https://') ? configured : fallback;
 }

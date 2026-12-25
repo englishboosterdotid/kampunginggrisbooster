@@ -2,7 +2,8 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { applyNotification, getDb, getPaymentByOrderId, getSettings } from '../../../lib/db';
-import { mapStatus, midtransConfig, verifyNotification } from '../../../lib/midtrans';
+import { mapStatus, verifyNotification } from '../../../lib/midtrans';
+import { resolveMidtransFromSettings } from '../../../lib/integrations';
 // Backend ops dibangun paralel; kontrak nama fungsi ini yang disepakati.
 import { ensureOps, recomputeInvoice } from '../../../lib/ops';
 
@@ -28,11 +29,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   try {
     db = getDb(locals);
     const settings = await getSettings(db);
-    const config = midtransConfig({
-      midtrans_server_key: settings.midtrans_server_key,
-      midtrans_client_key: settings.midtrans_client_key,
-      midtrans_is_production: settings.midtrans_is_production,
-    });
+    const config = resolveMidtransFromSettings(locals, settings);
     serverKey = config.serverKey;
   } catch (err) {
     console.error('midtrans webhook: config unavailable', err);

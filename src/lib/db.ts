@@ -502,8 +502,16 @@ export async function applyNotification(
   await db
     .prepare(
       `UPDATE payments SET
-         status = ?,
-         transaction_status = ?,
+         status = CASE
+           WHEN status = 'refunded' THEN status
+           WHEN status = 'paid' AND ? NOT IN ('paid', 'refunded') THEN status
+           ELSE ?
+         END,
+         transaction_status = CASE
+           WHEN status = 'refunded' THEN transaction_status
+           WHEN status = 'paid' AND ? NOT IN ('paid', 'refunded') THEN transaction_status
+           ELSE ?
+         END,
          fraud_status = ?,
          payment_type = ?,
          raw_notification = ?,
@@ -512,6 +520,8 @@ export async function applyNotification(
        WHERE order_id = ?`,
     )
     .bind(
+      input.status,
+      input.status,
       input.status,
       input.transactionStatus,
       input.fraudStatus ?? null,

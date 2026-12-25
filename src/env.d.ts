@@ -17,6 +17,9 @@ interface Env {
   AI?: Ai;
   /** Optional direct Gemini key, used when the AI binding is unavailable. */
   GEMINI_API_KEY?: string;
+  MIDTRANS_SERVER_KEY?: string;
+  MIDTRANS_CLIENT_KEY?: string;
+  MIDTRANS_IS_PRODUCTION?: string;
 }
 
 type SessionUser = {

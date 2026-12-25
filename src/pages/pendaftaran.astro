@@ -3,50 +3,34 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
-import ContactForm from '../components/ContactForm.astro';
-import PaymentCheckout from '../components/PaymentCheckout.astro';
+import RegistrationForm from '../components/RegistrationForm.astro';
 import IntakeBanner from '../components/IntakeBanner.astro';
 import Icon from '../components/Icon.astro';
 import { programs, priceSummary } from '../data/programs';
 import { waLink, site } from '../lib/site';
 import { breadcrumbSchema } from '../lib/seo';
-import { getDb, getSettings } from '../lib/db';
-import { midtransConfig } from '../lib/midtrans';
+import { resolveMidtrans } from '../lib/integrations';
 
-// This page reads cookies/settings through the middleware, so it cannot be
-// prerendered — `prerender = false` above is what keeps it out of _routes.json
-// exclusions. Payments are optional: if Midtrans is not configured the page
-// renders exactly as before, with the offline flow only.
-//
-// Wrapped in try/catch on purpose: this is the main conversion page, and a D1
-// hiccup should downgrade it to the offline registration flow, never 500 it.
+// Form pendaftaran selalu tampil. Status Midtrans hanya menentukan metode
+// pembayaran yang aktif; bila key belum tersimpan, invoice tetap dibuat dan
+// peserta diarahkan ke transfer manual + unggah bukti.
 let payments = false;
-let dpPercent = 30;
-
 try {
-  const settings = await getSettings(getDb(Astro.locals));
-  payments = midtransConfig({
-    midtrans_server_key: settings.midtrans_server_key,
-    midtrans_client_key: settings.midtrans_client_key,
-    midtrans_is_production: settings.midtrans_is_production,
-  }).configured;
-
-  const n = Number(settings.midtrans_dp_percent ?? 30);
-  if (Number.isFinite(n) && n > 0 && n <= 100) dpPercent = Math.round(n);
+  payments = (await resolveMidtrans(Astro.locals)).configured;
 } catch (err) {
-  console.error('payment config unavailable, falling back to offline registration', err);
+  console.error('payment config unavailable, registration continues with manual payment', err);
 }
 
 const steps = [
   { n: '01', title: 'Isi formulir', body: 'Lengkapi data diri dan pilihan program.' },
-  { n: '02', title: 'Pilih DP atau lunas', body: 'Program offline bisa DP 30% (minimal Rp250.000) atau langsung lunas lewat Midtrans. Kursi dan camp terkunci setelah DP terverifikasi.' },
+  { n: '02', title: 'Pilih DP atau lunas', body: 'Program offline bisa DP 30% (minimal Rp250.000) atau lunas. Bayar lewat Midtrans bila aktif, atau transfer manual dan unggah bukti. Kursi dan camp terkunci setelah pembayaran terverifikasi.' },
   { n: '03', title: 'Lunasi sisa tepat waktu', body: 'Sisa pembayaran paling lambat 3 hari sebelum kelas mulai. Untuk intake Senin, 11 Januari 2027, batasnya 8 Januari 2027.' },
   { n: '04', title: 'Datang & mulai', body: 'Admin mengonfirmasi jadwal, lalu kelas dimulai sesuai intake.' },
 ];
 
 const included = [
   'Cek level dan rekomendasi program',
-  'Konfirmasi biaya program tertulis',
+  'Invoice resmi dengan rincian harga per peserta',
   'Jadwal kelas dari admin',
   'Rincian termasuk dan belum termasuk',
 ];
@@ -68,7 +52,7 @@ const included = [
   <PageHero
     eyebrow="Pendaftaran"
     title="Pendaftaran program"
-    description="Intake Senin, 11 Januari 2027: pendaftaran dan cek level ditutup Jumat, 8 Januari 2027. Full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas. Isi formulir di bawah, atau cek level dulu kalau masih ragu. Admin mengonfirmasi program, jadwal kelas, biaya, dan ketentuan pembayaran secara tertulis sebelum kamu membayar."
+    description="Intake Senin, 11 Januari 2027: pendaftaran dan cek level ditutup Jumat, 8 Januari 2027. Full camp hanya Foundation Speaking dan Speaking for Work & Interview, minimum 8 peserta per kelas. Isi formulir di bawah, atau cek level dulu kalau masih ragu. Formulir membuat invoice resmi di admin, lalu kamu lanjut ke Midtrans atau transfer manual."
     crumbs={[{ name: 'Pendaftaran', path: '/pendaftaran' }]}
   />
 
@@ -76,21 +60,17 @@ const included = [
   <section class="container-x py-14 sm:py-16">
     <div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
       <div>
-        {payments && (
-          <PaymentCheckout program={Astro.url.searchParams.get('program') ?? ''} dpPercent={dpPercent} enabled={true} />
-        )}
-
-        <div class={payments ? 'mt-8' : ''}>
-          <ContactForm variant="register" source="pendaftaran" />
-        </div>
+        <RegistrationForm
+          midtransConfigured={payments}
+          initialProgram={Astro.url.searchParams.get('program') ?? ''}
+          initialVariant={Astro.url.searchParams.get('variant') ?? ''}
+        />
 
         <div class="mt-6 flex items-start gap-3 rounded-xl border border-crimson-500/25 bg-crimson-500/[0.07] p-4">
           <Icon name="alert" size={18} class="mt-0.5 shrink-0 text-crimson-600" />
           <p class="text-xs leading-relaxed text-navy-800">
             <strong class="font-bold">Tempatmu belum terpesan</strong> hanya dengan mengirim formulir.
-            {payments
-              ? 'Kursi kelas dan camp baru terkunci setelah DP 30% (minimal Rp250.000) atau pembayaran lunas terverifikasi.'
-              : 'Kursi kelas dan camp baru terkunci setelah DP 30% (minimal Rp250.000) atau pembayaran lunas dikonfirmasi admin.'}
+            Kursi kelas dan camp baru terkunci setelah DP 30% (minimal Rp250.000) atau pembayaran lunas terverifikasi.
             {' '}Sisa pembayaran paling lambat 3 hari sebelum kelas mulai; bila belum dibayar sampai
             batas itu, kursi dapat dilepas dan DP dialihkan ke intake berikutnya sesuai{' '}
             <a href="/syarat-ketentuan" class="font-bold underline underline-offset-2">Syarat &amp; Ketentuan</a>.
@@ -118,7 +98,7 @@ const included = [
         </div>
 
         <div class="rounded-2xl border border-line bg-cream/60 p-6">
-          <h2 class="text-base font-extrabold text-navy-900">Yang kamu dapat sebelum membayar</h2>
+          <h2 class="text-base font-extrabold text-navy-900">Sebelum membayar</h2>
           <ul class="mt-4 space-y-2.5">
             {included.map((item) => (
               <li class="flex items-start gap-2.5 text-xs text-navy-800">
@@ -139,13 +119,13 @@ const included = [
         </div>
 
         <div class="rounded-2xl bg-navy-900 p-6 text-white">
-          <p class="text-sm font-extrabold">Butuh bantuan cepat?</p>
+          <p class="text-sm font-extrabold">Butuh bantuan memilih paket?</p>
           <p class="mt-1.5 text-xs leading-relaxed text-white/60">
             Tanyakan program, jadwal kelas, dan biaya langsung ke admin.
           </p>
           <a href={waLink()} target="_blank" rel="noopener" class="btn btn-sm mt-4 w-full bg-[#25D366] text-[#07351a]">
             <Icon name="whatsapp" size={15} />
-            Chat Admin
+            Tanya Admin via WhatsApp
           </a>
           <a href={`tel:${site.phone}`} class="mt-2 flex items-center justify-center gap-2 py-2 text-xs font-semibold text-white/60 hover:text-white">
             <Icon name="phone" size={13} />

@@ -16,6 +16,7 @@ const PUBLIC_API = new Set([
   '/api/payments/notification',
   // Checkout must work for visitors who are not logged in.
   '/api/payments/create',
+  '/api/registration',
   // Invitee has no account yet; the invite token hash is the credential
   // (verified inside the route, single-use, expiring).
   '/api/ops/invites/accept',

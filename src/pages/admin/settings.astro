@@ -6,20 +6,15 @@ import Icon from '../../components/Icon.astro';
 import PasswordCard from '../../components/admin/PasswordCard.astro';
 import { getDb, getSettings } from '../../lib/db';
 import { resolveImageKit } from '../../lib/integrations';
-import { midtransConfig } from '../../lib/midtrans';
+import { resolveMidtransFromSettings } from '../../lib/integrations';
 import { site, fullAddress } from '../../lib/site';
 
 const settings = await getSettings(getDb(Astro.locals));
 const imagekit = await resolveImageKit(Astro.locals);
 
-const midtrans = midtransConfig({
-  midtrans_server_key: settings.midtrans_server_key,
-  midtrans_client_key: settings.midtrans_client_key,
-  midtrans_is_production: settings.midtrans_is_production,
-});
+const midtrans = resolveMidtransFromSettings(Astro.locals, settings);
 
-const isProduction = (settings.midtrans_is_production ?? '0') === '1';
-const dpPercent = settings.midtrans_dp_percent ?? '30';
+const isProduction = midtrans.isProduction;
 
 const imagekitFields = [
   {
@@ -277,6 +272,12 @@ const integrations = [
           masuk ke server ini. Kredensial diambil dari
           <strong>Midtrans Dashboard → Settings → Access Keys</strong>.
         </p>
+        <p class="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-800">
+          Status key: Server Key {midtrans.serverKeyPresent ? 'tersimpan' : 'belum tersimpan'} ·
+          Client Key {midtrans.clientKeyPresent ? 'tersimpan' : 'belum tersimpan'}
+          {midtrans.placeholder ? ' · masih placeholder' : ''} ·
+          Environment {isProduction ? 'Production' : 'Sandbox'}
+        </p>
 
         <div class="mt-5 grid gap-4 sm:grid-cols-2">
           <div>
@@ -352,7 +353,7 @@ const integrations = [
                 type="number"
                 min="1"
                 max="100"
-                value={dpPercent}
+                value="30" disabled
                 class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
               />
               <span class="text-sm font-bold text-muted">%</span>

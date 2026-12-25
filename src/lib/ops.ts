@@ -904,9 +904,11 @@ async function cleanupCatalogDescriptions(db: OpsDb) {
   const key = 'catalog_description_cleanup_20261225';
   const marker = await db.prepare(`SELECT value FROM settings WHERE key = ? LIMIT 1`).bind(key).first<{ value: string }>();
   if (marker?.value) return;
+  // D1 menolak pola LIKE panjang ("LIKE or GLOB pattern too complex"),
+  // jadi cocokkan awalan persis dengan substr, bukan LIKE.
   await db.batch([
-    db.prepare(`UPDATE ops_catalog SET description = 'Harga per peserta. Full camp intake 11 Jan 2027, min. 8 peserta/kelas; daftar & cek level sampai 8 Jan 2027.', updated_at = datetime('now') WHERE description LIKE 'Full camp intake 11 Januari 2027, minimum 8 peserta per kelas%'`),
-    db.prepare(`UPDATE ops_catalog SET description = 'Harga per peserta. Full camp daftar tunggu; intake 11 Jan 2027 pilih Main 1–2/hari, private, atau online.', updated_at = datetime('now') WHERE description LIKE 'Daftar tunggu full camp untuk intake berikutnya%'`),
+    db.prepare(`UPDATE ops_catalog SET description = 'Harga per peserta. Full camp intake 11 Jan 2027, min. 8 peserta/kelas; daftar & cek level sampai 8 Jan 2027.', updated_at = datetime('now') WHERE substr(description, 1, 61) = 'Full camp intake 11 Januari 2027, minimum 8 peserta per kelas'`),
+    db.prepare(`UPDATE ops_catalog SET description = 'Harga per peserta. Full camp daftar tunggu; intake 11 Jan 2027 pilih Main 1–2/hari, private, atau online.', updated_at = datetime('now') WHERE substr(description, 1, 47) = 'Daftar tunggu full camp untuk intake berikutnya'`),
     db.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES (?, '1')`).bind(key),
   ]);
 }
@@ -997,7 +999,13 @@ async function ensureOpsInner(db: OpsDb): Promise<void> {
 
   await seedCatalogIfEmpty(db);
   await seedIntake20270111(db);
-  await cleanupCatalogDescriptions(db);
+  try {
+    await cleanupCatalogDescriptions(db);
+  } catch (err) {
+    // Cleanup deskripsi bersifat kosmetik; kegagalannya tidak boleh
+    // menjatuhkan seluruh API operasional (termasuk menu Dokumen).
+    console.error('catalog description cleanup failed', err);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1696,7 +1704,7 @@ export async function listEntity(
   const where: string[] = [];
   const binds: unknown[] = [];
 
-  const q = params.get('q')?.trim();
+  const q = params.get('q')?.trim().slice(0, 40); // D1 menolak pola LIKE panjang
   if (q && def.search.length) {
     const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
     where.push(`(${def.search.map((f) => `${f} LIKE ? ESCAPE '\\'`).join(' OR ')})`);

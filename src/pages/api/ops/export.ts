@@ -52,7 +52,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
         binds.push(raw);
       }
     }
-    const q = url.searchParams.get('q')?.trim();
+    const q = url.searchParams.get('q')?.trim().slice(0, 40); // D1 menolak pola LIKE panjang
     if (q && def.search.length) {
       const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
       where.push(`(${def.search.map((f) => `${f} LIKE ? ESCAPE '\\'`).join(' OR ')})`);

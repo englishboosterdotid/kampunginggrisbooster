@@ -238,7 +238,7 @@ export async function getAllPosts(
   }
   if (opts.q) {
     where.push('(title LIKE ? OR excerpt LIKE ? OR category LIKE ?)');
-    const like = `%${opts.q}%`;
+    const like = `%${opts.q.slice(0, 40)}%`; // D1 menolak pola LIKE panjang
     binds.push(like, like, like);
   }
 

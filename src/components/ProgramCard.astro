@@ -90,8 +90,8 @@ const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
           <div class="flex items-baseline justify-between gap-3">
             <dt class="font-semibold text-muted">{v.label} · {v.participants.toLowerCase()}</dt>
             <dd class="text-right font-extrabold text-navy-900">
-              {v.priceFrom ? 'Mulai ' : ''}{formatPrice(v.price)}
-              <span class="block text-[11px] font-medium text-muted">{v.unit}</span>
+              {v.priceOnRequest ? 'Harga di proposal' : `${v.priceFrom ? 'Mulai ' : ''}${formatPrice(v.price)}`}
+              <span class="block text-[11px] font-medium text-muted">{v.priceOnRequest ? 'sesuai durasi, jumlah & fasilitas' : v.unit}</span>
             </dd>
           </div>
         ))}

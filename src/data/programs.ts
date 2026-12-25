@@ -11,6 +11,8 @@ export type PriceVariant = {
   /** Harga tunggal varian ini dalam rupiah (harga mulai bila priceFrom). */
   price: number;
   priceFrom?: boolean;
+  /** Harga tidak ditampilkan publik; dihitung dalam proposal (price = 0). */
+  priceOnRequest?: boolean;
   unit: string;
   minimum?: number;
   /** Hanya varian per peserta dengan harga tetap yang boleh masuk checkout. */
@@ -47,7 +49,7 @@ export const perSessionPrice = (v: PriceVariant) =>
   v.sessions ? Math.round(v.price / v.sessions) : null;
 
 export const variantPriceLabel = (v: PriceVariant) =>
-  `${v.priceFrom ? 'Mulai ' : ''}${formatPrice(v.price)} ${v.unit}`;
+  v.priceOnRequest ? 'Harga di proposal' : `${v.priceFrom ? 'Mulai ' : ''}${formatPrice(v.price)} ${v.unit}`;
 
 const onlineReguler = (
   prefix: string,
@@ -264,13 +266,13 @@ export const programs: Program[] = [
   },
   {
     slug: 'rombongan-sekolah-institusi', name: 'Rombongan Sekolah & Institusi', short: 'Rombongan',
-    tagline: 'English Camp 2 minggu untuk rombongan sekolah, atau Career English Day di sekolahmu.',
-    description: 'Program untuk rombongan sekolah dan institusi: English Camp 2 minggu dengan pilihan Camp Standard, VIP, dan VVIP per siswa, serta Career English Day. Susunan kegiatan mengikuti jumlah peserta, usia, tujuan, permintaan sekolah, dan kalender sekolah. Rombongan hospitality diarahkan ke SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar.',
-    duration: 'English Camp 2 minggu · Career English Day sesuai proposal', level: 'Sekolah/institusi',
-    priceNote: 'English Camp per siswa; harga menyesuaikan permintaan dan jumlah peserta',
+    tagline: 'English Camp untuk rombongan sekolah, atau Career English Day di sekolahmu.',
+    description: 'Program untuk rombongan sekolah dan institusi: English Camp dengan pilihan kamar Standard, VIP, dan VVIP, serta Career English Day. Harga English Camp disesuaikan dengan durasi, jumlah siswa, dan fasilitas yang dipilih, lalu ditulis dalam proposal. Susunan kegiatan mengikuti jumlah peserta, usia, tujuan, permintaan sekolah, dan kalender sekolah. Rombongan hospitality diarahkan ke SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar.',
+    duration: 'Durasi English Camp disesuaikan kebutuhan · Career English Day sesuai proposal', level: 'Sekolah/institusi',
+    priceNote: 'Harga English Camp di proposal, menyesuaikan durasi, jumlah siswa, dan fasilitas',
     sessions: '5 kelas/hari atau sesuai permintaan sekolah · Senin–Kamis belajar, Jumat exam', ratio: 'Rombongan sekolah/institusi',
     icon: 'business', color: 'navy', track: 'Untuk rombongan', code: '[EB-B]', image: '/images/about.jpg', imageAlt: 'Rombongan peserta dan pendamping berfoto bersama untuk program sekolah dan institusi English Booster Pare',
-    highlights: ['English Camp 2 minggu: Standard, VIP, atau VVIP','5 kelas per hari atau sesuai permintaan sekolah','Makan 3×, tea break 2×, dan laundry','Kelas pendamping gratis dan outing standard'],
+    highlights: ['Pilihan kamar Standard, VIP, atau VVIP','5 kelas per hari atau sesuai permintaan sekolah','Makan 3×, tea break 2×, dan laundry','Kelas pendamping gratis dan outing standard'],
     curriculum: [
       { week: 'Tahap 1', focus: 'Kebutuhan sekolah', detail: 'Jumlah peserta, jenjang, tujuan, tanggal, pilihan tier camp, dan permintaan khusus.' },
       { week: 'Tahap 2', focus: 'Proposal', detail: 'Rundown, fasilitas tier, pendamping, harga final, dan hal yang belum termasuk ditulis jelas.' },
@@ -278,25 +280,25 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Laporan', detail: 'Dokumentasi dan ringkasan kegiatan untuk sekolah.' },
     ],
     outcome: 'Sekolah menerima proposal tertulis berisi rundown, fasilitas, dan harga final sebelum memutuskan.',
-    includes: ['Proposal dan rundown tertulis','English Camp 2 minggu: camp English area dan Wi-Fi','Modul dan merchandise kaos, notebook, gantungan kunci, dan tote bag','5 kelas per hari atau sesuai permintaan sekolah; Senin–Kamis belajar, Jumat exam','Kelas pendamping gratis dan outing standard','Makan 3×, tea break 2×, dan laundry','Sertifikat fisik English Booster/LKP setelah menyelesaikan program dan penilaian sesuai ketentuan','Dokumentasi sesuai kesepakatan'],
-    excludes: ['Transport belum termasuk','Harga English Camp menyesuaikan permintaan dan jumlah peserta; harga final tertulis di proposal','Sertifikat fisik English Booster/LKP bukan sertifikat SK Diknas','Kebutuhan di luar fasilitas tier dan rincian proposal'],
+    includes: ['Proposal dan rundown tertulis','English Camp: camp English area dan Wi-Fi','Modul dan merchandise kaos, notebook, gantungan kunci, dan tote bag','5 kelas per hari atau sesuai permintaan sekolah; Senin–Kamis belajar, Jumat exam','Kelas pendamping gratis dan outing standard','Makan 3×, tea break 2×, dan laundry','Sertifikat fisik English Booster/LKP setelah menyelesaikan program dan penilaian sesuai ketentuan','Dokumentasi sesuai kesepakatan'],
+    excludes: ['Transport belum termasuk','Harga English Camp menyesuaikan durasi, jumlah siswa, dan fasilitas; harga final tertulis di proposal','Sertifikat fisik English Booster/LKP bukan sertifikat SK Diknas','Kebutuhan di luar fasilitas tier dan rincian proposal'],
     variants: [
       {
         id: 'rombongan-english-camp-standard', label: 'English Camp Standard',
         format: 'Rombongan', mode: 'Offline', sessions: null, minutes: null,
-        participants: '2 minggu · 3–5 siswa/kamar', price: 1860000,
+        participants: '3–5 siswa/kamar', price: 0, priceOnRequest: true,
         unit: 'per siswa', checkout: false,
       },
       {
         id: 'rombongan-english-camp-vip', label: 'English Camp VIP',
         format: 'Rombongan', mode: 'Offline', sessions: null, minutes: null,
-        participants: '2 minggu · maks. 6 siswa/kamar', price: 2260000,
+        participants: 'Maks. 6 siswa/kamar', price: 0, priceOnRequest: true,
         unit: 'per siswa', checkout: false,
       },
       {
         id: 'rombongan-english-camp-vvip', label: 'English Camp VVIP',
         format: 'Rombongan', mode: 'Offline', sessions: null, minutes: null,
-        participants: '2 minggu · maks. 2 siswa/kamar eksklusif', price: 2660000,
+        participants: 'Maks. 2 siswa/kamar eksklusif', price: 0, priceOnRequest: true,
         unit: 'per siswa', checkout: false,
       },
       {
@@ -309,7 +311,7 @@ export const programs: Program[] = [
   },
 ];
 
-/** Fasilitas bersama dan pembeda kamar English Camp rombongan 2 minggu. */
+/** Fasilitas bersama dan pembeda kamar English Camp rombongan. */
 export const englishCampDetails = {
   shared: [
     'Camp English area',
@@ -342,7 +344,7 @@ export const englishCampDetails = {
       facilities: 'Bed, AC, kamar mandi dalam, hall, CCTV, security, dan housekeeping',
     },
   ],
-  note: 'Harga English Camp per siswa menyesuaikan permintaan dan jumlah peserta; harga final ditulis dalam proposal sebelum pembayaran. Transport belum termasuk.',
+  note: 'Harga English Camp disesuaikan dengan durasi, jumlah siswa, dan fasilitas yang dipilih; harga final ditulis dalam proposal sebelum pembayaran. Transport belum termasuk.',
   certificateNote: 'Sertifikat fisik diterbitkan oleh English Booster/LKP setelah peserta menyelesaikan program dan penilaian sesuai ketentuan; bukan sertifikat SK Diknas.',
 };
 

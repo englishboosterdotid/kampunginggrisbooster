@@ -151,8 +151,8 @@ const schema = [
                 <div class="flex items-baseline justify-between gap-4">
                   <dt class="text-sm font-semibold text-white/65">{v.label} · {v.participants.toLowerCase()}</dt>
                   <dd class="text-right text-xl font-extrabold text-white">
-                    {v.priceFrom ? 'Mulai ' : ''}{formatPrice(v.price)}
-                    <span class="block text-[11px] font-medium text-white/50">{v.unit}</span>
+                    {v.priceOnRequest ? 'Harga di proposal' : `${v.priceFrom ? 'Mulai ' : ''}${formatPrice(v.price)}`}
+                    <span class="block text-[11px] font-medium text-white/50">{v.priceOnRequest ? 'sesuai durasi, jumlah & fasilitas' : v.unit}</span>
                   </dd>
                 </div>
               ))}
@@ -284,7 +284,7 @@ const schema = [
             ) : rombongan.map((v) => (
               <div class="flex items-center justify-between gap-3">
                 <span class="text-muted">{v.label}</span>
-                <span class="text-right font-extrabold text-navy-900">{v.priceFrom ? 'Mulai ' : ''}{formatPrice(v.price)}<span class="block text-[11px] font-medium text-muted">{v.unit}</span></span>
+                <span class="text-right font-extrabold text-navy-900">{v.priceOnRequest ? 'Harga di proposal' : `${v.priceFrom ? 'Mulai ' : ''}${formatPrice(v.price)}`}<span class="block text-[11px] font-medium text-muted">{v.priceOnRequest ? 'sesuai durasi, jumlah & fasilitas' : v.unit}</span></span>
               </div>
             ))}
             <div class="flex items-center justify-between gap-3">
@@ -337,7 +337,7 @@ const schema = [
   <h2 class="text-xl font-extrabold text-navy-900 sm:text-2xl">Biaya {program.name}</h2>
   <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
     {rombongan.length
-      ? 'English Camp rombongan 2 minggu dihitung per siswa dengan pilihan Standard, VIP, dan VVIP. Harga menyesuaikan permintaan dan jumlah peserta, lalu ditulis sebagai harga final dalam proposal. Career English Day tetap tersedia mulai per rombongan. Transport belum termasuk.'
+      ? 'English Camp rombongan tersedia dengan pilihan kamar Standard, VIP, dan VVIP. Harga disesuaikan dengan durasi, jumlah siswa, dan fasilitas yang dipilih, lalu ditulis sebagai harga final dalam proposal. Career English Day mulai Rp3.000.000 per rombongan (min. 50 peserta). Transport belum termasuk.'
       : program.intakeFullCamp === false ? 'Semua harga per peserta. Online dihitung per pertemuan; offline per durasi. Pada intake 11 Januari 2027 pilih Main 1–2/hari, private, atau online—full camp masuk daftar tunggu.' : 'Semua harga per peserta. Online dihitung per pertemuan; offline per durasi dan intensitas Main class per hari.'}
   </p>
   <div class="mt-6 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
@@ -369,7 +369,7 @@ const schema = [
 
   <CTA
     title={`Siap mulai ${program.name}?`}
-    description={rombongan.length ? "Pilihan tier, rundown, harga final, dan ketentuan pembayaran dikonfirmasi tertulis dalam proposal sebelum sekolah membayar." : "Jadwal dan ketentuan pembayaran dikonfirmasi admin secara tertulis sebelum kamu membayar."}
+    description={rombongan.length ? "Durasi, pilihan kamar, rundown, harga final, dan ketentuan pembayaran dikonfirmasi tertulis dalam proposal sebelum sekolah membayar." : "Jadwal dan ketentuan pembayaran dikonfirmasi admin secara tertulis sebelum kamu membayar."}
     primaryLabel="Konsultasi via WhatsApp"
     message={waMessage}
     secondaryLabel="Lihat Program Lain"

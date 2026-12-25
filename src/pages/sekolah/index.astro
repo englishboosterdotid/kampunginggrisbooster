@@ -15,18 +15,18 @@ const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english
 
 <BaseLayout
   title="Untuk Sekolah & Institusi — English Booster Pare"
-  description="English Camp rombongan 2 minggu Standard Rp1.860.000, VIP Rp2.260.000, dan VVIP Rp2.660.000 per siswa, plus Career English Day dengan proposal tertulis."
+  description="English Camp rombongan dengan pilihan kamar Standard, VIP, dan VVIP. Harga disesuaikan durasi, jumlah siswa, dan fasilitas, lalu ditulis dalam proposal. Career English Day mulai Rp3.000.000 per rombongan."
   path="/sekolah"
   schema={[breadcrumbSchema([{ name: 'Beranda', path: '/' }, { name: 'Untuk Sekolah', path: '/sekolah' }])]}
 >
   <PageHero
     eyebrow="Untuk rombongan"
-    title="English Camp 2 minggu untuk rombongan sekolah"
-    description="Siswa belajar 5 kelas per hari, makan 3×, dan tinggal di camp English area. Pilih Standard, VIP, atau VVIP per siswa; harga finalnya kami tulis di proposal sebelum sekolah membayar. Transport belum termasuk."
+    title="English Camp untuk rombongan sekolah"
+    description="Siswa belajar 5 kelas per hari, makan 3×, dan tinggal di camp English area. Pilih kamar Standard, VIP, atau VVIP; harga disesuaikan durasi, jumlah siswa, dan fasilitas, lalu kami tulis di proposal sebelum sekolah membayar. Transport belum termasuk."
     crumbs={[{ name: 'Untuk Sekolah', path: '/sekolah' }]}
   >
     <div class="mt-7 flex flex-wrap justify-center gap-3">
-      <a href={waLink('[EB-B] Halo English Booster, kami ingin meminta proposal English Camp rombongan 2 minggu. Sekolah: ... Jumlah siswa: ... Tanggal: ... Pilihan tier: Standard/VIP/VVIP ...')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17} />Minta Proposal via WhatsApp</a>
+      <a href={waLink('[EB-B] Halo English Booster, kami ingin meminta proposal English Camp rombongan. Sekolah: ... Jumlah siswa: ... Durasi/tanggal: ... Pilihan kamar: Standard/VIP/VVIP ...')} target="_blank" rel="noopener" class="btn bg-[#25D366] text-[#07351a]"><Icon name="whatsapp" size={17} />Minta Proposal via WhatsApp</a>
     </div>
   </PageHero>
 
@@ -41,8 +41,8 @@ const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english
             </span>
             <h2 class="mt-5 text-lg font-extrabold text-navy-900">{v.label}</h2>
             <p class="mt-2 text-2xl font-extrabold tracking-tight text-navy-900">
-              {formatPrice(v.price)}
-              <span class="block text-xs font-semibold text-muted">per siswa · 2 minggu</span>
+              Harga di proposal
+              <span class="block text-xs font-semibold text-muted">menyesuaikan durasi, jumlah siswa &amp; fasilitas</span>
             </p>
             <p class="mt-4 text-sm font-bold text-navy-800">{tier.room}</p>
             <p class="mt-1.5 text-sm leading-relaxed text-muted">{tier.facilities}.</p>
@@ -96,14 +96,14 @@ const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english
       <div>
         <h2 class="text-2xl font-extrabold">Minta proposal</h2>
         <p class="mt-2 text-sm text-white/65">
-          Chat WhatsApp dan kirim nama sekolah, jenjang/jurusan, jumlah siswa, tanggal, pilihan tier,
+          Chat WhatsApp dan kirim nama sekolah, jenjang/jurusan, jumlah siswa, durasi/tanggal, pilihan kamar,
           dan permintaan khusus. Kami balas dengan proposal berisi rundown dan harga final;
           rombongan tidak melalui checkout.
         </p>
       </div>
       <div class="flex flex-wrap gap-3">
         <a
-          href={waLink('[EB-B] Halo English Booster, kami ingin meminta proposal English Camp rombongan 2 minggu. Sekolah: ... Jumlah siswa: ... Tanggal: ... Pilihan tier: Standard/VIP/VVIP ...')}
+          href={waLink('[EB-B] Halo English Booster, kami ingin meminta proposal English Camp rombongan. Sekolah: ... Jumlah siswa: ... Durasi/tanggal: ... Pilihan kamar: Standard/VIP/VVIP ...')}
           target="_blank"
           rel="noopener"
           class="btn bg-[#25D366] text-[#07351a]"

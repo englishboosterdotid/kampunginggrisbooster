@@ -224,11 +224,12 @@ const uid = `calc-${program.slug}`;
   {rombongan.length > 0 && (
     <div>
       <h4 class="text-sm font-extrabold uppercase tracking-wide text-navy-900">
-        Rombongan · English Camp 2 minggu & Career English Day
+        Rombongan · English Camp & Career English Day
       </h4>
       <p class="mt-1 text-xs leading-relaxed text-muted">
-        English Camp dihitung per siswa untuk 2 minggu. Career English Day tetap tersedia per
-        rombongan. Keduanya melalui proposal tertulis, bukan checkout.
+        Harga English Camp disesuaikan dengan durasi, jumlah siswa, dan fasilitas yang
+        dipilih. Career English Day mulai Rp3.000.000 per rombongan (min. 50 peserta).
+        Keduanya melalui proposal tertulis, bukan checkout.
       </p>
       <div class="mt-3 overflow-hidden rounded-2xl border border-line">
         <table class="w-full table-fixed text-left text-sm">
@@ -249,7 +250,7 @@ const uid = `calc-${program.slug}`;
                     {tier ? `${tier.room} · ${tier.facilities}` : `${v.participants} · ${v.mode}`}
                   </td>
                   <td class="break-words px-3 py-3 font-extrabold text-navy-900 sm:px-4">
-                    {v.priceFrom ? 'Mulai ' : ''}{formatPrice(v.price)} {v.unit}
+                    {v.priceOnRequest ? 'Harga di proposal' : `${v.priceFrom ? 'Mulai ' : ''}${formatPrice(v.price)} ${v.unit}`}
                   </td>
                 </tr>
               );

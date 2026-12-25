@@ -710,8 +710,10 @@ function catalogSeedRows(): CatalogSeed[] {
         // Full camp intake 11 Jan 2027: minimum 8 peserta per kelas.
         minimum: v.minimum ?? (fullCamp && program.intakeFullCamp ? 8 : null),
         duration_label: v.durationLabel ?? null,
-        description: waitlist
-          ? 'Harga per peserta. Full camp daftar tunggu; intake 11 Jan 2027 pilih Main 1–2/hari, private, atau online.'
+        description: v.priceOnRequest
+          ? 'Harga di proposal: menyesuaikan durasi, jumlah siswa, dan fasilitas. Jangan tampilkan nominal tier tanpa durasi.'
+          : waitlist
+            ? 'Harga per peserta. Full camp daftar tunggu; intake 11 Jan 2027 pilih Main 1–2/hari, private, atau online.'
           : fullCamp && program.intakeFullCamp
             ? 'Harga per peserta. Full camp intake 11 Jan 2027, min. 8 peserta/kelas; daftar & cek level sampai 8 Jan 2027.'
             : null,
@@ -922,6 +924,25 @@ async function cleanupCatalogDescriptions(db: OpsDb) {
  * 4) promosikan admin existing paling awal jadi owner bila belum ada owner,
  * 5) seed settings (INSERT OR IGNORE) dan katalog (hanya bila kosong).
  */
+async function fixRombonganCatalogPrices(db: OpsDb) {
+  // Harga tier English Camp (Standard/VIP/VVIP) berasal dari proposal MTsN
+  // 2 minggu; tanpa durasi nominal itu menyesatkan. Katalog admin sekarang
+  // menandainya harga-di-proposal (price 0), bukan nominal tetap.
+  const rooms: Record<string, string> = {
+    'rombongan-english-camp-standard': '3–5 siswa/kamar',
+    'rombongan-english-camp-vip': 'Maks. 6 siswa/kamar',
+    'rombongan-english-camp-vvip': 'Maks. 2 siswa/kamar eksklusif',
+  };
+  for (const [code, participants] of Object.entries(rooms)) {
+    await db.prepare(
+      `UPDATE ops_catalog SET price = 0, price_from = 0, participants = ?,
+         duration_label = NULL,
+         description = 'Harga di proposal: menyesuaikan durasi, jumlah siswa, dan fasilitas. Jangan tampilkan nominal tier tanpa durasi.',
+         updated_at = datetime('now') WHERE code = ?`,
+    ).bind(participants, code).run();
+  }
+}
+
 let ensuredAt = 0;
 let ensuring: Promise<void> | null = null;
 
@@ -941,7 +962,7 @@ export async function ensureOps(db: OpsDb): Promise<void> {
   return ensuring;
 }
 
-const OPS_SCHEMA_VERSION = '20261225-3-registration';
+const OPS_SCHEMA_VERSION = '20261225-4-rombongan-proposal';
 
 async function ensureOpsInner(db: OpsDb): Promise<void> {
   // Fast-path: Pages Functions sering memakai isolate baru, jadi cache
@@ -1023,6 +1044,7 @@ async function ensureOpsInner(db: OpsDb): Promise<void> {
 
   await seedCatalogIfEmpty(db);
   await seedIntake20270111(db);
+  await fixRombonganCatalogPrices(db);
   try {
     await cleanupCatalogDescriptions(db);
   } catch (err) {

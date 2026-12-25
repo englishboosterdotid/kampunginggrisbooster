@@ -684,6 +684,12 @@ export type OpsAction = 'read' | 'write' | 'delete';
 export function can(role: Role, entity: string, action: OpsAction): boolean {
   if (entity === 'audit' && action !== 'read') return false;
   if (entity === 'payments' && action === 'delete') return false;
+  // Dokumen: upload/ganti/hapus hanya owner/admin; finance/tutor hanya baca;
+  // viewer tidak punya akses (berisi SOP, riset, term sheet internal).
+  if (entity === 'documents') {
+    if (role === 'owner' || role === 'admin') return true;
+    return action === 'read' && (role === 'finance' || role === 'tutor');
+  }
   switch (role) {
     case 'owner':
       return true;

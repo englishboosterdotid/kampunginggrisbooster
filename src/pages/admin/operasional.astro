@@ -16,7 +16,7 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
   title="Operasional"
   active="operasional"
   heading="Operasional"
-  description="Lead, peserta, invoice, jadwal, camp, dan tugas harian"
+  description="Lead, peserta, invoice, jadwal, camp, dokumen, dan tugas harian"
 >
   <div id="ops-app" data-role={role}>
     <div id="ops-tabs" class="ops-tabs" role="tablist" aria-label="Modul operasional"></div>
@@ -183,6 +183,33 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
   .ops-subtabs { display: flex; gap: 0.375rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
   .ops-settings-group { margin-bottom: 1.25rem; }
   .ops-settings-group > h3 { font-size: 0.875rem; font-weight: 800; color: #0f1f43; margin-bottom: 0.625rem; }
+
+  /* Dokumen */
+  .ops-doc-group { margin-top: 1.25rem; }
+  .ops-doc-group:first-of-type { margin-top: 0.75rem; }
+  .ops-doc-brand { font-size: 1rem; font-weight: 800; color: #0f1f43; }
+  .ops-doc-cat { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #5c6b85; margin: 1rem 0 0.5rem; }
+  .ops-doc-list { display: grid; gap: 0.625rem; }
+  .ops-doc {
+    background: #fff; border: 1px solid #e6eaf0; border-radius: 0.875rem;
+    padding: 0.875rem 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem;
+    align-items: flex-start; justify-content: space-between; min-width: 0;
+  }
+  .ops-doc-main { flex: 1 1 260px; min-width: 0; }
+  .ops-doc-title { font-weight: 800; color: #0f1f43; font-size: 0.9375rem; overflow-wrap: anywhere; }
+  .ops-doc-meta { font-size: 0.75rem; color: #5c6b85; margin-top: 0.25rem; overflow-wrap: anywhere; line-height: 1.5; }
+  .ops-doc-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.5rem; }
+  .ops-doc-actions { display: flex; flex-wrap: wrap; gap: 0.375rem; flex: 0 1 auto; }
+  .ops-doc-preview { width: 100%; height: min(70dvh, 720px); border: 1px solid #e6eaf0; border-radius: 0.75rem; background: #faf8f4; }
+  .ops-doc-pre {
+    white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8125rem; line-height: 1.6;
+    background: #faf8f4; border: 1px solid #e6eaf0; border-radius: 0.75rem;
+    padding: 1rem; max-height: 65dvh; overflow: auto; color: #0f1f43;
+  }
+  @media (max-width: 720px) {
+    .ops-doc-actions { width: 100%; }
+    .ops-doc-actions .ops-btn { flex: 1 1 auto; }
+  }
 
   /* Mobile: tabel jadi kartu per baris, tidak ada scroll horizontal paksa. */
   @media (max-width: 720px) {
@@ -662,6 +689,7 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
           { key: 'description', label: 'Deskripsi', type: 'textarea', full: true },
         ],
       },
+      { key: 'documents', label: 'Dokumen', special: 'documents', roles: ['owner', 'admin', 'finance', 'tutor'] },
       { key: 'settings', label: 'Pengaturan', special: 'settings', roles: ['owner', 'admin'] },
       { key: 'users', label: 'Pengguna', special: 'users', roles: ['owner'] },
       {
@@ -710,6 +738,7 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
       var mod = currentModule();
       if (!mod) return;
       if (mod.special === 'dashboard') return loadDashboard();
+      if (mod.special === 'documents') return loadDocuments();
       if (mod.special === 'settings') return loadSettings();
       if (mod.special === 'users') return loadUsers();
       return loadList(mod);
@@ -1266,6 +1295,274 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
           renderActivities();
         }).catch(function (err) { toast(err.message, true); })
           .then(function () { btn.disabled = false; });
+      });
+    }
+
+    /* ---------- dokumen ---------- */
+    var DOC_BRAND_ORDER = ['English Booster', 'SAIL Academy Pare', 'English Booster & SAIL'];
+    var DOC_CAT_ORDER = ['Brosur & Flyer', 'Proposal', 'Kebijakan', 'SOP', 'WhatsApp', 'CRM',
+      'Setup Channel', 'Kurikulum', 'Konten', 'Acuan', 'Admin Panel', 'Riset', 'Mitra', 'Lainnya'];
+    var DOC_ACCESS_LABEL = { publik: 'Publik', terbatas: 'Publik terbatas', internal: 'Internal' };
+    var docState = { rows: [], q: '', brand: '', category: '', access: '', canWrite: false, accept: '' };
+
+    function fmtSize(v) {
+      var n = Number(v) || 0;
+      if (n >= 1048576) return (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+      if (n >= 1024) return Math.round(n / 1024) + ' KB';
+      return n + ' B';
+    }
+    function docExt(row) {
+      var m = /\.([a-z0-9]+)$/i.exec(String(row.filename || ''));
+      return m ? m[1].toUpperCase() : 'FILE';
+    }
+    function docPublicLink(row) {
+      if (row.public_url) return row.public_url;
+      return window.location.origin + '/api/public/documents/' + encodeURIComponent(row.slug) + '/file';
+    }
+    function loadDocuments() {
+      bodyEl.innerHTML = '<p class="ops-loading">Memuat dokumen…</p>';
+      api('/api/ops/documents').then(function (json) {
+        docState.rows = rowsOf(json).rows;
+        docState.canWrite = !!json.can_write;
+        docState.accept = json.accept || '';
+        renderDocuments();
+      }).catch(showError);
+    }
+    function docFiltered() {
+      var q = docState.q.toLowerCase();
+      return docState.rows.filter(function (r) {
+        if (docState.brand && r.brand !== docState.brand) return false;
+        if (docState.category && r.category !== docState.category) return false;
+        if (docState.access && r.access !== docState.access) return false;
+        if (q && (String(r.title) + ' ' + String(r.filename) + ' ' + String(r.category)).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+    function renderDocuments() {
+      var cats = DOC_CAT_ORDER.filter(function (c) {
+        return docState.rows.some(function (r) { return r.category === c; });
+      });
+      var rows = docFiltered();
+      var html =
+        '<div class="ops-panel"><div class="ops-toolbar">' +
+          '<input class="ops-input ops-search" id="ops-doc-q" type="search" placeholder="Cari judul / nama berkas…" value="' + esc(docState.q) + '" aria-label="Cari dokumen">' +
+          '<select class="ops-select" id="ops-doc-brand" aria-label="Filter brand"><option value="">Semua brand</option>' +
+            DOC_BRAND_ORDER.map(function (b) {
+              return '<option value="' + esc(b) + '"' + (docState.brand === b ? ' selected' : '') + '>' + esc(b) + '</option>';
+            }).join('') + '</select>' +
+          '<select class="ops-select" id="ops-doc-cat" aria-label="Filter kategori"><option value="">Semua kategori</option>' +
+            cats.map(function (c) {
+              return '<option value="' + esc(c) + '"' + (docState.category === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+            }).join('') + '</select>' +
+          '<select class="ops-select" id="ops-doc-access" aria-label="Filter akses"><option value="">Semua akses</option>' +
+            Object.keys(DOC_ACCESS_LABEL).map(function (a) {
+              return '<option value="' + a + '"' + (docState.access === a ? ' selected' : '') + '>' + DOC_ACCESS_LABEL[a] + '</option>';
+            }).join('') + '</select>' +
+          (docState.canWrite ? '<button type="button" class="ops-btn ops-btn-accent" id="ops-doc-upload">+ Upload dokumen</button>' : '') +
+        '</div>' +
+        '<p style="padding:0.75rem 0.875rem 0;font-size:0.8125rem;color:#5c6b85">' +
+          rows.length + ' dari ' + docState.rows.length + ' dokumen · ' +
+          'Publik boleh dibagikan ke peserta; publik terbatas hanya pihak tujuan; internal wajib login tim. ' +
+          'Upload/ganti/hapus hanya owner/admin, maks. 10 MB (PDF, MD, TXT, CSV, XLSX, DOCX, PPTX, PNG, JPG, WEBP, ZIP).</p>';
+
+      if (!rows.length) {
+        html += '<p class="ops-empty">Tidak ada dokumen yang cocok.</p></div>';
+      } else {
+        DOC_BRAND_ORDER.forEach(function (brand) {
+          var brandRows = rows.filter(function (r) { return r.brand === brand; });
+          if (!brandRows.length) return;
+          html += '<div class="ops-doc-group" style="padding:0 0.875rem"><h3 class="ops-doc-brand">' + esc(brand) + '</h3>';
+          DOC_CAT_ORDER.forEach(function (cat) {
+            var catRows = brandRows.filter(function (r) { return r.category === cat; });
+            if (!catRows.length) return;
+            html += '<h4 class="ops-doc-cat">' + esc(cat) + '</h4><div class="ops-doc-list">' +
+              catRows.map(docCardHtml).join('') + '</div>';
+          });
+          html += '</div>';
+        });
+        html += '<div style="height:0.875rem"></div></div>';
+      }
+      bodyEl.innerHTML = html;
+
+      var qEl = document.getElementById('ops-doc-q');
+      qEl.addEventListener('input', function () {
+        docState.q = qEl.value;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+          renderDocuments();
+          var again = document.getElementById('ops-doc-q');
+          again.focus();
+          again.setSelectionRange(again.value.length, again.value.length);
+        }, 250);
+      });
+      document.getElementById('ops-doc-brand').addEventListener('change', function (e) { docState.brand = e.target.value; renderDocuments(); });
+      document.getElementById('ops-doc-cat').addEventListener('change', function (e) { docState.category = e.target.value; renderDocuments(); });
+      document.getElementById('ops-doc-access').addEventListener('change', function (e) { docState.access = e.target.value; renderDocuments(); });
+      var up = document.getElementById('ops-doc-upload');
+      if (up) up.addEventListener('click', function () { openDocForm(null); });
+      bodyEl.querySelectorAll('[data-doc-action]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          docAction(btn.dataset.docAction, btn.dataset.docId);
+        });
+      });
+    }
+    function docCardHtml(row) {
+      var accessChip = row.access === 'publik'
+        ? '<span class="ops-chip ops-chip-green">Publik</span>'
+        : row.access === 'terbatas'
+          ? '<span class="ops-chip ops-chip-amber">Publik terbatas</span>'
+          : '<span class="ops-chip ops-chip-blue">Internal</span>';
+      var actions =
+        '<button type="button" class="ops-btn ops-btn-sm" data-doc-action="preview" data-doc-id="' + esc(row.id) + '">Pratinjau</button>' +
+        '<a class="ops-btn ops-btn-sm" href="/api/ops/documents/' + encodeURIComponent(row.id) + '/file?download=1">Unduh</a>' +
+        (row.access === 'publik'
+          ? '<button type="button" class="ops-btn ops-btn-sm" data-doc-action="copy" data-doc-id="' + esc(row.id) + '">Salin link publik</button>'
+          : '') +
+        (docState.canWrite
+          ? '<button type="button" class="ops-btn ops-btn-sm" data-doc-action="replace" data-doc-id="' + esc(row.id) + '">Ganti</button>' +
+            '<button type="button" class="ops-btn ops-btn-sm ops-btn-danger" data-doc-action="delete" data-doc-id="' + esc(row.id) + '">Hapus</button>'
+          : '');
+      return '<article class="ops-doc"><div class="ops-doc-main">' +
+        '<div class="ops-doc-title">' + esc(row.title) + '</div>' +
+        '<div class="ops-doc-meta">' + esc(row.filename) + ' · ' + fmtSize(row.size_bytes) +
+          ' · versi ' + esc(fmtDate(row.version_date)) +
+          (row.notes ? '<br>' + esc(row.notes) : '') + '</div>' +
+        '<div class="ops-doc-chips">' + accessChip +
+          '<span class="ops-chip ops-chip-gray">' + esc(docExt(row)) + '</span>' +
+          '<span class="ops-chip ops-chip-gray">' + esc(row.category) + '</span></div>' +
+        '</div><div class="ops-doc-actions">' + actions + '</div></article>';
+    }
+    function docRow(id) {
+      return docState.rows.filter(function (r) { return String(r.id) === String(id); })[0] || null;
+    }
+    function docAction(action, id) {
+      var row = docRow(id);
+      if (!row) return;
+      if (action === 'copy') {
+        var url = docPublicLink(row);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { toast('Link publik tersalin: ' + url); },
+            function () { toast(url); });
+        } else { toast(url); }
+        return;
+      }
+      if (action === 'replace') return openDocForm(row);
+      if (action === 'delete') {
+        return confirmModal('Hapus dokumen',
+          'Hapus "' + row.title + '" (' + row.filename + ')? Berkas dan isinya terhapus permanen dari panel.',
+          'Ya, hapus', function () {
+            return api('/api/ops/documents/' + encodeURIComponent(row.id), { method: 'DELETE' }).then(function () {
+              closeModal(); toast('Dokumen dihapus.'); loadDocuments();
+            });
+          });
+      }
+      if (action === 'preview') return openDocPreview(row);
+    }
+    function openDocPreview(row) {
+      var ext = docExt(row).toLowerCase();
+      var fileUrl = '/api/ops/documents/' + encodeURIComponent(row.id) + '/file';
+      var head = '<p style="font-size:0.8125rem;color:#5c6b85;margin-bottom:0.75rem">' +
+        esc(row.filename) + ' · ' + fmtSize(row.size_bytes) + ' · versi ' + esc(fmtDate(row.version_date)) +
+        ' · ' + esc(DOC_ACCESS_LABEL[row.access] || row.access) + '</p>';
+      var actions = '<div class="ops-form-actions">' +
+        (row.access === 'publik' ? '<button type="button" class="ops-btn" id="ops-doc-copy">Salin link publik</button>' : '') +
+        '<a class="ops-btn" href="' + fileUrl + '" target="_blank" rel="noopener">Buka di tab baru</a>' +
+        '<a class="ops-btn ops-btn-primary" href="' + fileUrl + '?download=1">Unduh</a>' +
+        '<button type="button" class="ops-btn" data-cancel>Tutup</button></div>';
+      var body;
+      if (ext === 'pdf') {
+        body = '<iframe class="ops-doc-preview" src="' + fileUrl + '" title="Pratinjau ' + esc(row.title) + '"></iframe>';
+      } else if (['png', 'jpg', 'jpeg', 'webp'].indexOf(ext) !== -1) {
+        body = '<img class="ops-proof-img" src="' + fileUrl + '" alt="Pratinjau ' + esc(row.title) + '">';
+      } else if (['md', 'txt', 'csv'].indexOf(ext) !== -1) {
+        body = '<div id="ops-doc-text"><p class="ops-loading">Memuat isi…</p></div>';
+      } else {
+        body = '<p class="ops-empty">Pratinjau tidak tersedia untuk berkas ' + esc(ext.toUpperCase()) +
+          '. Unduh untuk membuka di Excel/Word/PowerPoint.</p>';
+      }
+      openModal(row.title, head + body + actions);
+      modalContent.querySelector('[data-cancel]').addEventListener('click', closeModal);
+      var copyBtn = document.getElementById('ops-doc-copy');
+      if (copyBtn) copyBtn.addEventListener('click', function () { docAction('copy', row.id); });
+      if (['md', 'txt', 'csv'].indexOf(ext) !== -1) {
+        fetch(fileUrl, { headers: { 'x-requested-with': 'fetch' } })
+          .then(function (res) { if (!res.ok) throw new Error('Gagal memuat isi (' + res.status + ').'); return res.text(); })
+          .then(function (text) {
+            var el = document.getElementById('ops-doc-text');
+            if (el) el.innerHTML = '<pre class="ops-doc-pre">' + esc(text.slice(0, 200000)) + '</pre>';
+          })
+          .catch(function (err) {
+            var el = document.getElementById('ops-doc-text');
+            if (el) el.innerHTML = '<p class="ops-empty">' + esc(err.message) + '</p>';
+          });
+      }
+    }
+    function openDocForm(row) {
+      var isEdit = !!row;
+      function options(list, current) {
+        return list.map(function (v) {
+          return '<option value="' + esc(v) + '"' + (v === current ? ' selected' : '') + '>' + esc(v) + '</option>';
+        }).join('');
+      }
+      openModal(isEdit ? 'Ganti dokumen' : 'Upload dokumen',
+        '<form id="ops-doc-form"><div class="ops-form-grid">' +
+          '<div class="ops-field ops-field-full"><label for="ops-doc-title">Judul</label>' +
+            '<input class="ops-input" id="ops-doc-title" name="title" required value="' + esc(row ? row.title : '') + '"></div>' +
+          '<div class="ops-field"><label for="ops-doc-brand-f">Brand</label>' +
+            '<select class="ops-select" id="ops-doc-brand-f" name="brand">' + options(DOC_BRAND_ORDER, row ? row.brand : 'English Booster & SAIL') + '</select></div>' +
+          '<div class="ops-field"><label for="ops-doc-cat-f">Kategori</label>' +
+            '<select class="ops-select" id="ops-doc-cat-f" name="category">' + options(DOC_CAT_ORDER, row ? row.category : 'Lainnya') + '</select></div>' +
+          '<div class="ops-field"><label for="ops-doc-access-f">Akses</label>' +
+            '<select class="ops-select" id="ops-doc-access-f" name="access">' +
+              Object.keys(DOC_ACCESS_LABEL).map(function (a) {
+                return '<option value="' + a + '"' + ((row ? row.access : 'internal') === a ? ' selected' : '') + '>' + DOC_ACCESS_LABEL[a] + '</option>';
+              }).join('') + '</select>' +
+            '<p class="ops-help">Publik = link bisa dibagikan tanpa login. Terbatas/internal = wajib login tim.</p></div>' +
+          '<div class="ops-field"><label for="ops-doc-version">Tanggal versi</label>' +
+            '<input class="ops-input" id="ops-doc-version" name="version_date" type="date" value="' +
+              esc(row ? String(row.version_date).slice(0, 10) : new Date().toISOString().slice(0, 10)) + '"></div>' +
+          '<div class="ops-field ops-field-full"><label for="ops-doc-file">Berkas' + (isEdit ? ' (kosongkan bila hanya ubah keterangan)' : '') + '</label>' +
+            '<input class="ops-input" id="ops-doc-file" name="file" type="file"' +
+              (docState.accept ? ' accept="' + esc(docState.accept) + '"' : '') + (isEdit ? '' : ' required') + '>' +
+            '<p class="ops-help">Maks. 10 MB. PDF, MD, TXT, CSV, XLSX, DOCX, PPTX, PNG, JPG, WEBP, ZIP.' +
+              (isEdit ? ' Berkas lama: ' + esc(row.filename) + ' (' + fmtSize(row.size_bytes) + ').' : '') + '</p></div>' +
+          '<div class="ops-field ops-field-full"><label for="ops-doc-notes">Catatan</label>' +
+            '<textarea class="ops-textarea" id="ops-doc-notes" name="notes" rows="2">' + esc(row && row.notes ? row.notes : '') + '</textarea></div>' +
+        '</div><div id="ops-doc-error"></div>' +
+        '<div class="ops-form-actions"><button type="button" class="ops-btn" data-cancel>Batal</button>' +
+        '<button type="submit" class="ops-btn ops-btn-primary">' + (isEdit ? 'Simpan' : 'Upload') + '</button></div></form>');
+      modalContent.querySelector('[data-cancel]').addEventListener('click', closeModal);
+      var form = document.getElementById('ops-doc-form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var fileInput = document.getElementById('ops-doc-file');
+        if (fileInput.files && fileInput.files[0] && fileInput.files[0].size > 10 * 1024 * 1024) {
+          document.getElementById('ops-doc-error').innerHTML =
+            '<div class="ops-form-error">Berkas terlalu besar. Maksimum 10 MB per dokumen.</div>';
+          return;
+        }
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true; btn.textContent = 'Mengunggah…';
+        fetch(isEdit ? '/api/ops/documents/' + encodeURIComponent(row.id) : '/api/ops/documents', {
+          method: isEdit ? 'PATCH' : 'POST',
+          headers: { 'x-requested-with': 'fetch' },
+          body: new FormData(form),
+        }).then(function (res) {
+          return res.text().then(function (text) {
+            var json = {};
+            try { json = text ? JSON.parse(text) : {}; } catch (err) { json = {}; }
+            if (!res.ok) throw new Error(json.error || ('Permintaan gagal (' + res.status + ').'));
+            return json;
+          });
+        }).then(function () {
+          closeModal();
+          toast(isEdit ? 'Dokumen diperbarui.' : 'Dokumen terunggah.');
+          loadDocuments();
+        }).catch(function (err) {
+          btn.disabled = false; btn.textContent = isEdit ? 'Simpan' : 'Upload';
+          document.getElementById('ops-doc-error').innerHTML =
+            '<div class="ops-form-error">' + esc(err.message) + '</div>';
+        });
       });
     }
 

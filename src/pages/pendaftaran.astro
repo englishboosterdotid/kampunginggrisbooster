@@ -38,9 +38,9 @@ try {
 
 const steps = [
   { n: '01', title: 'Isi formulir', body: 'Lengkapi data diri dan pilihan program.' },
-  { n: '02', title: 'Bayar DP online', body: `Bayar DP ${dpPercent}% lewat Midtrans untuk memesan tempatmu.` },
-  { n: '03', title: 'Konfirmasi admin', body: 'Admin mengonfirmasi jadwal dan ketersediaan kursi.' },
-  { n: '04', title: 'Datang & mulai', body: 'Placement test di hari pertama, lalu kelas dimulai.' },
+  { n: '02', title: 'Pilih DP atau lunas', body: 'Program offline bisa DP 30% (minimal Rp250.000) atau langsung lunas lewat Midtrans. Kursi dan camp terkunci setelah DP terverifikasi.' },
+  { n: '03', title: 'Lunasi sisa tepat waktu', body: 'Sisa pembayaran paling lambat 3 hari sebelum kelas mulai. Untuk intake Senin, 11 Januari 2027, batasnya 8 Januari 2027.' },
+  { n: '04', title: 'Datang & mulai', body: 'Admin mengonfirmasi jadwal, lalu kelas dimulai sesuai intake.' },
 ];
 
 const included = [
@@ -87,8 +87,11 @@ const included = [
           <p class="text-xs leading-relaxed text-navy-800">
             <strong class="font-bold">Tempatmu belum terpesan</strong> hanya dengan mengirim formulir.
             {payments
-              ? `Tempat baru terpesan setelah pembayaran DP ${dpPercent}% diterima.`
-              : 'Tempat baru terpesan setelah pembayaran DP dikonfirmasi admin.'}
+              ? 'Kursi kelas dan camp baru terkunci setelah DP 30% (minimal Rp250.000) atau pembayaran lunas terverifikasi.'
+              : 'Kursi kelas dan camp baru terkunci setelah DP 30% (minimal Rp250.000) atau pembayaran lunas dikonfirmasi admin.'}
+            {' '}Sisa pembayaran paling lambat 3 hari sebelum kelas mulai; bila belum dibayar sampai
+            batas itu, kursi dapat dilepas dan DP dialihkan ke intake berikutnya sesuai{' '}
+            <a href="/syarat-ketentuan" class="font-bold underline underline-offset-2">Syarat &amp; Ketentuan</a>.
           </p>
         </div>
       </div>

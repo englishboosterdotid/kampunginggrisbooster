@@ -9,6 +9,12 @@
  */
 import { getDb } from './db';
 import { programs } from '../data/programs';
+import {
+  DP_REMAINDER_DUE_ISO,
+  dpAmount,
+  refundPolicyTemplate,
+  reschedulePolicyTemplate,
+} from '../data/policy';
 
 /* ------------------------------------------------------------------ */
 /* Tipe DB minimal (menghindari ketergantungan pada tipe global D1)    */
@@ -228,6 +234,9 @@ const CREATE_TABLES: string[] = [
      paid_amount INTEGER NOT NULL DEFAULT 0,
      remaining INTEGER NOT NULL DEFAULT 0,
      due_date TEXT,
+     payment_plan TEXT NOT NULL DEFAULT 'lunas',
+     dp_amount INTEGER NOT NULL DEFAULT 0,
+     start_date TEXT,
      status TEXT NOT NULL DEFAULT 'menunggu',
      notes TEXT,
      created_by INTEGER,
@@ -444,6 +453,14 @@ const ADD_COLUMNS: Record<string, Array<[string, string]>> = {
   payments: [
     ['invoice_id', 'INTEGER'],
     ['participant_id', 'INTEGER'],
+    ['total_amount', 'INTEGER'],
+    ['remaining_amount', 'INTEGER'],
+    ['due_date', 'TEXT'],
+  ],
+  ops_invoices: [
+    ['payment_plan', `TEXT DEFAULT 'lunas'`],
+    ['dp_amount', 'INTEGER DEFAULT 0'],
+    ['start_date', 'TEXT'],
   ],
   ops_participants: [['group_name', 'TEXT']],
   ops_schedule: [['group_name', 'TEXT']],
@@ -469,8 +486,10 @@ const SETTINGS_SEED: Array<[string, string]> = [
   ['ewallet', ''],
   ['qris_note', ''],
   ['payment_instructions', ''],
-  ['refund_policy', ''],
-  ['reschedule_policy', ''],
+  // Template kebijakan final (berlaku 25 Desember 2026) sebagai isian awal
+  // pengaturan admin/invoice. Nilai yang sudah diisi admin tidak ditimpa.
+  ['refund_policy', refundPolicyTemplate],
+  ['reschedule_policy', reschedulePolicyTemplate],
 ];
 
 type CatalogSeed = {
@@ -603,6 +622,20 @@ async function ensureOpsInner(db: OpsDb): Promise<void> {
     ...SETTINGS_SEED.map(([key, value]) =>
       db.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)`).bind(key, value),
     ),
+    // Template kebijakan final mengisi pengaturan yang masih kosong saja;
+    // teks yang sudah diubah admin tidak pernah ditimpa.
+    db
+      .prepare(
+        `UPDATE settings SET value = ?, updated_at = datetime('now')
+          WHERE key = 'refund_policy' AND (value IS NULL OR trim(value) = '')`,
+      )
+      .bind(refundPolicyTemplate),
+    db
+      .prepare(
+        `UPDATE settings SET value = ?, updated_at = datetime('now')
+          WHERE key = 'reschedule_policy' AND (value IS NULL OR trim(value) = '')`,
+      )
+      .bind(reschedulePolicyTemplate),
   ]);
 
   await seedCatalogIfEmpty(db);
@@ -767,15 +800,16 @@ export const ENTITIES: Record<string, EntityDef> = {
       invoice_no: t, public_code: t, brand: t, participant_id: i, group_id: i,
       customer_name: t, customer_phone: t, customer_email: t, items: 'json',
       subtotal: m, discount: m, total: m, paid_amount: m, remaining: m,
-      due_date: t, status: t, notes: lt, created_by: i,
+      due_date: t, payment_plan: t, dp_amount: m, start_date: t,
+      status: t, notes: lt, created_by: i,
     },
     writable: [
       'invoice_no', 'brand', 'participant_id', 'group_id', 'customer_name',
       'customer_phone', 'customer_email', 'items', 'subtotal', 'discount', 'total',
-      'due_date', 'status', 'notes',
+      'due_date', 'payment_plan', 'dp_amount', 'start_date', 'status', 'notes',
     ],
-    search: ['invoice_no', 'customer_name', 'customer_phone', 'customer_email', 'status'],
-    defaults: { brand: 'english_booster', status: 'menunggu', discount: 0 },
+    search: ['invoice_no', 'customer_name', 'customer_phone', 'customer_email', 'status', 'payment_plan'],
+    defaults: { brand: 'english_booster', status: 'menunggu', discount: 0, payment_plan: 'lunas', dp_amount: 0 },
     hasUpdatedAt: true,
   },
   manual_payments: {
@@ -799,7 +833,8 @@ export const ENTITIES: Record<string, EntityDef> = {
     table: 'payments',
     fields: {
       order_id: t, lead_id: i, program_slug: t, customer_name: t, customer_email: t,
-      customer_phone: t, gross_amount: m, kind: t, status: t, transaction_status: t,
+      customer_phone: t, gross_amount: m, total_amount: m, remaining_amount: m, due_date: t,
+      kind: t, status: t, transaction_status: t,
       fraud_status: t, payment_type: t, paid_at: t, invoice_id: i, participant_id: i,
     },
     // Pembayaran Midtrans hanya boleh dihubungkan ke invoice/peserta dari panel.
@@ -936,6 +971,36 @@ function hydrateRow(entity: string, def: EntityDef, row: Record<string, unknown>
     out.invoice_number = out.invoice_no ?? null;
     out.participant_name = out.customer_name ?? null;
     out.total_amount = out.total ?? null;
+    // Status DP/sisa untuk panel admin & invoice publik.
+    const plan = String(out.payment_plan ?? 'lunas').toLowerCase();
+    const dp = Number(out.dp_amount ?? 0) || 0;
+    const paid = Number(out.paid_amount ?? 0) || 0;
+    const remaining = Number(out.remaining ?? 0) || 0;
+    const due = typeof out.due_date === 'string' ? out.due_date.slice(0, 10) : '';
+    const overdue = Boolean(remaining > 0 && due && due < todayWib());
+    out.payment_state =
+      remaining <= 0 && Number(out.total ?? 0) > 0
+        ? 'lunas'
+        : plan === 'dp' && dp > 0 && paid >= dp
+          ? overdue
+            ? 'dp_terverifikasi_sisa_jatuh_tempo'
+            : 'dp_terverifikasi_menunggu_sisa'
+          : plan === 'dp' && dp > 0
+            ? overdue
+              ? 'dp_belum_terverifikasi_jatuh_tempo'
+              : 'menunggu_dp'
+            : overdue
+              ? 'jatuh_tempo'
+              : 'menunggu_pembayaran';
+    out.payment_state_label = {
+      lunas: 'Lunas',
+      dp_terverifikasi_sisa_jatuh_tempo: 'DP terverifikasi — sisa lewat jatuh tempo',
+      dp_terverifikasi_menunggu_sisa: 'DP terverifikasi — menunggu sisa',
+      dp_belum_terverifikasi_jatuh_tempo: 'DP belum terverifikasi — lewat jatuh tempo',
+      menunggu_dp: 'Menunggu DP',
+      jatuh_tempo: 'Lewat jatuh tempo',
+      menunggu_pembayaran: 'Menunggu pembayaran',
+    }[String(out.payment_state)];
   } else if (entity === 'groups') {
     out.participant_count = out.participants_count ?? null;
     out.pic_name = out.contact_name ?? null;
@@ -1131,6 +1196,40 @@ function invoiceTotals(data: Record<string, unknown>, existing?: Record<string, 
   }
   const total = Math.max(0, subtotal - discount);
   return { items, subtotal, discount, total };
+}
+
+/**
+ * Rencana pembayaran invoice: DP offline 30% min. Rp250.000 atau lunas.
+ * Nominal DP dan jatuh tempo sisa dihitung otomatis; jatuh tempo default
+ * 3 hari sebelum tanggal mulai (intake 11 Jan 2027 → 8 Jan 2027) kecuali
+ * admin mengisi due_date sendiri. Brand SAIL tidak memakai rumus DP EB.
+ */
+function applyInvoicePlan(
+  data: Record<string, unknown>,
+  total: number,
+  existing?: Record<string, unknown>,
+) {
+  const rawPlan = String(data.payment_plan ?? existing?.payment_plan ?? 'lunas').toLowerCase();
+  const plan = rawPlan === 'dp' ? 'dp' : 'lunas';
+  data.payment_plan = plan;
+  const brand = String(data.brand ?? existing?.brand ?? 'english_booster').toLowerCase();
+  if (plan === 'dp' && !brand.includes('sail')) {
+    data.dp_amount = dpAmount(total);
+    const startRaw = String(data.start_date ?? existing?.start_date ?? '').slice(0, 10);
+    const dueRaw = String(data.due_date ?? existing?.due_date ?? '').slice(0, 10);
+    if (!dueRaw) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(startRaw)) {
+        const start = new Date(`${startRaw}T00:00:00Z`);
+        start.setUTCDate(start.getUTCDate() - 3);
+        data.due_date = start.toISOString().slice(0, 10);
+      } else {
+        data.due_date = DP_REMAINDER_DUE_ISO;
+        if (!data.start_date && !existing?.start_date) data.start_date = '2027-01-11';
+      }
+    }
+  } else if (plan === 'lunas') {
+    data.dp_amount = 0;
+  }
 }
 
 async function nextInvoiceNo(db: OpsDb, offset = 0): Promise<string> {
@@ -1338,6 +1437,7 @@ export async function createEntity(
     data.subtotal = totals.subtotal;
     data.discount = totals.discount;
     data.total = totals.total;
+    applyInvoicePlan(data, totals.total);
     data.paid_amount = 0;
     data.remaining = totals.total;
     if (!data.customer_name && !data.participant_id && !data.group_id) {
@@ -1446,6 +1546,7 @@ export async function updateEntity(
     data.subtotal = totals.subtotal;
     data.discount = totals.discount;
     data.total = totals.total;
+    applyInvoicePlan(data, totals.total, existing);
     void merged;
   }
 

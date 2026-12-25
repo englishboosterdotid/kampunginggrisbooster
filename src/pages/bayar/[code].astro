@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { policyShortSummary } from '../../data/policy';
 
 const { code = '' } = Astro.params;
 ---
@@ -67,10 +68,35 @@ const { code = '' } = Astro.params;
           <span>Sudah dibayar</span>
           <span id="pay-paid">—</span>
         </div>
+        <div class="pay-row pay-hidden" id="pay-plan-row">
+          <span>Pilihan bayar</span>
+          <strong id="pay-plan">—</strong>
+        </div>
+        <div class="pay-row pay-hidden" id="pay-dp-row">
+          <span>DP (30%, min. Rp250.000)</span>
+          <span id="pay-dp">—</span>
+        </div>
+        <div class="pay-row">
+          <span>Status DP/sisa</span>
+          <strong id="pay-payment-state">—</strong>
+        </div>
         <div class="pay-row pay-row-remaining">
-          <span>Sisa yang harus dibayar</span>
+          <span>Sisa tagihan</span>
           <strong id="pay-remaining">—</strong>
         </div>
+        <div class="pay-row pay-hidden" id="pay-due-now-row">
+          <span>Bayar sekarang</span>
+          <strong id="pay-due-now">—</strong>
+        </div>
+      </section>
+
+      <section class="pay-card" aria-label="Syarat pembayaran, refund, dan reschedule">
+        <h2>Syarat pembayaran, refund &amp; reschedule</h2>
+        <p class="pay-policy" id="pay-policy-text">{policyShortSummary}</p>
+        <p class="pay-policy">
+          <a href="/syarat-ketentuan" id="pay-policy-link">Baca Syarat &amp; Ketentuan lengkap</a>
+          <span id="pay-policy-note"> sebelum membayar. Ketentuan pada invoice ini adalah yang berlaku untukmu.</span>
+        </p>
       </section>
 
       <div class="pay-card pay-hidden" id="pay-done">
@@ -194,6 +220,8 @@ const { code = '' } = Astro.params;
   }
   .pay-card h2 { color: #0f1f43; font-size: 1.1rem; font-weight: 800; margin: 0 0 .5rem; }
   .pay-muted { color: #5b6b8c; line-height: 1.6; margin: 0 0 .75rem; }
+  .pay-policy { color: #5b6b8c; font-size: .82rem; line-height: 1.6; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+  .pay-policy a { color: #16294f; font-weight: 800; }
   .pay-hidden { display: none !important; }
   .pay-status {
     border-radius: .75rem; padding: .8rem 1rem; font-weight: 700; margin-bottom: 1rem;
@@ -290,6 +318,9 @@ const { code = '' } = Astro.params;
     $('pay-main').classList.remove('pay-hidden');
     $('pay-brand').textContent = inv.brand_label;
     $('pay-sub').textContent = `Invoice ${inv.invoice_no} untuk ${inv.customer_name}`;
+    if (inv.policy?.summary) $('pay-policy-text').textContent = inv.policy.summary;
+    if (inv.policy?.url) $('pay-policy-link').href = inv.policy.url;
+    if (inv.policy?.link_label) $('pay-policy-link').textContent = inv.policy.link_label;
 
     const cancelled = ['batal', 'dibatalkan', 'cancelled', 'void', 'refund', 'draft'].includes(inv.status);
     const paid = inv.remaining <= 0 || ['lunas', 'paid'].includes(inv.status);
@@ -332,6 +363,19 @@ const { code = '' } = Astro.params;
       $('pay-paid-row').classList.remove('pay-hidden');
     }
     $('pay-remaining').textContent = rupiah(inv.remaining);
+    const isDpPlan = inv.payment_plan === 'dp' && inv.dp_amount > 0;
+    $('pay-plan').textContent = isDpPlan ? 'DP dulu, sisa menyusul' : 'Bayar lunas';
+    $('pay-plan-row').classList.remove('pay-hidden');
+    if (isDpPlan) {
+      $('pay-dp').textContent = rupiah(inv.dp_amount);
+      $('pay-dp-row').classList.remove('pay-hidden');
+    }
+    $('pay-payment-state').textContent = inv.payment_state_label || (paid ? 'Lunas' : 'Menunggu pembayaran');
+    const amountDueNow = inv.amount_due_now ?? inv.remaining;
+    if (!paid && amountDueNow > 0 && amountDueNow !== inv.remaining) {
+      $('pay-due-now').textContent = rupiah(amountDueNow);
+      $('pay-due-now-row').classList.remove('pay-hidden');
+    }
 
     const waText = `Halo admin, saya ingin bertanya soal invoice ${inv.invoice_no}.`;
     $('pay-wa').href = waHref(inv, waText);
@@ -348,7 +392,7 @@ const { code = '' } = Astro.params;
     } else {
       $('pay-options').classList.remove('pay-hidden');
       $('pay-done').classList.add('pay-hidden');
-      $('pay-midtrans').textContent = `Bayar ${rupiah(inv.remaining)} sekarang`;
+      $('pay-midtrans').textContent = `Bayar ${rupiah(inv.amount_due_now ?? inv.remaining)} sekarang`;
     }
 
     // Tujuan transfer manual dari settings; kosong → arahkan ke admin WA.
@@ -364,7 +408,7 @@ const { code = '' } = Astro.params;
           ${dest.ewallet ? `<p>E-wallet: <strong>${esc(dest.ewallet)}</strong></p>` : ''}
           ${dest.qris_note ? `<p>${esc(dest.qris_note)}</p>` : ''}
           ${dest.payment_instructions ? `<p>${esc(dest.payment_instructions)}</p>` : ''}
-          <p>Nominal: <strong>${rupiah(inv.remaining)}</strong> · Berita: ${esc(inv.invoice_no)}</p>
+          <p>Nominal bayar sekarang: <strong>${rupiah(inv.amount_due_now ?? inv.remaining)}</strong> · Berita: ${esc(inv.invoice_no)}</p>
           ${dest.bank_account ? '<button type="button" class="pay-copy" id="pay-copy">Salin nomor rekening</button>' : ''}
         </div>`;
       const copyBtn = $('pay-copy');
@@ -383,7 +427,7 @@ const { code = '' } = Astro.params;
 
     const form = $('pay-form');
     if (!form.payer_name.value) form.payer_name.value = inv.customer_name;
-    if (!form.amount.value) form.amount.value = inv.remaining;
+    if (!form.amount.value) form.amount.value = inv.amount_due_now ?? inv.remaining;
     if (!form.paid_at.value) {
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -432,7 +476,7 @@ const { code = '' } = Astro.params;
       note.textContent = `${err.message} Kamu juga bisa transfer manual di bawah atau hubungi admin via WhatsApp.`;
       note.classList.remove('pay-hidden');
       btn.disabled = false;
-      if (invoice) btn.textContent = `Bayar ${rupiah(invoice.remaining)} sekarang`;
+      if (invoice) btn.textContent = `Bayar ${rupiah(invoice.amount_due_now ?? invoice.remaining)} sekarang`;
     }
   });
 

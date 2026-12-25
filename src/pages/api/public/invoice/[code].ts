@@ -6,6 +6,7 @@ import { createSnapTransaction, makeOrderId, midtransConfig } from '../../../../
 // Backend ops dibangun paralel; kontrak nama fungsi ini yang disepakati.
 import { ensureOps } from '../../../../lib/ops';
 import { site } from '../../../../lib/site';
+import { POLICY_PATH, policyShortSummary } from '../../../../data/policy';
 import { recordAttempt } from '../../../../lib/throttle';
 
 /**
@@ -46,6 +47,9 @@ type InvoiceRow = {
   paid_amount: number;
   remaining: number;
   due_date: string | null;
+  payment_plan: string | null;
+  dp_amount: number | null;
+  start_date: string | null;
   status: string;
 };
 
@@ -102,7 +106,7 @@ async function findInvoice(db: D1Database, code: string): Promise<InvoiceRow | n
     .prepare(
       `SELECT id, invoice_no, public_code, brand, participant_id, customer_name, customer_phone,
               customer_email, items, subtotal, discount, total, paid_amount,
-              remaining, due_date, status
+              remaining, due_date, payment_plan, dp_amount, start_date, status
          FROM ops_invoices WHERE public_code = ? LIMIT 1`,
     )
     .bind(code)
@@ -117,6 +121,26 @@ function remainingOf(inv: InvoiceRow): number {
 
 function publicView(inv: InvoiceRow, settings: Record<string, string>, pendingManual: number) {
   const remaining = remainingOf(inv);
+  const plan = String(inv.payment_plan ?? 'lunas').toLowerCase() === 'dp' ? 'dp' : 'lunas';
+  const dpAmountValue = Math.max(0, Math.round(inv.dp_amount || 0));
+  const paidAmount = Math.max(0, Math.round(inv.paid_amount || 0));
+  const due = inv.due_date ? inv.due_date.slice(0, 10) : null;
+  const todayWib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const overdue = Boolean(remaining > 0 && due && due < todayWib);
+  const paymentStateLabel =
+    remaining <= 0 && inv.total > 0
+      ? 'Lunas'
+      : plan === 'dp' && dpAmountValue > 0 && paidAmount >= dpAmountValue
+        ? overdue
+          ? 'DP terverifikasi — sisa lewat jatuh tempo'
+          : 'DP terverifikasi — menunggu sisa'
+        : plan === 'dp' && dpAmountValue > 0
+          ? overdue
+            ? 'DP belum terverifikasi — lewat jatuh tempo'
+            : 'Menunggu DP'
+          : overdue
+            ? 'Lewat jatuh tempo'
+            : 'Menunggu pembayaran';
   return {
     invoice_no: inv.invoice_no,
     customer_name: inv.customer_name,
@@ -130,6 +154,15 @@ function publicView(inv: InvoiceRow, settings: Record<string, string>, pendingMa
     remaining,
     status: inv.status,
     due_date: inv.due_date,
+    payment_plan: plan,
+    dp_amount: dpAmountValue,
+    start_date: inv.start_date,
+    payment_state_label: paymentStateLabel,
+    // Nominal yang diminta sekarang: DP bila belum terverifikasi, selain itu sisa.
+    amount_due_now:
+      plan === 'dp' && dpAmountValue > paidAmount
+        ? Math.min(remaining, dpAmountValue - paidAmount)
+        : remaining,
     // Tujuan pembayaran dari settings; kosong tetap kosong (UI mengarahkan
     // ke admin WA), tidak diisi nomor contoh.
     payment_destination: {
@@ -145,6 +178,21 @@ function publicView(inv: InvoiceRow, settings: Record<string, string>, pendingMa
       pic_admin: settings.pic_admin ?? '',
       jam_layanan: settings.jam_layanan ?? '',
     },
+    // Ringkasan kebijakan final untuk ditampilkan sebelum pembayaran.
+    // Invoice SAIL tidak memakai teks English Booster; ketentuannya
+    // mengikuti invoice/proposal SAIL sendiri.
+    policy: isSail(inv.brand)
+      ? {
+          summary:
+            'Ketentuan pembayaran, refund, dan reschedule mengikuti invoice atau proposal SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar yang kamu terima. Deposit Rp1.000.000 dikembalikan bila program dibatalkan lembaga atau OJT yang dijanjikan tidak tersedia.',
+          url: 'https://sail.englishbooster.id',
+          link_label: 'Lihat SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar',
+        }
+      : {
+          summary: policyShortSummary,
+          url: POLICY_PATH,
+          link_label: 'Baca Syarat & Ketentuan lengkap',
+        },
     // Hanya jumlahnya, tanpa data pembayar: cukup untuk status
     // "menunggu verifikasi finance" di halaman bayar.
     pending_manual_payments: pendingManual,
@@ -202,29 +250,43 @@ async function createInvoiceSnap(
     };
   }
 
+  // Rencana DP: tagih DP dulu sampai terverifikasi, setelah itu sisa tagihan.
+  const plan = String(inv.payment_plan ?? 'lunas').toLowerCase() === 'dp' ? 'dp' : 'lunas';
+  const dpTarget = Math.max(0, Math.round(inv.dp_amount || 0));
+  const paidSoFar = Math.max(0, Math.round(inv.paid_amount || 0));
+  const amountDueNow =
+    plan === 'dp' && dpTarget > paidSoFar
+      ? Math.min(remaining, dpTarget - paidSoFar)
+      : remaining;
+  const isDpCharge = plan === 'dp' && dpTarget > paidSoFar;
+
   const orderId = makeOrderId(isSail(inv.brand) ? 'SAIL' : 'EB');
   const hasInvoiceColumn = await ensurePaymentsInvoiceColumn(db);
 
   // Baris payments dibuat dulu supaya webhook selalu menemukan order-nya,
   // termasuk bila pembayar menutup halaman sebelum Snap selesai.
   const columns = hasInvoiceColumn
-    ? `(order_id, invoice_id, program_slug, customer_name, customer_email, customer_phone, gross_amount, kind)`
+    ? `(order_id, invoice_id, program_slug, customer_name, customer_email, customer_phone, gross_amount, total_amount, remaining_amount, due_date, kind)`
     : `(order_id, program_slug, customer_name, customer_email, customer_phone, gross_amount, kind)`;
-  const values = hasInvoiceColumn ? `(?, ?, ?, ?, ?, ?, ?, ?)` : `(?, ?, ?, ?, ?, ?, ?)`;
-  const kind = remaining < Math.round(inv.total) ? 'dp' : 'full';
+  const values = hasInvoiceColumn ? `(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)` : `(?, ?, ?, ?, ?, ?, ?)`;
+  const kind = isDpCharge || amountDueNow < Math.round(inv.total) ? 'dp' : 'full';
   const binds: unknown[] = hasInvoiceColumn
-    ? [orderId, inv.id, 'invoice', inv.customer_name, inv.customer_email, inv.customer_phone, remaining, kind]
-    : [orderId, 'invoice', inv.customer_name, inv.customer_email, inv.customer_phone, remaining, kind];
+    ? [
+        orderId, inv.id, 'invoice', inv.customer_name, inv.customer_email, inv.customer_phone,
+        amountDueNow, Math.round(inv.total), Math.max(remaining - amountDueNow, 0),
+        inv.due_date, kind,
+      ]
+    : [orderId, 'invoice', inv.customer_name, inv.customer_email, inv.customer_phone, amountDueNow, kind];
   await db.prepare(`INSERT INTO payments ${columns} VALUES ${values}`).bind(...binds).run();
 
   const result = await createSnapTransaction(config, {
     orderId,
-    grossAmount: remaining,
+    grossAmount: amountDueNow,
     items: [
       {
         id: `invoice-${inv.invoice_no}`.slice(0, 50),
-        name: `Pembayaran invoice ${inv.invoice_no}`.slice(0, 50),
-        price: remaining,
+        name: `${isDpCharge ? 'DP' : 'Pembayaran'} invoice ${inv.invoice_no}`.slice(0, 50),
+        price: amountDueNow,
         quantity: 1,
       },
     ],
@@ -249,7 +311,7 @@ async function createInvoiceSnap(
   }
 
   await updatePaymentSnap(db, orderId, result.token, result.redirectUrl);
-  return { ok: true, orderId, token: result.token, redirectUrl: result.redirectUrl, amount: remaining };
+  return { ok: true, orderId, token: result.token, redirectUrl: result.redirectUrl, amount: amountDueNow };
 }
 
 /* ------------------------------------------------------------------ */

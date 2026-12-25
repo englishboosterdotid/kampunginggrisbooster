@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { checkoutVariants, programs } from '../data/programs';
+import { DP_MINIMUM, DP_PERCENT, policyShortSummary } from '../data/policy';
 import { formatRupiah } from '../lib/midtrans';
 
 export interface Props {
@@ -12,7 +13,10 @@ export interface Props {
   enabled?: boolean;
 }
 
-const { program = '', dpPercent = 30, enabled = false } = Astro.props;
+// DP offline final: 30% minimal Rp250.000. Prop lama dipertahankan agar
+// pemanggil tidak berubah, tetapi nominal selalu mengikuti ketentuan final.
+const { program = '', enabled = false } = Astro.props;
+const dpPercent = DP_PERCENT;
 // `program` may be a program slug (preselect its first reguler online package)
 // or an exact variant id. Rombongan/proposal packages are never in checkout,
 // so no Rp0 option can appear.
@@ -39,8 +43,9 @@ const grouped = programs
           <Icon name="wallet" size={20} strokeWidth={1.9} />
         </span>
         <div>
-          <h2 class="text-lg font-extrabold text-navy-900">Bayar DP online</h2>
+          <h2 class="text-lg font-extrabold text-navy-900">Bayar DP atau lunas</h2>
           <p class="text-xs text-muted">
+            Program offline: DP {DP_PERCENT}% minimal {formatRupiah(DP_MINIMUM)} atau langsung lunas.
             Kartu, transfer bank, QRIS, atau e-wallet — diproses Midtrans.
           </p>
         </div>
@@ -61,7 +66,7 @@ const grouped = programs
             {grouped.map(({ program: p, variants }) => (
               <optgroup label={p.name}>
                 {variants.map(({ variant: v }) => (
-                  <option value={v.id} data-price={v.price} selected={v.id === preselected}>
+                  <option value={v.id} data-price={v.price} data-mode={v.mode} selected={v.id === preselected}>
                     {p.short} — {v.label}{v.minutes ? ` (${v.minutes} menit)` : ''} — {formatRupiah(v.price)}
                   </option>
                 ))}
@@ -135,24 +140,31 @@ const grouped = programs
           <legend class="mb-1.5 block text-xs font-bold text-navy-900">Jumlah bayar</legend>
           <div class="grid gap-2 sm:grid-cols-2">
             <label
+              id="pf-dp-option"
               class="pay-kind relative cursor-pointer rounded-xl border border-line bg-white p-3 transition-colors hover:border-brand-200 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/60"
             >
               <input type="radio" name="kind" value="dp" checked class="sr-only" />
-              <p class="text-xs font-bold text-navy-900">DP {dpPercent}%</p>
+              <p class="text-xs font-bold text-navy-900">DP {dpPercent}% (min. {formatRupiah(DP_MINIMUM)})</p>
               <p class="mt-0.5 text-sm font-extrabold text-brand-700" data-amount="dp">—</p>
-              <p class="mt-0.5 text-[11px] text-muted">Sisanya dibayar saat datang.</p>
+              <p class="mt-0.5 text-[11px] leading-relaxed text-muted" data-dp-note>
+                Khusus program offline. Kursi &amp; camp terkunci setelah DP terverifikasi.
+              </p>
             </label>
 
             <label
               class="pay-kind relative cursor-pointer rounded-xl border border-line bg-white p-3 transition-colors hover:border-brand-200 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/60"
             >
               <input type="radio" name="kind" value="full" class="sr-only" />
-              <p class="text-xs font-bold text-navy-900">Bayar penuh</p>
+              <p class="text-xs font-bold text-navy-900">Bayar lunas</p>
               <p class="mt-0.5 text-sm font-extrabold text-brand-700" data-amount="full">—</p>
-              <p class="mt-0.5 text-[11px] text-muted">Lunas, tidak perlu bawa uang lagi.</p>
+              <p class="mt-0.5 text-[11px] text-muted">Lunas, tidak ada sisa tagihan.</p>
             </label>
           </div>
         </fieldset>
+
+        <p class="rounded-lg bg-cream px-3 py-2.5 text-[11px] leading-relaxed text-muted" data-pay-summary>
+          Pilih paket untuk melihat nominal DP, sisa tagihan, dan batas pelunasan.
+        </p>
 
         <p id="pf-status" class="hidden rounded-lg p-2.5 text-xs" role="status"></p>
 
@@ -160,6 +172,12 @@ const grouped = programs
           <Icon name="credit-card" size={16} />
           Lanjut ke pembayaran
         </button>
+
+        <p class="text-[11px] leading-relaxed text-muted">
+          Dengan melanjutkan pembayaran, kamu menyetujui{' '}
+          <a href="/syarat-ketentuan" class="font-bold text-brand-600 hover:underline">Syarat &amp; Ketentuan English Booster</a>,
+          termasuk kebijakan refund dan reschedule. {policyShortSummary}
+        </p>
 
         <p class="flex items-start gap-2 text-[11px] leading-relaxed text-muted">
           <Icon name="shield" size={13} class="mt-0.5 shrink-0" />
@@ -190,22 +208,54 @@ const grouped = programs
     // Prices come from `data-price` on each option, not from the formatted
     // label — parsing "Rp1.850.000" back into a number is how rounding bugs
     // get introduced.
-    const prices = new Map<string, number>();
+    const variants = new Map<string, { price: number; mode: string }>();
     form.querySelectorAll<HTMLOptionElement>('#pf-program option').forEach((opt) => {
       const price = opt.dataset.price;
-      if (opt.value && price) prices.set(opt.value, Number(price));
+      if (opt.value && price) {
+        variants.set(opt.value, { price: Number(price), mode: opt.dataset.mode ?? '' });
+      }
     });
 
+    const dpInput = form.querySelector<HTMLInputElement>('input[name="kind"][value="dp"]');
+    const fullInput = form.querySelector<HTMLInputElement>('input[name="kind"][value="full"]');
+    const dpOption = document.getElementById('pf-dp-option');
+
     const recompute = () => {
-      const base = prices.get(programSelect.value) ?? 0;
-      const dp = Math.round((base * dpPercent) / 100);
+      const selected = variants.get(programSelect.value);
+      const base = selected?.price ?? 0;
+      const isOffline = selected?.mode === 'Offline';
+      // DP offline final: 30% dari biaya program, minimal Rp250.000.
+      const dp = base ? Math.min(base, Math.max(250000, Math.round((base * dpPercent) / 100))) : 0;
+      const remaining = Math.max(base - dp, 0);
       const dpEl = form.querySelector('[data-amount="dp"]');
       const fullEl = form.querySelector('[data-amount="full"]');
-      if (dpEl) dpEl.textContent = base ? rupiah(dp) : '—';
+      const dpNote = form.querySelector('[data-dp-note]');
+      const summary = form.querySelector('[data-pay-summary]');
+      if (dpEl) dpEl.textContent = base && isOffline ? rupiah(dp) : '—';
       if (fullEl) fullEl.textContent = base ? rupiah(base) : '—';
+      if (dpInput) dpInput.disabled = !isOffline;
+      if (dpOption) dpOption.classList.toggle('opacity-50', Boolean(base && !isOffline));
+      if (base && !isOffline && dpInput?.checked && fullInput) fullInput.checked = true;
+      if (dpNote) {
+        dpNote.textContent = !base
+          ? 'Khusus program offline. Kursi & camp terkunci setelah DP terverifikasi.'
+          : isOffline
+            ? `Sisa ${rupiah(remaining)} paling lambat 3 hari sebelum kelas mulai (intake 11 Januari 2027: 8 Januari 2027).`
+            : 'DP hanya untuk program offline; paket ini dibayar lunas.';
+      }
+      if (summary) {
+        summary.textContent = !base
+          ? 'Pilih paket untuk melihat nominal DP, sisa tagihan, dan batas pelunasan.'
+          : isOffline
+            ? `Total ${rupiah(base)} · DP ${rupiah(dp)} · sisa ${rupiah(remaining)} jatuh tempo paling lambat 8 Januari 2027 (3 hari sebelum intake 11 Januari 2027). Kursi & camp terkunci setelah DP terverifikasi.`
+            : `Total ${rupiah(base)} dibayar lunas, tidak ada sisa tagihan.`;
+      }
     };
 
     programSelect?.addEventListener('change', recompute);
+    form.querySelectorAll('input[name="kind"]').forEach((input) =>
+      input.addEventListener('change', recompute),
+    );
     recompute();
 
     const setError = (field: string, message: string | null) => {

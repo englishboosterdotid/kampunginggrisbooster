@@ -384,6 +384,11 @@ export type PaymentRow = {
   customer_email: string | null;
   customer_phone: string | null;
   gross_amount: number;
+  /** Total biaya program dan sisa setelah pembayaran ini (DP offline). */
+  total_amount?: number | null;
+  remaining_amount?: number | null;
+  /** Batas pelunasan sisa DP (YYYY-MM-DD). */
+  due_date?: string | null;
   kind: 'dp' | 'full';
   status: 'pending' | 'paid' | 'failed' | 'expired' | 'refunded';
   transaction_status: string | null;
@@ -407,14 +412,34 @@ export async function createPayment(
     customerEmail?: string | null;
     customerPhone?: string | null;
     grossAmount: number;
+    totalAmount?: number | null;
+    remainingAmount?: number | null;
+    dueDate?: string | null;
     kind: 'dp' | 'full';
   },
 ): Promise<void> {
+  // Kolom DP ditambah aditif bila belum ada (database live lama).
+  const { results } = await db.prepare(`PRAGMA table_info(payments)`).all<{ name: string }>();
+  const existing = new Set((results ?? []).map((r) => r.name));
+  for (const [column, definition] of [
+    ['total_amount', 'INTEGER'],
+    ['remaining_amount', 'INTEGER'],
+    ['due_date', 'TEXT'],
+  ] as const) {
+    if (!existing.has(column)) {
+      try {
+        await db.prepare(`ALTER TABLE payments ADD COLUMN ${column} ${definition}`).run();
+      } catch {
+        /* Balapan request bersamaan: kolom sudah ditambah request lain. */
+      }
+    }
+  }
   await db
     .prepare(
       `INSERT INTO payments
-         (order_id, lead_id, program_slug, customer_name, customer_email, customer_phone, gross_amount, kind)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+         (order_id, lead_id, program_slug, customer_name, customer_email, customer_phone,
+          gross_amount, total_amount, remaining_amount, due_date, kind)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       input.orderId,
@@ -424,6 +449,9 @@ export async function createPayment(
       input.customerEmail ?? null,
       input.customerPhone ?? null,
       input.grossAmount,
+      input.totalAmount ?? input.grossAmount,
+      input.remainingAmount ?? 0,
+      input.dueDate ?? null,
       input.kind,
     )
     .run();

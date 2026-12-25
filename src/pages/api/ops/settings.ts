@@ -42,6 +42,9 @@ const MAX_LENGTH: Record<string, number> = {
   payment_instructions: 2000,
   qris_note: 500,
   ewallet: 500,
+  // Template kebijakan final cukup panjang; jangan terpotong batas default.
+  refund_policy: 6000,
+  reschedule_policy: 6000,
 };
 
 function pickOpsSettings(settings: Record<string, string>): Record<string, string> {

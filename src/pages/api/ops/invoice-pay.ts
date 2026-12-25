@@ -34,6 +34,9 @@ type InvoiceRow = {
   total: number;
   paid_amount: number;
   remaining: number;
+  due_date: string | null;
+  payment_plan: string | null;
+  dp_amount: number | null;
   status: string;
 };
 
@@ -129,19 +132,34 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
       );
     }
 
+    // Rencana DP: tagih DP dulu sampai terverifikasi, setelah itu sisa.
+    const plan = String(inv.payment_plan ?? 'lunas').toLowerCase() === 'dp' ? 'dp' : 'lunas';
+    const dpTarget = Math.max(0, Math.round(inv.dp_amount || 0));
+    const paidSoFar = Math.max(0, Math.round(inv.paid_amount || 0));
+    const amountDueNow =
+      plan === 'dp' && dpTarget > paidSoFar
+        ? Math.min(remaining, dpTarget - paidSoFar)
+        : remaining;
+    const isDpCharge = plan === 'dp' && dpTarget > paidSoFar;
+
     const orderId = makeOrderId(/sail/i.test(inv.brand ?? '') ? 'SAIL' : 'EB');
     const hasInvoiceColumn = await ensurePaymentsInvoiceColumn(db);
-    const kind = remaining < Math.round(inv.total) ? 'dp' : 'full';
+    const kind = isDpCharge || amountDueNow < Math.round(inv.total) ? 'dp' : 'full';
 
     // Baris payments dulu, baru Snap: webhook selalu menemukan order-nya.
     if (hasInvoiceColumn) {
       await db
         .prepare(
           `INSERT INTO payments
-             (order_id, invoice_id, program_slug, customer_name, customer_email, customer_phone, gross_amount, kind)
-           VALUES (?, ?, 'invoice', ?, ?, ?, ?, ?)`,
+             (order_id, invoice_id, program_slug, customer_name, customer_email, customer_phone,
+              gross_amount, total_amount, remaining_amount, due_date, kind)
+           VALUES (?, ?, 'invoice', ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
-        .bind(orderId, inv.id, inv.customer_name, inv.customer_email, inv.customer_phone, remaining, kind)
+        .bind(
+          orderId, inv.id, inv.customer_name, inv.customer_email, inv.customer_phone,
+          amountDueNow, Math.round(inv.total), Math.max(remaining - amountDueNow, 0),
+          inv.due_date, kind,
+        )
         .run();
     } else {
       await db
@@ -150,18 +168,18 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
              (order_id, program_slug, customer_name, customer_email, customer_phone, gross_amount, kind)
            VALUES (?, 'invoice', ?, ?, ?, ?, ?)`,
         )
-        .bind(orderId, inv.customer_name, inv.customer_email, inv.customer_phone, remaining, kind)
+        .bind(orderId, inv.customer_name, inv.customer_email, inv.customer_phone, amountDueNow, kind)
         .run();
     }
 
     const result = await createSnapTransaction(config, {
       orderId,
-      grossAmount: remaining,
+      grossAmount: amountDueNow,
       items: [
         {
           id: `invoice-${inv.invoice_no}`.slice(0, 50),
-          name: `Pembayaran invoice ${inv.invoice_no}`.slice(0, 50),
-          price: remaining,
+          name: `${isDpCharge ? 'DP' : 'Pembayaran'} invoice ${inv.invoice_no}`.slice(0, 50),
+          price: amountDueNow,
           quantity: 1,
         },
       ],
@@ -189,7 +207,7 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
     await audit(db, user, 'invoice.midtrans.create', 'invoices', inv.id, {
       order_id: orderId,
       invoice_no: inv.invoice_no,
-      amount: remaining,
+      amount: amountDueNow,
     });
 
     return json({
@@ -197,7 +215,7 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
       orderId,
       token: result.token,
       redirectUrl: result.redirectUrl,
-      amount: remaining,
+      amount: amountDueNow,
       invoice_no: inv.invoice_no,
     });
   } catch (err) {

@@ -35,10 +35,35 @@ const variantLabel = foundVariant
   ? `${foundVariant.program.name} — ${foundVariant.variant.label}`
   : program?.name;
 
-const baseAmount = foundVariant?.variant.price ?? payment?.gross_amount ?? 0;
-// Still owed at the counter: full price minus whatever was paid online now.
+const baseAmount =
+  payment?.total_amount ?? foundVariant?.variant.price ?? payment?.gross_amount ?? 0;
+// Sisa tagihan DP: tersimpan saat checkout; data lama dihitung dari harga paket.
 const remaining =
-  payment && payment.kind === 'dp' ? Math.max(baseAmount - payment.gross_amount, 0) : 0;
+  payment && payment.kind === 'dp'
+    ? payment.remaining_amount ?? Math.max(baseAmount - payment.gross_amount, 0)
+    : 0;
+const dueDate = payment?.due_date ?? (payment?.kind === 'dp' && remaining > 0 ? '2027-01-08' : null);
+const dueLabel = dueDate
+  ? new Date(`${dueDate.slice(0, 10)}T00:00:00`).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  : null;
+const todayWib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const remainderOverdue = Boolean(
+  payment?.kind === 'dp' && remaining > 0 && dueDate && dueDate.slice(0, 10) < todayWib,
+);
+const dpStatusLabel =
+  payment?.kind !== 'dp'
+    ? 'Bayar lunas'
+    : payment.status === 'paid'
+      ? remaining > 0
+        ? remainderOverdue
+          ? 'DP terverifikasi — sisa lewat jatuh tempo'
+          : 'DP terverifikasi — menunggu pelunasan sisa'
+        : 'Lunas'
+      : 'DP belum terverifikasi';
 
 const views = {
   paid: {
@@ -148,9 +173,17 @@ const pageTitle = view
             {formatRupiah(payment.gross_amount)}
           </p>
           <p class="mt-1 text-xs text-muted">
-            {payment.kind === 'full' ? 'Pembayaran penuh' : 'Uang muka (DP)'}
+            {dpStatusLabel}
             {variantLabel ? ` · ${variantLabel}` : ''}
           </p>
+          {payment.kind === 'dp' && payment.status === 'paid' && remaining > 0 && (
+            <p class="mx-auto mt-3 max-w-md rounded-lg bg-cream px-3 py-2.5 text-xs leading-relaxed text-navy-800">
+              Kursi kelas dan camp terkunci. Sisa <strong>{formatRupiah(remaining)}</strong> paling
+              lambat <strong>{dueLabel}</strong> (3 hari sebelum kelas mulai).
+              {remainderOverdue &&
+                ' Batas itu sudah lewat: kursi dapat dilepas dan DP dialihkan ke intake berikutnya sesuai ketentuan — segera hubungi admin.'}
+            </p>
+          )}
 
           {payment.status === 'pending' && payment.snap_redirect && (
             <a href={payment.snap_redirect} class="btn btn-primary mt-6 w-full">
@@ -204,10 +237,26 @@ const pageTitle = view
                 </dd>
               </div>
             )}
-            {payment.status === 'paid' && remaining > 0 && (
+            <div class="flex items-start justify-between gap-4 p-3">
+              <dt class="text-xs font-semibold text-muted">Total biaya program</dt>
+              <dd class="text-right text-sm font-bold text-navy-900">{formatRupiah(baseAmount)}</dd>
+            </div>
+            <div class="flex items-start justify-between gap-4 p-3">
+              <dt class="text-xs font-semibold text-muted">Status pembayaran</dt>
+              <dd class="text-right text-sm font-bold text-navy-900">{dpStatusLabel}</dd>
+            </div>
+            {remaining > 0 && (
               <div class="flex items-start justify-between gap-4 bg-cream/60 p-3">
-                <dt class="text-xs font-semibold text-muted">Sisa dibayar saat datang</dt>
+                <dt class="text-xs font-semibold text-muted">Sisa tagihan</dt>
                 <dd class="text-right text-sm font-extrabold text-navy-900">{formatRupiah(remaining)}</dd>
+              </div>
+            )}
+            {dueLabel && remaining > 0 && (
+              <div class="flex items-start justify-between gap-4 bg-cream/60 p-3">
+                <dt class="text-xs font-semibold text-muted">Jatuh tempo sisa</dt>
+                <dd class="text-right text-sm font-extrabold text-navy-900">
+                  {dueLabel}{remainderOverdue ? ' (lewat)' : ''}
+                </dd>
               </div>
             )}
           </dl>

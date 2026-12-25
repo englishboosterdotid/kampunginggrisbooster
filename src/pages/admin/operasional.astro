@@ -434,7 +434,10 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
           col('Invoice', ['invoice_number', 'number', 'code', 'id'], 'main', ['participant_name', 'name']),
           col('Brand', 'brand', 'brand'),
           col('Total', ['total_amount', 'total', 'amount'], 'money'),
-          col('Jatuh tempo', ['due_date', 'due_at'], 'date'),
+          col('DP / sudah dibayar', ['dp_amount'], 'dp_paid'),
+          col('Sisa', ['remaining'], 'money'),
+          col('Jatuh tempo sisa', ['due_date', 'due_at'], 'followup'),
+          col('Status DP/sisa', ['payment_state_label'], 'text'),
           col('Status', 'status', 'status'),
         ],
         fields: [
@@ -444,7 +447,12 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
           { key: 'participant_id', label: 'ID peserta (bila ada)', type: 'number' },
           { key: 'discount', label: 'Diskon (Rp)', type: 'number' },
           F.brand,
-          { key: 'due_date', label: 'Jatuh tempo', type: 'date' },
+          { key: 'payment_plan', label: 'Pilihan bayar', type: 'select', options: opts([
+            { value: 'lunas', label: 'Bayar lunas' },
+            { value: 'dp', label: 'DP 30% (min. Rp250.000) — offline' },
+          ]) },
+          { key: 'start_date', label: 'Tanggal kelas mulai', type: 'date' },
+          { key: 'due_date', label: 'Jatuh tempo sisa (kosongkan = otomatis 3 hari sebelum mulai)', type: 'date' },
           F.status(['draft', 'menunggu', 'sebagian', 'lunas', 'jatuh_tempo', 'batal', 'refund']),
           { key: 'items', label: 'Rincian tagihan', type: 'items', full: true },
           F.notes,
@@ -797,6 +805,13 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
       var main;
       switch (column.fmt) {
         case 'money': main = v == null ? '—' : fmtMoney(v); break;
+        case 'dp_paid': {
+          var plan = String(row.payment_plan || 'lunas').toLowerCase();
+          main = plan === 'dp'
+            ? 'DP ' + fmtMoney(v || 0) + '<span class="ops-cell-sub">Terbayar ' + fmtMoney(row.paid_amount || 0) + '</span>'
+            : 'Lunas<span class="ops-cell-sub">Terbayar ' + fmtMoney(row.paid_amount || 0) + '</span>';
+          break;
+        }
         case 'date': main = fmtDate(v); break;
         case 'datetime': main = fmtDateTime(v); break;
         case 'status': main = v == null ? '—' : chip(v); break;
@@ -1045,7 +1060,8 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
       return '<div class="ops-field ops-field-full"><label>Rincian tagihan</label>' +
         '<div id="ops-items">' + rowsHtml + '</div>' +
         '<button type="button" class="ops-btn ops-btn-sm" id="ops-add-item">+ Baris</button>' +
-        '<p class="ops-help">Total: <strong id="ops-items-total">Rp0</strong></p></div>';
+        '<p class="ops-help">Total: <strong id="ops-items-total">Rp0</strong></p>' +
+        '<p class="ops-help">Pilihan DP: nominal DP 30% (min. Rp250.000), sisa tagihan, dan jatuh tempo sisa (3 hari sebelum kelas mulai) dihitung otomatis saat invoice disimpan.</p></div>';
     }
     function bindItems() {
       var wrap = document.getElementById('ops-items');
@@ -1275,9 +1291,11 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
         { key: 'payment_instructions', label: 'Instruksi pembayaran', type: 'textarea', full: true,
           help: 'Tampil ke peserta saat membayar manual, mis. sertakan nama peserta di berita transfer lalu unggah bukti.' },
       ] },
-      { title: 'Kebijakan', fields: [
-        { key: 'refund_policy', label: 'Kebijakan refund', type: 'textarea', full: true },
-        { key: 'reschedule_policy', label: 'Kebijakan reschedule / pindah jadwal', type: 'textarea', full: true },
+      { title: 'Kebijakan', note: 'Template final berlaku 25 Desember 2026, termasuk DP offline 30% (min. Rp250.000), sisa paling lambat 3 hari sebelum kelas mulai, dan kursi/camp terkunci setelah DP terverifikasi. Halaman publik: /syarat-ketentuan. Ubah teks di sini hanya bila ketentuan resmi berubah.', fields: [
+        { key: 'refund_policy', label: 'Template kebijakan refund & DP (invoice/WhatsApp)', type: 'textarea', full: true,
+          help: 'Terisi otomatis dari ketentuan final bila masih kosong.' },
+        { key: 'reschedule_policy', label: 'Template kebijakan reschedule / jadwal (invoice/WhatsApp)', type: 'textarea', full: true,
+          help: 'Intake 11 Januari 2027, batas daftar 8 Januari 2027, offline Main 1–5 + camp, online bergilir, sertifikat 75%.' },
       ] },
     ];
 
@@ -1308,7 +1326,7 @@ const role = (Astro.locals.user?.role ?? 'viewer').toLowerCase();
               '<div class="ops-form-grid">' + group.fields.map(function (f) {
                 var v = values[f.key] == null ? '' : String(values[f.key]);
                 var input = f.type === 'textarea'
-                  ? '<textarea class="ops-textarea" id="ops-s-' + f.key + '" name="' + f.key + '" rows="3">' + esc(v) + '</textarea>'
+                  ? '<textarea class="ops-textarea" id="ops-s-' + f.key + '" name="' + f.key + '" rows="' + (f.key.indexOf('_policy') !== -1 ? '10' : '3') + '">' + esc(v) + '</textarea>'
                   : '<input class="ops-input" id="ops-s-' + f.key + '" name="' + f.key + '" type="' + f.type + '" value="' + esc(v) + '"' +
                     (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + '>';
                 return '<div class="ops-field' + (f.full ? ' ops-field-full' : '') + '">' +

@@ -46,7 +46,9 @@ const uid = `calc-${program.slug}`;
         Senin–Kamis 4 main class (60 menit) + kelas camp pagi (45 menit) dan malam (60 menit)
         = <strong class="font-bold text-navy-900">6 pertemuan/hari</strong>, plus exam Jumat
         90 menit. Main class maks. 8 peserta. Harga per peserta, sudah termasuk camp, modul,
-        dan sertifikat fisik; merchandise termasuk mulai 1 bulan.
+        dan sertifikat fisik; merchandise termasuk mulai 1 bulan. Bisa DP 30% (minimal
+        Rp250.000) atau lunas; kursi/camp terkunci setelah DP terverifikasi dan sisa paling
+        lambat 3 hari sebelum kelas mulai.
       </p>
       <div class="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {recommended.map((v) => (
@@ -305,10 +307,13 @@ const uid = `calc-${program.slug}`;
       const perDay = main + (camp ? 2 : 0);
       priceEl.textContent = rupiah(row.price) + ' / peserta';
       detailEl.textContent = `Main ${main}/hari${camp ? ' + camp pagi & malam' : ' tanpa camp'} · ${durationLabel} · ${perDay} pertemuan/hari Sen–Kam + exam Jumat · total ${row.meetings} pertemuan · ${row.hours} jam`;
+      const dp = Math.min(row.price, Math.max(250000, Math.round(row.price * 0.3)));
+      const remaining = Math.max(row.price - dp, 0);
       noteEl.textContent =
-        camp && durationEl.value !== '2-minggu'
-          ? 'Termasuk camp, modul, merchandise, dan sertifikat fisik. Makan individu tidak termasuk.'
-          : 'Termasuk modul dan sertifikat fisik. Merchandise add-on Rp99.000. Makan individu tidak termasuk.';
+        (camp && durationEl.value !== '2-minggu'
+          ? 'Termasuk camp, modul, merchandise, dan sertifikat fisik. Makan individu tidak termasuk. '
+          : 'Termasuk modul dan sertifikat fisik. Merchandise add-on Rp99.000. Makan individu tidak termasuk. ') +
+        `DP ${rupiah(dp)} atau lunas ${rupiah(row.price)}; sisa ${rupiah(remaining)} paling lambat 3 hari sebelum kelas mulai (intake 11 Januari 2027: 8 Januari 2027).`;
     };
     [durationEl, mainEl, campEl].forEach((el) => el.addEventListener('change', update));
     update();

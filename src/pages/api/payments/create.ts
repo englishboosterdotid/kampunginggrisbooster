@@ -2,6 +2,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { variantById } from '../../../data/programs';
+import { DP_PERCENT, DP_REMAINDER_DUE_ISO, dpAmount } from '../../../data/policy';
 import { createPayment, getDb, getSettings, updatePaymentSnap } from '../../../lib/db';
 import {
   createSnapTransaction,
@@ -18,12 +19,7 @@ const json = (data: unknown, status = 200) =>
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-/** DP percentage comes from settings so the admin can change it without deploying. */
-function dpPercent(raw: string | undefined): number {
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n <= 0 || n > 100) return 30;
-  return Math.round(n);
-}
+/** DP offline final: 30% dari biaya program, minimal Rp250.000 (lihat data/policy). */
 
 export const POST: APIRoute = async ({ request, locals, url }) => {
   let body: Record<string, unknown>;
@@ -54,6 +50,10 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
   if (!found || !variant?.checkout || !(variant.price > 0)) {
     errors.program = 'Pilih paket program (mode, durasi, dan intensitas) yang tersedia.';
   }
+  // DP hanya untuk program offline; paket online dibayar lunas.
+  if (kind === 'dp' && variant && variant.mode !== 'Offline') {
+    errors.program = 'DP hanya tersedia untuk program offline. Paket online dibayar lunas.';
+  }
 
   if (Object.keys(errors).length > 0) {
     return json({ error: 'Periksa kembali data Anda.', fields: errors }, 422);
@@ -74,17 +74,19 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
     );
   }
 
-  const percent = dpPercent(settings.midtrans_dp_percent);
+  const percent = DP_PERCENT;
   const baseAmount = variant!.price;
-  const grossAmount =
-    kind === 'full' ? baseAmount : Math.round((baseAmount * percent) / 100);
+  const grossAmount = kind === 'full' ? baseAmount : dpAmount(baseAmount, percent);
+  const remainingAmount = Math.max(baseAmount - grossAmount, 0);
+  // Sisa DP paling lambat 3 hari sebelum kelas mulai (intake 11 Jan 2027 → 8 Jan 2027).
+  const dueDate = kind === 'dp' && remainingAmount > 0 ? DP_REMAINDER_DUE_ISO : null;
 
   const orderId = makeOrderId();
 
   const items: SnapItem[] = [
     {
       id: `${variant!.id}-${kind}`.slice(0, 50),
-      name: `${program!.short} ${variant!.label} — ${kind === 'full' ? 'pelunasan' : `DP ${percent}%`}`.slice(0, 50),
+      name: `${program!.short} ${variant!.label} — ${kind === 'full' ? 'bayar lunas' : `DP ${percent}%`}`.slice(0, 50),
       price: grossAmount,
       quantity: 1,
     },
@@ -117,6 +119,9 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
       customerEmail: email || null,
       customerPhone: phone || null,
       grossAmount,
+      totalAmount: baseAmount,
+      remainingAmount,
+      dueDate,
       kind,
     });
 
@@ -134,6 +139,9 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
     token: result.token,
     redirectUrl: result.redirectUrl,
     grossAmount,
+    totalAmount: baseAmount,
+    remainingAmount,
+    dueDate,
     kind,
   });
 };

@@ -17,6 +17,7 @@ const STATIC_ROUTES: { path: string; changefreq: string; priority: string }[] = 
   { path: '/biaya-jadwal', changefreq: 'monthly', priority: '0.9' },
   { path: '/cek-level', changefreq: 'monthly', priority: '0.9' },
   { path: '/legalitas', changefreq: 'yearly', priority: '0.6' },
+  { path: '/syarat-ketentuan', changefreq: 'monthly', priority: '0.5' },
   { path: '/kebijakan-privasi', changefreq: 'yearly', priority: '0.2' },
 ];
 

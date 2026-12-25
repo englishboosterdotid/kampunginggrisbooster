@@ -153,8 +153,11 @@ const methodLabel: Record<string, string> = {
                       {statusLabel[row.status]}
                     </span>
                     <span class="chip bg-cream text-muted">
-                      {row.kind === 'dp' ? 'DP' : 'Pelunasan'}
+                      {row.kind === 'dp' ? 'DP 30% (min. Rp250.000)' : 'Bayar lunas'}
                     </span>
+                    {row.kind === 'dp' && row.status === 'paid' && (row.remaining_amount ?? 0) > 0 && (
+                      <span class="chip chip-blue">DP terverifikasi — menunggu sisa</span>
+                    )}
                     {row.payment_type && (
                       <span class="chip bg-cream text-muted">
                         {methodLabel[row.payment_type] ?? row.payment_type}
@@ -181,6 +184,15 @@ const methodLabel: Record<string, string> = {
                         <Icon name="whatsapp" size={12} class="text-[#25D366]" />
                         {row.customer_phone}
                       </a>
+                    )}
+                    {row.total_amount != null && (
+                      <span>Total {formatRupiah(row.total_amount)}</span>
+                    )}
+                    {row.kind === 'dp' && (
+                      <span>
+                        Sisa {formatRupiah(row.remaining_amount ?? 0)}
+                        {row.due_date ? ` · jatuh tempo ${formatDateShort(row.due_date)}` : ''}
+                      </span>
                     )}
                     <span class="inline-flex items-center gap-1">
                       <Icon name="clock" size={12} />

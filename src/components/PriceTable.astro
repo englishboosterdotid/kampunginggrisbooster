@@ -1,6 +1,13 @@
 ---
 import EnglishCampDetails from './EnglishCampDetails.astro';
-import { englishCampDetails, formatPrice, perSessionPrice, type Program } from '../data/programs';
+import {
+  campAddOnLabel,
+  englishCampDetails,
+  formatPrice,
+  offlineDurations,
+  recommendedOffline,
+  type Program,
+} from '../data/programs';
 
 export interface Props {
   program: Program;
@@ -9,43 +16,174 @@ export interface Props {
 }
 
 const { program, hideTitle = false } = Astro.props;
-const reguler = program.variants.filter((v) => v.format === 'Reguler');
+const online = program.variants.filter((v) => v.format === 'Reguler' && v.mode === 'Online');
+const offline = program.variants.filter((v) => v.format === 'Reguler' && v.mode === 'Offline');
 const privates = program.variants.filter((v) => v.format === 'Private');
 const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
+const recommended = recommendedOffline(program);
 const modes = ['Online', 'Offline'] as const;
+// Data kalkulator: hanya field yang dibutuhkan browser.
+const calcData = offline.map((v) => ({
+  main: v.mainPerDay,
+  camp: v.camp,
+  durationId: v.durationId,
+  price: v.price,
+  meetings: v.totalMeetings,
+  hours: v.totalHours,
+}));
+const uid = `calc-${program.slug}`;
 ---
 
-<div class="space-y-8">
+<div class="min-w-0 space-y-8">
   {!hideTitle && <h3 class="text-lg font-extrabold text-navy-900">{program.name}</h3>}
 
-  {reguler.length > 0 && (
+  {offline.length > 0 && (
     <div>
       <h4 class="text-sm font-extrabold uppercase tracking-wide text-navy-900">
-        Kelas reguler · 90 menit/pertemuan · maks. 8 peserta
+        Offline di Pare · rekomendasi full camp Main 4/hari
       </h4>
-      <div class="mt-3 overflow-x-auto rounded-2xl border border-line">
-        <table class="w-full min-w-[560px] text-left text-sm">
+      <p class="mt-1 text-xs leading-relaxed text-muted">
+        Senin–Kamis 4 main class (60 menit) + kelas camp pagi (45 menit) dan malam (60 menit)
+        = <strong class="font-bold text-navy-900">6 pertemuan/hari</strong>, plus exam Jumat
+        90 menit. Main class maks. 8 peserta. Harga per peserta, sudah termasuk camp, modul,
+        dan sertifikat fisik; merchandise termasuk mulai 1 bulan.
+      </p>
+      <div class="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        {recommended.map((v) => (
+          <div class="min-w-0 rounded-2xl border-2 border-crimson-500/60 bg-crimson-500/[0.04] p-3.5">
+            <p class="text-[11px] font-extrabold uppercase tracking-wide text-crimson-600">
+              {v.durationLabel} · rekomendasi
+            </p>
+            <p class="mt-1 break-words text-base font-extrabold text-navy-900 sm:text-lg">
+              {formatPrice(v.price)}
+            </p>
+            <p class="mt-0.5 text-[11px] leading-relaxed text-muted">
+              {v.totalMeetings} pertemuan · {v.totalHours} jam
+            </p>
+          </div>
+        ))}
+      </div>
+      {program.slug === 'whv-ready' && (
+        <p class="mt-2 text-xs leading-relaxed text-muted">
+          WHV-Ready 2 minggu hanya sprint kesiapan setelah cek level/dokumen awal, bukan
+          program pemula. Pemula diarahkan Foundation/Speaking dulu.
+        </p>
+      )}
+
+      {/* Kalkulator intensitas lain */}
+      <div class="mt-5 rounded-2xl border border-line bg-cream/50 p-4 sm:p-5" data-price-calc>
+        <p class="text-sm font-extrabold text-navy-900">Pilih intensitas lain</p>
+        <p class="mt-0.5 text-xs leading-relaxed text-muted">
+          Main 1–2/hari cocok bila jadwal utamamu di lembaga lain. Full camp tersedia Main
+          3/hari (5 pertemuan/hari), Main 4/hari (6/hari, rekomendasi), dan Main 5/hari
+          (7/hari). Camp juga bisa jadi add-on untuk Main 1–5.
+        </p>
+        <div class="mt-3 grid gap-3 sm:grid-cols-3">
+          <div class="min-w-0">
+            <label for={`${uid}-duration`} class="mb-1 block text-xs font-bold text-navy-900">Durasi</label>
+            <select id={`${uid}-duration`} data-calc-duration class="w-full min-w-0 rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-navy-900">
+              {offlineDurations.map((d) => (
+                <option value={d.id} selected={d.id === '1-bulan'}>{d.label}</option>
+              ))}
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for={`${uid}-main`} class="mb-1 block text-xs font-bold text-navy-900">Main class / hari</label>
+            <select id={`${uid}-main`} data-calc-main class="w-full min-w-0 rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-navy-900">
+              {[1, 2, 3, 4, 5].map((m) => (
+                <option value={m} selected={m === 4}>Main {m}/hari{m === 4 ? ' (rekomendasi)' : ''}</option>
+              ))}
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for={`${uid}-camp`} class="mb-1 block text-xs font-bold text-navy-900">Camp</label>
+            <select id={`${uid}-camp`} data-calc-camp class="w-full min-w-0 rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-navy-900">
+              <option value="camp" selected>Full camp (pagi + malam)</option>
+              <option value="tanpa">Tanpa camp</option>
+            </select>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl bg-white px-4 py-3">
+          <span class="text-xs font-semibold text-muted" data-calc-detail>—</span>
+          <span class="text-lg font-extrabold text-navy-900" data-calc-price>—</span>
+        </div>
+        <p class="mt-2 text-[11px] leading-relaxed text-muted" data-calc-note></p>
+        <script type="application/json" data-calc-data set:html={JSON.stringify(calcData)} />
+      </div>
+
+      {/* Matriks lengkap */}
+      <details class="group mt-4 rounded-2xl border border-line bg-white">
+        <summary class="cursor-pointer list-none px-4 py-3.5 text-sm font-extrabold text-navy-900 [&::-webkit-details-marker]:hidden">
+          Lihat matriks lengkap Main 1–5, tanpa camp &amp; full camp
+          <span class="float-right text-crimson-600 group-open:hidden">+</span>
+          <span class="float-right hidden text-crimson-600 group-open:inline">−</span>
+        </summary>
+        <div class="space-y-5 border-t border-line px-4 py-4">
+          {[1, 2, 3, 4, 5].map((main) => (
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold uppercase tracking-wide text-navy-900">
+                Main {main}/hari
+                {main === 4 && <span class="ml-1 normal-case text-crimson-600">· full camp rekomendasi (6 pertemuan/hari)</span>}
+                {main === 3 && <span class="ml-1 normal-case text-muted">· full camp 5 pertemuan/hari</span>}
+                {main === 5 && <span class="ml-1 normal-case text-muted">· full camp 7 pertemuan/hari</span>}
+              </p>
+              <table class="mt-2 w-full table-fixed text-left text-xs sm:text-sm">
+                <thead class="text-[11px] uppercase tracking-wide text-muted">
+                  <tr>
+                    <th class="w-[24%] py-1.5 pr-2 font-semibold">Durasi</th>
+                    <th class="w-[38%] py-1.5 pr-2 font-semibold">Tanpa camp</th>
+                    <th class="w-[38%] py-1.5 font-semibold">{main >= 3 ? 'Full camp' : 'Dengan camp'}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                  {offlineDurations.map((d) => {
+                    const tanpa = offline.find((v) => v.mainPerDay === main && !v.camp && v.durationId === d.id);
+                    const camp = offline.find((v) => v.mainPerDay === main && v.camp && v.durationId === d.id);
+                    return (
+                      <tr class={main === 4 ? 'font-semibold' : ''}>
+                        <td class="py-2 pr-2 text-muted">{d.label}</td>
+                        <td class="break-words py-2 pr-2 text-navy-900">{tanpa && formatPrice(tanpa.price)}</td>
+                        <td class="break-words py-2 font-extrabold text-navy-900">{camp && formatPrice(camp.price)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ))}
+          <p class="text-[11px] leading-relaxed text-muted">
+            Camp add-on (tempat tinggal camp + kelas camp pagi &amp; malam): {campAddOnLabel}.
+            Semua pilihan offline termasuk modul dan sertifikat fisik setelah menyelesaikan
+            program dan penilaian. Merchandise kaos, tote bag, dan gantungan kunci termasuk
+            pada paket camp mulai 1 bulan; paket camp 2 minggu dan semua tanpa camp,
+            merchandise add-on Rp99.000. Makan peserta individu tidak termasuk, hanya untuk
+            rombongan atau permintaan khusus dengan biaya tertulis. Transport belum termasuk.
+          </p>
+        </div>
+      </details>
+    </div>
+  )}
+
+  {online.length > 0 && (
+    <div>
+      <h4 class="text-sm font-extrabold uppercase tracking-wide text-navy-900">
+        Online reguler · 90 menit/pertemuan · maks. 8 peserta
+      </h4>
+      <div class="mt-3 overflow-hidden rounded-2xl border border-line">
+        <table class="w-full table-fixed text-left text-sm">
           <thead class="bg-cream text-xs uppercase tracking-wide text-muted">
             <tr>
-              <th class="px-4 py-3">Mode</th>
-              <th class="px-4 py-3">Pertemuan</th>
-              <th class="px-4 py-3">Harga per peserta</th>
-              <th class="px-4 py-3">Per pertemuan</th>
+              <th class="w-1/2 px-4 py-3">Pertemuan</th>
+              <th class="w-1/2 px-4 py-3">Harga per peserta</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-line bg-white">
-            {modes.map((mode) =>
-              reguler
-                .filter((v) => v.mode === mode)
-                .map((v) => (
-                  <tr>
-                    <td class="px-4 py-3 font-bold text-navy-900">{v.mode}</td>
-                    <td class="px-4 py-3 text-muted">{v.sessions} pertemuan × 90 menit</td>
-                    <td class="px-4 py-3 font-extrabold text-navy-900">{formatPrice(v.price)}</td>
-                    <td class="px-4 py-3 text-muted">{formatPrice(perSessionPrice(v) ?? 0)}/pertemuan</td>
-                  </tr>
-                )),
-            )}
+            {online.map((v) => (
+              <tr>
+                <td class="px-4 py-3 text-muted">{v.sessions} pertemuan × 90 menit</td>
+                <td class="break-words px-4 py-3 font-extrabold text-navy-900">{formatPrice(v.price)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -61,14 +199,13 @@ const modes = ['Online', 'Offline'] as const;
         Jadwal private disepakati bersama admin dan tutor. Private adalah persiapan terarah dan
         tidak menjanjikan skor, kelulusan interview, visa/WHV, atau pekerjaan.
       </p>
-      <div class="mt-3 overflow-x-auto rounded-2xl border border-line">
-        <table class="w-full min-w-[560px] text-left text-sm">
+      <div class="mt-3 overflow-hidden rounded-2xl border border-line">
+        <table class="w-full table-fixed text-left text-sm">
           <thead class="bg-cream text-xs uppercase tracking-wide text-muted">
             <tr>
-              <th class="px-4 py-3">Mode</th>
-              <th class="px-4 py-3">Sesi</th>
-              <th class="px-4 py-3">Harga per peserta</th>
-              <th class="px-4 py-3">Per sesi</th>
+              <th class="w-[30%] px-3 py-3 sm:px-4">Mode</th>
+              <th class="w-[30%] px-3 py-3 sm:px-4">Sesi</th>
+              <th class="w-[40%] px-3 py-3 sm:px-4">Harga per peserta</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-line bg-white">
@@ -77,10 +214,9 @@ const modes = ['Online', 'Offline'] as const;
                 .filter((v) => v.mode === mode)
                 .map((v) => (
                   <tr>
-                    <td class="px-4 py-3 font-bold text-navy-900">{v.mode}</td>
-                    <td class="px-4 py-3 text-muted">{v.sessions} sesi × 60 menit</td>
-                    <td class="px-4 py-3 font-extrabold text-navy-900">{formatPrice(v.price)}</td>
-                    <td class="px-4 py-3 text-muted">{formatPrice(perSessionPrice(v) ?? 0)}/sesi</td>
+                    <td class="px-3 py-3 font-bold text-navy-900 sm:px-4">{v.mode}</td>
+                    <td class="px-3 py-3 text-muted sm:px-4">{v.sessions} sesi × 60 menit</td>
+                    <td class="break-words px-3 py-3 font-extrabold text-navy-900 sm:px-4">{formatPrice(v.price)}</td>
                   </tr>
                 )),
             )}
@@ -99,13 +235,13 @@ const modes = ['Online', 'Offline'] as const;
         English Camp dihitung per siswa untuk 2 minggu. Career English Day tetap tersedia per
         rombongan. Keduanya melalui proposal tertulis, bukan checkout.
       </p>
-      <div class="mt-3 overflow-x-auto rounded-2xl border border-line">
-        <table class="w-full min-w-[640px] text-left text-sm">
+      <div class="mt-3 overflow-hidden rounded-2xl border border-line">
+        <table class="w-full table-fixed text-left text-sm">
           <thead class="bg-cream text-xs uppercase tracking-wide text-muted">
             <tr>
-              <th class="px-4 py-3">Paket</th>
-              <th class="px-4 py-3">Kamar / keterangan</th>
-              <th class="px-4 py-3">Harga</th>
+              <th class="w-[30%] px-3 py-3 sm:px-4">Paket</th>
+              <th class="w-[38%] px-3 py-3 sm:px-4">Kamar / keterangan</th>
+              <th class="w-[32%] px-3 py-3 sm:px-4">Harga</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-line bg-white">
@@ -113,11 +249,11 @@ const modes = ['Online', 'Offline'] as const;
               const tier = englishCampDetails.tiers.find((t) => t.variantId === v.id);
               return (
                 <tr>
-                  <td class="px-4 py-3 font-bold text-navy-900">{v.label}</td>
-                  <td class="px-4 py-3 leading-relaxed text-muted">
+                  <td class="break-words px-3 py-3 font-bold text-navy-900 sm:px-4">{v.label}</td>
+                  <td class="break-words px-3 py-3 leading-relaxed text-muted sm:px-4">
                     {tier ? `${tier.room} · ${tier.facilities}` : `${v.participants} · ${v.mode}`}
                   </td>
-                  <td class="whitespace-nowrap px-4 py-3 font-extrabold text-navy-900">
+                  <td class="break-words px-3 py-3 font-extrabold text-navy-900 sm:px-4">
                     {v.priceFrom ? 'Mulai ' : ''}{formatPrice(v.price)} {v.unit}
                   </td>
                 </tr>
@@ -132,16 +268,49 @@ const modes = ['Online', 'Offline'] as const;
     </div>
   )}
 
-  {(reguler.length > 0 || privates.length > 0) && (
+  {(online.length > 0 || offline.length > 0 || privates.length > 0) && (
     <p class="text-xs leading-relaxed text-muted">
-      Harga per pertemuan/sesi adalah harga paket dibagi jumlah pertemuan/sesi, dibulatkan ke
-      rupiah terdekat. <strong class="font-bold text-navy-900">Online</strong> termasuk modul,
-      rekaman sesuai ketentuan program, dan e-sertifikat; sertifikat fisik (hard certificate)
-      bisa dikirim dengan ongkos kirim ditanggung peserta, tanpa camp dan merchandise fisik.
-      <strong class="font-bold text-navy-900">Offline</strong> sudah termasuk camp, modul,
-      merchandise kaos, tote bag, dan gantungan kunci, serta sertifikat fisik. Makan peserta
-      individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis, dan
-      transport belum termasuk.
+      <strong class="font-bold text-navy-900">Online</strong> termasuk modul, rekaman sesuai
+      ketentuan program, dan e-sertifikat; sertifikat fisik (hard certificate) bisa dikirim
+      dengan ongkos kirim ditanggung peserta, tanpa camp dan merchandise fisik.
+      <strong class="font-bold text-navy-900">Offline</strong> termasuk modul dan sertifikat
+      fisik; merchandise termasuk pada paket camp mulai 1 bulan, selain itu add-on Rp99.000.
+      Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus
+      dengan biaya tertulis, dan transport belum termasuk.
     </p>
   )}
 </div>
+
+<script>
+  document.querySelectorAll('[data-price-calc]').forEach((root) => {
+    const dataEl = root.querySelector('[data-calc-data]');
+    const durationEl = root.querySelector('[data-calc-duration]') as HTMLSelectElement | null;
+    const mainEl = root.querySelector('[data-calc-main]') as HTMLSelectElement | null;
+    const campEl = root.querySelector('[data-calc-camp]') as HTMLSelectElement | null;
+    const priceEl = root.querySelector('[data-calc-price]');
+    const detailEl = root.querySelector('[data-calc-detail]');
+    const noteEl = root.querySelector('[data-calc-note]');
+    if (!dataEl || !durationEl || !mainEl || !campEl || !priceEl || !detailEl || !noteEl) return;
+    const rows = JSON.parse(dataEl.textContent || '[]');
+    const rupiah = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
+    const update = () => {
+      const main = Number(mainEl.value);
+      const camp = campEl.value === 'camp';
+      const row = rows.find(
+        (r: any) => r.main === main && r.camp === camp && r.durationId === durationEl.value,
+      );
+      if (!row) return;
+      const durationLabel =
+        durationEl.options[durationEl.selectedIndex]?.textContent?.trim() ?? '';
+      const perDay = main + (camp ? 2 : 0);
+      priceEl.textContent = rupiah(row.price) + ' / peserta';
+      detailEl.textContent = `Main ${main}/hari${camp ? ' + camp pagi & malam' : ' tanpa camp'} · ${durationLabel} · ${perDay} pertemuan/hari Sen–Kam + exam Jumat · total ${row.meetings} pertemuan · ${row.hours} jam`;
+      noteEl.textContent =
+        camp && durationEl.value !== '2-minggu'
+          ? 'Termasuk camp, modul, merchandise, dan sertifikat fisik. Makan individu tidak termasuk.'
+          : 'Termasuk modul dan sertifikat fisik. Merchandise add-on Rp99.000. Makan individu tidak termasuk.';
+    };
+    [durationEl, mainEl, campEl].forEach((el) => el.addEventListener('change', update));
+    update();
+  });
+</script>

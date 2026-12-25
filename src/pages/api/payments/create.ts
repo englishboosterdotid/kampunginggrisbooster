@@ -52,7 +52,7 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
   const program = found?.program;
   const variant = found?.variant;
   if (!found || !variant?.checkout || !(variant.price > 0)) {
-    errors.program = 'Pilih paket program (mode dan jumlah pertemuan) yang tersedia.';
+    errors.program = 'Pilih paket program (mode, durasi, dan intensitas) yang tersedia.';
   }
 
   if (Object.keys(errors).length > 0) {

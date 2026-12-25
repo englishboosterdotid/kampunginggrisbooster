@@ -25,7 +25,7 @@ const schema = [faqSchema(faqs), breadcrumbSchema([{name:'Beranda',path:'/'}]), 
       <div class="max-w-2xl">
         <span class="inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-bold text-white/80">Kursus bahasa Inggris di Kampung Inggris, Pare · Online juga tersedia</span>
         <h1 class="mt-6 text-[2.35rem] font-extrabold leading-[1.05] text-white sm:text-6xl">Sudah belajar bahasa Inggris, tapi masih <span class="text-crimson-400">macet saat interview?</span></h1>
-        <p class="mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">Ikut Speaking for Work &amp; Interview selama 4 minggu di kelas kecil maksimal 8 peserta. Kamu mock interview di awal dan akhir program, melihat progresmu dari rekaman dan rubrik speaking, dan pulang dengan CV bahasa Inggris. Bisa online atau offline di Kampung Inggris, Pare.</p>
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">Ikut Speaking for Work &amp; Interview di kelas kecil maksimal 8 peserta — online per pertemuan, atau offline full camp di Pare dengan 6 pertemuan/hari Senin–Kamis plus exam Jumat. Kamu mock interview di awal dan akhir program, melihat progresmu dari rekaman dan rubrik speaking, dan pulang dengan CV bahasa Inggris. Bisa online atau offline di Kampung Inggris, Pare.</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <a href="/cek-level" class="btn btn-accent">Cek Level <Icon name="arrow-right" size={17}/></a>
           <a href="/program" class="btn btn-ghost">Lihat Program</a>
@@ -53,7 +53,7 @@ const schema = [faqSchema(faqs), breadcrumbSchema([{name:'Beranda',path:'/'}]), 
     </div>
   </section>
   <section class="bg-cream py-16 sm:py-20"><div class="container-x">
-    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end"><SectionHeading eyebrow="Program" title="Bandingkan program, durasi, dan biayanya" description="Harga per peserta untuk online dan offline ditulis di tiap kartu program. Kalau masih ragu, cek level dulu lewat WhatsApp — bertanya dulu tidak wajib daftar." align="left"/><a href="/biaya-jadwal" class="btn btn-outline shrink-0">Biaya & Jadwal</a></div>
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end"><SectionHeading eyebrow="Program" title="Bandingkan program, durasi, dan biayanya" description="Harga per peserta ditulis di tiap kartu: online mulai per pertemuan, offline full camp Main 4/hari selama 1 bulan sebagai rekomendasi. Kalau masih ragu, cek level dulu lewat WhatsApp — bertanya dulu tidak wajib daftar." align="left"/><a href="/biaya-jadwal" class="btn btn-outline shrink-0">Biaya & Jadwal</a></div>
     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{programs.map((p,i)=><ProgramCard program={p} index={i}/>)}</div>
   </div></section>
   <section class="container-x py-16 sm:py-20">

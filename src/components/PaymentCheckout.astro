@@ -57,12 +57,12 @@ const grouped = programs
             required
             class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
           >
-            <option value="">Pilih paket (mode & jumlah pertemuan)…</option>
+            <option value="">Pilih paket (online/offline, durasi & intensitas)…</option>
             {grouped.map(({ program: p, variants }) => (
               <optgroup label={p.name}>
                 {variants.map(({ variant: v }) => (
                   <option value={v.id} data-price={v.price} selected={v.id === preselected}>
-                    {p.short} — {v.label} ({v.minutes} menit) — {formatRupiah(v.price)}
+                    {p.short} — {v.label}{v.minutes ? ` (${v.minutes} menit)` : ''} — {formatRupiah(v.price)}
                   </option>
                 ))}
               </optgroup>
@@ -73,8 +73,9 @@ const grouped = programs
             Paket <strong class="font-bold text-navy-900">online</strong> termasuk modul dan
             e-sertifikat; sertifikat fisik (hard certificate) bisa dikirim dengan ongkos kirim
             ditanggung peserta, tanpa camp dan merchandise fisik. Paket
-            <strong class="font-bold text-navy-900"> offline</strong> sudah termasuk camp, modul,
-            merchandise, dan sertifikat fisik. Makan peserta individu hanya bila diminta.
+            <strong class="font-bold text-navy-900"> offline</strong> termasuk modul dan
+            sertifikat fisik; paket camp mulai 1 bulan termasuk merchandise, selain itu
+            merchandise add-on Rp99.000. Makan peserta individu tidak termasuk.
           </p>
         </div>
 

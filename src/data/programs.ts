@@ -15,6 +15,14 @@ export type PriceVariant = {
   minimum?: number;
   /** Hanya varian per peserta dengan harga tetap yang boleh masuk checkout. */
   checkout: boolean;
+  /** Offline berbasis durasi: label durasi, intensitas main/hari, dan camp. */
+  durationLabel?: string;
+  durationId?: string;
+  mainPerDay?: number;
+  camp?: boolean;
+  totalMeetings?: number;
+  totalHours?: number;
+  recommended?: boolean;
 };
 
 export type Program = {
@@ -37,24 +45,63 @@ export const perSessionPrice = (v: PriceVariant) =>
 export const variantPriceLabel = (v: PriceVariant) =>
   `${v.priceFrom ? 'Mulai ' : ''}${formatPrice(v.price)} ${v.unit}`;
 
-const reguler = (
+const onlineReguler = (
   prefix: string,
   online: [number, number][],
-  offline: [number, number][],
-): PriceVariant[] => [
-  ...online.map(([sessions, price]): PriceVariant => ({
+): PriceVariant[] =>
+  online.map(([sessions, price]): PriceVariant => ({
     id: `${prefix}-reguler-online-${sessions}`,
     label: `Reguler Online ${sessions} pertemuan`,
     format: 'Reguler', mode: 'Online', sessions, minutes: 90,
     participants: 'Maks. 8 peserta', price, unit: 'per peserta', checkout: true,
-  })),
-  ...offline.map(([sessions, price]): PriceVariant => ({
-    id: `${prefix}-reguler-offline-${sessions}`,
-    label: `Reguler Offline ${sessions} pertemuan`,
-    format: 'Reguler', mode: 'Offline', sessions, minutes: 90,
-    participants: 'Maks. 8 peserta', price, unit: 'per peserta', checkout: true,
-  })),
-];
+  }));
+
+/** Durasi offline Pare dan harga camp add-on (tempat tinggal + kelas camp pagi & malam). */
+export const offlineDurations = [
+  { id: '2-minggu', label: '2 minggu', weeks: 2, campAddOn: 250000 },
+  { id: '1-bulan', label: '1 bulan', weeks: 4, campAddOn: 400000 },
+  { id: '2-bulan', label: '2 bulan', weeks: 8, campAddOn: 750000 },
+  { id: '3-bulan', label: '3 bulan', weeks: 12, campAddOn: 1050000 },
+] as const;
+
+export const campAddOnLabel = offlineDurations
+  .map((d) => `${d.label} ${formatPrice(d.campAddOn)}`)
+  .join(' · ');
+
+/**
+ * Matriks offline: main class 1-5x/hari Senin-Kamis (60 menit) + exam Jumat
+ * 90 menit. Harga dasar tanpa camp per main/durasi; versi camp = dasar +
+ * camp add-on durasi itu (termasuk kelas camp pagi 45 menit & malam 60 menit).
+ * Full camp yang dipromosikan: main 3/4/5 + camp, rekomendasi main 4
+ * (total 6 pertemuan/hari).
+ */
+const offlineMatrix = (
+  prefix: string,
+  /** Harga tanpa camp [main1..main5][2 minggu, 1, 2, 3 bulan]. */
+  base: number[][],
+): PriceVariant[] =>
+  base.flatMap((prices, i) => {
+    const main = i + 1;
+    return offlineDurations.flatMap((d, j) =>
+      [false, true].map((camp): PriceVariant => {
+        const totalMeetings = (main * 4 + (camp ? 8 : 0) + 1) * d.weeks;
+        const totalHours = (main * 4 + (camp ? 7 : 0) + 1.5) * d.weeks;
+        return {
+          id: `${prefix}-offline-main${main}-${camp ? 'camp' : 'tanpa-camp'}-${d.id}`,
+          label: camp
+            ? `Offline Main ${main}/hari + Full Camp · ${d.label}`
+            : `Offline Main ${main}/hari Tanpa Camp · ${d.label}`,
+          format: 'Reguler', mode: 'Offline', sessions: totalMeetings, minutes: null,
+          participants: 'Main class maks. 8 peserta',
+          price: prices[j] + (camp ? d.campAddOn : 0),
+          unit: 'per peserta', checkout: true,
+          durationLabel: d.label, durationId: d.id, mainPerDay: main, camp,
+          totalMeetings, totalHours,
+          recommended: camp && main === 4,
+        };
+      }),
+    );
+  });
 
 const privateVariants = (
   prefix: string,
@@ -78,13 +125,13 @@ const privateVariants = (
 // Private Speaking/Foundation dan WHV-Ready/Skor Karier memakai tabel yang sama.
 const privateSpeakingFoundation = (prefix: string) => privateVariants(
   prefix,
+  [[4, 329000], [8, 599000], [12, 849000], [20, 1299000]],
   [[4, 399000], [8, 749000], [12, 1049000], [20, 1599000]],
-  [[4, 499000], [8, 949000], [12, 1349000], [20, 1999000]],
 );
 const privateWhvSkor = (prefix: string) => privateVariants(
   prefix,
-  [[4, 599000], [8, 1099000], [12, 1549000], [20, 2399000]],
-  [[4, 699000], [8, 1299000], [12, 1849000], [20, 2899000]],
+  [[4, 449000], [8, 799000], [12, 1099000], [20, 1699000]],
+  [[4, 549000], [8, 999000], [12, 1399000], [20, 2099000]],
 );
 
 export const programs: Program[] = [
@@ -92,9 +139,9 @@ export const programs: Program[] = [
     slug: 'speaking-kerja-interview', name: 'Speaking for Work & Interview', short: 'Speaking Kerja',
     tagline: 'Latihan menjawab interview kerja, dari perkenalan diri sampai pertanyaan situasional.',
     description: 'Program utama English Booster Pare untuk pencari kerja yang sudah paham dasar bahasa Inggris, tapi sering berhenti di tengah jawaban saat interview. Di kelas kecil maksimal 8 peserta, kamu latihan memperkenalkan diri, menceritakan pengalaman dan kekuatanmu, menjawab pertanyaan situasi kerja, dan mock interview di awal dan akhir program.',
-    duration: '8, 12, atau 20 pertemuan', level: 'Online atau offline · level awal dipetakan',
-    priceNote: 'harga per peserta; online dan offline terpisah',
-    sessions: 'Reguler 90 menit/pertemuan · Private 60 menit/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
+    duration: 'Online 8/12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Online atau offline · level awal dipetakan',
+    priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
+    sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
     icon: 'speak', color: 'red', popular: true, track: 'Program utama', code: '[EB-A1]', image: '/images/gallery-1.jpg', imageAlt: 'Peserta program Speaking for Work and Interview berlatih berbicara di depan kelas English Booster Pare',
     highlights: ['Rekaman mock interview awal dan akhir','Rubrik speaking yang bisa dibaca peserta','CV bahasa Inggris hasil pendampingan','Laporan progres dan rekomendasi latihan'],
     curriculum: [
@@ -104,10 +151,17 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Mock interview akhir', detail: 'Simulasi penuh, penilaian rubrik, perbaikan CV, dan rencana latihan setelah program.' },
     ],
     outcome: 'Peserta mempunyai rekaman awal–akhir, rubrik, CV bahasa Inggris, dan laporan progres sebagai bukti proses belajar.',
-    includes: ['Reguler maks. 8 peserta atau private 1 peserta','Mock interview awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres','Offline: camp, modul, merchandise kaos, tote bag, dan gantungan kunci, serta sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
-    excludes: ['Jaminan diterima kerja','Biaya tes resmi','Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis; transport belum termasuk'],
+    includes: ['Reguler maks. 8 peserta atau private 1 peserta','Mock interview awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres','Offline: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci, selain itu merchandise add-on Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
+    excludes: ['Jaminan diterima kerja','Biaya tes resmi','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
-      ...reguler('speaking', [[8, 499000], [12, 699000], [20, 999000]], [[8, 699000], [12, 999000], [20, 1499000]]),
+      ...onlineReguler('speaking', [[8, 299000], [12, 399000], [20, 549000]]),
+      ...offlineMatrix('speaking', [
+        [299000, 549000, 999000, 1449000],
+        [399000, 749000, 1399000, 1999000],
+        [499000, 899000, 1649000, 2399000],
+        [549000, 999000, 1849000, 2649000],
+        [599000, 1099000, 2049000, 2899000],
+      ]),
       ...privateSpeakingFoundation('speaking'),
     ],
   },
@@ -115,9 +169,9 @@ export const programs: Program[] = [
     slug: 'whv-ready', name: 'WHV-Ready', short: 'WHV-Ready',
     tagline: 'Kejar skor bahasa, latihan speaking kerja, dan siapkan dokumen WHV dengan urutan yang benar.',
     description: 'Mau daftar Working Holiday Visa, tapi skor bahasa belum sampai dan dokumen belum rapi? Program ini mendampingi persiapan skor IELTS General/PTE, speaking untuk kerja, dan checklist dokumen. Keputusan ballot, visa, dan pekerjaan tetap ada di pihak berwenang dan pemberi kerja.',
-    duration: '12 atau 20 pertemuan', level: 'Target IELTS General/PTE di atas minimum',
-    priceNote: 'harga per peserta; online dan offline terpisah',
-    sessions: 'Reguler 90 menit/pertemuan · Private 60 menit/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
+    duration: 'Online 12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Target IELTS General/PTE di atas minimum',
+    priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
+    sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
     icon: 'ielts', color: 'navy', popular: true, track: 'Program utama', code: '[EB-A2]', image: '/images/gallery-2.jpg', imageAlt: 'Peserta WHV-Ready berdiskusi dan mencatat rencana persiapan bahasa Inggris dalam kelompok kecil',
     highlights: ['Audit kelayakan dan checklist dokumen','Target skor di atas batas minimum','Speaking untuk situasi kerja','Rencana belajar dengan target skor'],
     curriculum: [
@@ -127,10 +181,17 @@ export const programs: Program[] = [
       { week: 'Fase 4', focus: 'Simulasi & checklist akhir', detail: 'Mock test/interview, evaluasi jarak ke target, dan daftar tindak lanjut.' },
     ],
     outcome: 'Peserta tahu jarak skornya dari target, punya rencana persiapan, dan tahu dokumen apa saja yang harus dilengkapi sebelum mendaftar WHV.',
-    includes: ['Audit kelayakan','Checklist dokumen','Latihan skor dan speaking kerja','Evaluasi progres','Offline: camp, modul, merchandise kaos, tote bag, dan gantungan kunci, serta sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
-    excludes: ['Jaminan ballot atau visa','Jaminan pekerjaan','Biaya tes resmi, paspor, medikal, dan pengajuan visa','Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis; transport belum termasuk'],
+    includes: ['Audit kelayakan','Checklist dokumen','Offline WHV 2 minggu hanya sprint kesiapan setelah cek level/dokumen awal, bukan program pemula','Latihan skor dan speaking kerja','Evaluasi progres','Offline: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci, selain itu merchandise add-on Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
+    excludes: ['Jaminan ballot atau visa','Jaminan pekerjaan','Biaya tes resmi, paspor, medikal, dan pengajuan visa','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
-      ...reguler('whv', [[12, 1699000], [20, 2499000]], [[12, 1999000], [20, 2999000]]),
+      ...onlineReguler('whv', [[12, 699000], [20, 999000]]),
+      ...offlineMatrix('whv', [
+        [499000, 899000, 1649000, 2399000],
+        [599000, 1049000, 1949000, 2799000],
+        [649000, 1199000, 2199000, 3199000],
+        [699000, 1299000, 2399000, 3449000],
+        [749000, 1399000, 2599000, 3699000],
+      ]),
       ...privateWhvSkor('whv'),
     ],
   },
@@ -138,9 +199,9 @@ export const programs: Program[] = [
     slug: 'skor-karier-toeic-toefl', name: 'Skor Karier TOEIC/TOEFL + Interview', short: 'Skor Karier',
     tagline: 'Mengejar skor TOEIC/TOEFL untuk seleksi? Latihan terarah, plus interview singkat.',
     description: 'Program singkat untuk peserta yang mengejar skor TOEIC/TOEFL untuk seleksi kerja atau syarat karier. Materinya diagnosis kelemahan, strategi mengerjakan tiap bagian tes, latihan soal terarah, dan latihan interview singkat untuk persiapan menjawab pertanyaan seleksi.',
-    duration: '8, 12, atau 20 pertemuan', level: 'Diagnosis awal menentukan materi',
-    priceNote: 'harga per peserta; online dan offline terpisah',
-    sessions: 'Reguler 90 menit/pertemuan · Private 60 menit/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
+    duration: 'Online 8/12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Diagnosis awal menentukan materi',
+    priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
+    sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
     icon: 'toefl', color: 'blue', track: 'Sprint pendukung', code: '[EB-C]', image: '/images/gallery-4.jpg', imageAlt: 'Tutor mendampingi peserta Skor Karier TOEIC dan TOEFL berlatih menjawab pertanyaan interview',
     highlights: ['Diagnosis per bagian tes','Latihan pada kelemahan utama','Strategi waktu dan tipe soal','Mock interview pendukung'],
     curriculum: [
@@ -150,10 +211,17 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Interview', detail: 'Menyiapkan jawaban kerja yang ringkas dan jelas.' },
     ],
     outcome: 'Peserta mengetahui kelemahan utama, jarak ke target, dan langkah latihan berikutnya sebelum tes resmi.',
-    includes: ['Diagnosis awal','Latihan terarah','Simulasi/prediction bila paket dipilih','Mock interview pendukung','Offline: camp, modul, merchandise kaos, tote bag, dan gantungan kunci, serta sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
-    excludes: ['Skor resmi','Jaminan lolos seleksi','Biaya pendaftaran tes resmi','Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis; transport belum termasuk'],
+    includes: ['Diagnosis awal','Latihan terarah','Simulasi/prediction bila paket dipilih','Mock interview pendukung','Offline: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci, selain itu merchandise add-on Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
+    excludes: ['Skor resmi','Jaminan lolos seleksi','Biaya pendaftaran tes resmi','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
-      ...reguler('skor', [[8, 599000], [12, 849000], [20, 1249000]], [[8, 799000], [12, 1099000], [20, 1599000]]),
+      ...onlineReguler('skor', [[8, 349000], [12, 449000], [20, 599000]]),
+      ...offlineMatrix('skor', [
+        [349000, 649000, 1199000, 1699000],
+        [449000, 849000, 1549000, 2249000],
+        [549000, 999000, 1849000, 2649000],
+        [599000, 1099000, 2049000, 2899000],
+        [649000, 1199000, 2199000, 3199000],
+      ]),
       ...privateWhvSkor('skor'),
     ],
   },
@@ -161,9 +229,9 @@ export const programs: Program[] = [
     slug: 'foundation-speaking', name: 'Foundation Speaking', short: 'Foundation',
     tagline: 'Masih di level dasar? Bangun kalimat dan keberanian menjawab dulu di sini.',
     description: 'Baru mulai belajar bahasa Inggris, atau sudah lama tidak praktik? Kelas ini memperkuat kalimat dasar, kosakata harian, dan keberanian menjawab pertanyaan pendek. Setelah itu peserta bisa lanjut ke Speaking for Work & Interview.',
-    duration: '8, 12, atau 20 pertemuan', level: 'Beginner',
-    priceNote: 'harga per peserta; online dan offline terpisah',
-    sessions: 'Reguler 90 menit/pertemuan · Private 60 menit/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
+    duration: 'Online 8/12/20 pertemuan · Offline 2 minggu–3 bulan', level: 'Beginner',
+    priceNote: 'per peserta · rekomendasi offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari)',
+    sessions: 'Online 90 mnt/pertemuan · Offline main 60 mnt Sen–Kam + exam Jumat 90 mnt · Private 60 mnt/sesi', ratio: 'Reguler maks. 8 peserta · Private 1 peserta',
     icon: 'grammar', color: 'teal', track: 'Program utama · Persiapan dasar', code: '[EB-A1]', image: '/images/gallery-3.jpg', imageAlt: 'Peserta Foundation Speaking berfoto bersama di depan area belajar English Booster Pare',
     highlights: ['Kalimat dasar yang dipakai berulang','Kosakata diri, keluarga, dan kerja','Latihan tanya-jawab pendek','Rekomendasi naik level'],
     curriculum: [
@@ -173,10 +241,17 @@ export const programs: Program[] = [
       { week: 'Tahap 4', focus: 'Cek kesiapan', detail: 'Menilai apakah peserta siap masuk program utama atau perlu penguatan lagi.' },
     ],
     outcome: 'Peserta bisa memperkenalkan diri, menjawab pertanyaan pendek, dan bercerita singkat dalam bahasa Inggris.',
-    includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan','Offline: camp, modul, merchandise kaos, tote bag, dan gantungan kunci, serta sertifikat fisik setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
-    excludes: ['Jaminan naik level dalam waktu tertentu','Biaya program lanjutan','Makan peserta individu hanya bila diminta, dengan biaya dan ketentuan yang dikonfirmasi tertulis; transport belum termasuk'],
+    includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan','Offline: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk merchandise kaos, tote bag, dan gantungan kunci, selain itu merchandise add-on Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan merchandise fisik'],
+    excludes: ['Jaminan naik level dalam waktu tertentu','Biaya program lanjutan','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
-      ...reguler('foundation', [[8, 399000], [12, 549000], [20, 799000]], [[8, 549000], [12, 749000], [20, 1099000]]),
+      ...onlineReguler('foundation', [[8, 249000], [12, 329000], [20, 449000]]),
+      ...offlineMatrix('foundation', [
+        [249000, 449000, 849000, 1199000],
+        [349000, 649000, 1199000, 1699000],
+        [449000, 799000, 1499000, 2099000],
+        [499000, 899000, 1649000, 2399000],
+        [549000, 999000, 1849000, 2649000],
+      ]),
       ...privateSpeakingFoundation('foundation'),
     ],
   },
@@ -277,18 +352,23 @@ export const checkoutVariants = allVariants.filter(({ variant }) => variant.chec
 
 export const variantById = (id: string) => allVariants.find(({ variant }) => variant.id === id);
 
-/** Varian reguler termurah per mode, untuk ringkasan kartu program. */
+/** Online: varian termurah. Offline: paket rekomendasi full camp Main 4, 1 bulan. */
 export const startingReguler = (program: Program, mode: 'Online' | 'Offline') =>
-  program.variants
-    .filter((v) => v.format === 'Reguler' && v.mode === mode)
-    .sort((a, b) => a.price - b.price)[0];
+  mode === 'Offline'
+    ? program.variants.find((v) => v.recommended && v.durationId === '1-bulan')
+    : program.variants
+        .filter((v) => v.format === 'Reguler' && v.mode === mode)
+        .sort((a, b) => a.price - b.price)[0];
+
+export const recommendedOffline = (program: Program) =>
+  program.variants.filter((v) => v.recommended);
 
 /** Ringkasan satu baris, mis. untuk daftar program di halaman pendaftaran. */
 export const priceSummary = (program: Program) => {
   const online = startingReguler(program, 'Online');
   const offline = startingReguler(program, 'Offline');
   if (online && offline) {
-    return `Online ${online.sessions}× ${formatPrice(online.price)} · Offline ${offline.sessions}× ${formatPrice(offline.price)}`;
+    return `Online mulai ${formatPrice(online.price)} (${online.sessions} pertemuan) · Full camp Main 4/hari 1 bulan ${formatPrice(offline.price)}`;
   }
   return program.variants.map((v) => `${v.label} ${v.priceFrom ? 'mulai ' : ''}${formatPrice(v.price)} ${v.unit}`).join(' · ');
 };

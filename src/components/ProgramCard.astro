@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import ResponsiveImage from './ResponsiveImage.astro';
-import { formatPrice, perSessionPrice, startingReguler, type Program } from '../data/programs';
+import { formatPrice, startingReguler, type Program } from '../data/programs';
 
 export interface Props {
   program: Program;
@@ -70,17 +70,17 @@ const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
     {online && offline ? (
       <dl class="mt-2 space-y-1.5 text-sm">
         <div class="flex items-baseline justify-between gap-3">
-          <dt class="font-semibold text-muted">Online {online.sessions}×90 mnt</dt>
+          <dt class="font-semibold text-muted">Online mulai {online.sessions} pertemuan</dt>
           <dd class="text-right font-extrabold text-navy-900">
             {formatPrice(online.price)}
-            <span class="block text-[11px] font-medium text-muted">{formatPrice(perSessionPrice(online) ?? 0)}/pertemuan</span>
+            <span class="block text-[11px] font-medium text-muted">per peserta · 90 mnt/pertemuan</span>
           </dd>
         </div>
         <div class="flex items-baseline justify-between gap-3">
-          <dt class="font-semibold text-muted">Offline {offline.sessions}×90 mnt</dt>
+          <dt class="font-semibold text-muted">Offline full camp Main 4 · 1 bulan</dt>
           <dd class="text-right font-extrabold text-navy-900">
             {formatPrice(offline.price)}
-            <span class="block text-[11px] font-medium text-muted">{formatPrice(perSessionPrice(offline) ?? 0)}/pertemuan</span>
+            <span class="block text-[11px] font-medium text-muted">6 pertemuan/hari · {offline.totalMeetings} pertemuan · rekomendasi</span>
           </dd>
         </div>
       </dl>
@@ -101,7 +101,7 @@ const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
     {online && offline ? (
       <span class="mt-3 block space-y-1 border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
         <span class="block"><strong class="font-bold text-navy-900">Online:</strong> modul &amp; e-sertifikat termasuk; sertifikat fisik bisa dikirim, ongkir ditanggung peserta. Tanpa camp &amp; merchandise fisik.</span>
-        <span class="block"><strong class="font-bold text-navy-900">Offline:</strong> camp, modul, merchandise, &amp; sertifikat fisik sudah termasuk.</span>
+        <span class="block"><strong class="font-bold text-navy-900">Offline:</strong> Offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari); modul & sertifikat fisik termasuk, merchandise termasuk pada paket camp mulai 1 bulan (selain itu add-on Rp99.000). Makan individu tidak termasuk.</span>
       </span>
     ) : (
       <span class="mt-3 block border-t border-line pt-3 text-[11px] leading-relaxed text-muted">

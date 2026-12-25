@@ -13,7 +13,7 @@ export const site = {
   geo: { lat: -7.7509228, lng: 112.1815257 },
   mapsUrl: 'https://maps.app.goo.gl/8vt8AffmfYqNmScX6',
   openingHours: 'Hubungi WhatsApp untuk jadwal layanan',
-  priceRange: 'Rp399.000 – Rp3.000.000',
+  priceRange: 'Rp249.000 – Rp4.749.000',
   permit: '421.9/7987/418.20/2024',
   permitValidity: '30 Desember 2024–29 Desember 2027',
   social: {
@@ -24,7 +24,7 @@ export const site = {
   },
   stats: [
     { value: 8, suffix: '', label: 'Maks. peserta program utama' },
-    { value: 4, suffix: ' minggu', label: 'Speaking for Work & Interview' },
+    { value: 6, suffix: ' pertemuan/hari', label: 'Full camp Main 4 + camp pagi & malam' },
     { value: 3, suffix: '', label: 'Program kerja, sekolah, dan skor karier' },
     { value: 1, suffix: '', label: 'Rubrik + rekaman awal–akhir' },
   ],

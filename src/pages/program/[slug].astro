@@ -5,7 +5,7 @@ import Icon from '../../components/Icon.astro';
 import CTA from '../../components/CTA.astro';
 import ProgramCard from '../../components/ProgramCard.astro';
 import PriceTable from '../../components/PriceTable.astro';
-import { programs, formatPrice, perSessionPrice, priceSummary, startingReguler, type Program } from '../../data/programs';
+import { programs, formatPrice, priceSummary, startingReguler, type Program } from '../../data/programs';
 import { courseSchema, breadcrumbSchema } from '../../lib/seo';
 import { waLink, site } from '../../lib/site';
 
@@ -120,17 +120,17 @@ const schema = [
           {onlineStart && offlineStart ? (
             <dl class="mt-3 space-y-2">
               <div class="flex items-baseline justify-between gap-4">
-                <dt class="text-sm font-semibold text-white/65">Online {onlineStart.sessions}×90 menit</dt>
+                <dt class="text-sm font-semibold text-white/65">Online mulai {onlineStart.sessions} pertemuan</dt>
                 <dd class="text-right text-xl font-extrabold text-white">
                   {formatPrice(onlineStart.price)}
-                  <span class="block text-[11px] font-medium text-white/50">{formatPrice(perSessionPrice(onlineStart) ?? 0)}/pertemuan · per peserta</span>
+                  <span class="block text-[11px] font-medium text-white/50">per peserta · 90 menit/pertemuan</span>
                 </dd>
               </div>
               <div class="flex items-baseline justify-between gap-4">
-                <dt class="text-sm font-semibold text-white/65">Offline {offlineStart.sessions}×90 menit</dt>
+                <dt class="text-sm font-semibold text-white/65">Offline full camp Main 4 · 1 bulan</dt>
                 <dd class="text-right text-xl font-extrabold text-white">
                   {formatPrice(offlineStart.price)}
-                  <span class="block text-[11px] font-medium text-white/50">{formatPrice(perSessionPrice(offlineStart) ?? 0)}/pertemuan · per peserta</span>
+                  <span class="block text-[11px] font-medium text-white/50">6 pertemuan/hari · {offlineStart.totalMeetings} pertemuan · rekomendasi</span>
                 </dd>
               </div>
             </dl>
@@ -151,7 +151,7 @@ const schema = [
           {onlineStart && offlineStart ? (
             <div class="mt-4 space-y-1.5 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/65">
               <p><strong class="font-bold text-white">Online:</strong> modul &amp; e-sertifikat termasuk; sertifikat fisik (hard certificate) bisa dikirim, ongkos kirim ditanggung peserta. Tanpa camp &amp; merchandise fisik.</p>
-              <p><strong class="font-bold text-white">Offline:</strong> camp, modul, merchandise, &amp; sertifikat fisik sudah termasuk. Makan individu hanya bila diminta.</p>
+              <p><strong class="font-bold text-white">Offline:</strong> Offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari); modul & sertifikat fisik termasuk, merchandise termasuk pada paket camp mulai 1 bulan (selain itu add-on Rp99.000). Makan individu tidak termasuk.</p>
             </div>
           ) : (
             <p class="mt-4 rounded-xl bg-white/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/65">
@@ -255,11 +255,11 @@ const schema = [
             {onlineStart && offlineStart ? (
               <>
                 <div class="flex items-center justify-between gap-3">
-                  <span class="text-muted">Online {onlineStart.sessions}×</span>
+                  <span class="text-muted">Online mulai {onlineStart.sessions} pertemuan</span>
                   <span class="font-extrabold text-navy-900">{formatPrice(onlineStart.price)}</span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
-                  <span class="text-muted">Offline {offlineStart.sessions}×</span>
+                  <span class="text-muted">Offline full camp Main 4 · 1 bulan</span>
                   <span class="font-extrabold text-navy-900">{formatPrice(offlineStart.price)}</span>
                 </div>
               </>
@@ -282,7 +282,7 @@ const schema = [
           {onlineStart && offlineStart ? (
             <p class="mt-5 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">
               <strong class="font-bold text-navy-900">Online</strong> termasuk modul &amp; e-sertifikat (sertifikat fisik: ongkir peserta), tanpa camp &amp; merchandise fisik.
-              <strong class="font-bold text-navy-900"> Offline</strong> termasuk camp, modul, merchandise, &amp; sertifikat fisik.
+              <strong class="font-bold text-navy-900"> Offline</strong> Offline full camp Main 4/hari + camp pagi & malam (6 pertemuan/hari); modul & sertifikat fisik termasuk, merchandise termasuk pada paket camp mulai 1 bulan (selain itu add-on Rp99.000). Makan individu tidak termasuk.
             </p>
           ) : (
             <p class="mt-5 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">
@@ -315,7 +315,7 @@ const schema = [
   <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
     {rombongan.length
       ? 'English Camp rombongan 2 minggu dihitung per siswa dengan pilihan Standard, VIP, dan VVIP. Harga menyesuaikan permintaan dan jumlah peserta, lalu ditulis sebagai harga final dalam proposal. Career English Day tetap tersedia mulai per rombongan. Transport belum termasuk.'
-      : 'Online dan offline ditampilkan terpisah. Setiap paket mempunyai harga tunggal untuk jumlah pertemuan/sesi yang tertulis, bukan rentang harga.'}
+      : 'Online dihitung per pertemuan. Offline dihitung per durasi (2 minggu–3 bulan) dan intensitas main class per hari; rekomendasi full camp Main 4/hari + camp pagi & malam, total 6 pertemuan/hari Senin–Kamis plus exam Jumat.'}
   </p>
   <div class="mt-6 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
     <PriceTable program={program} hideTitle />

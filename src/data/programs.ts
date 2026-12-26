@@ -161,7 +161,7 @@ export const programs: Program[] = [
     ],
     outcome: 'Peserta mempunyai rekaman awal–akhir, hasil penilaian, CV bahasa Inggris, dan laporan progres sebagai bukti proses belajar.',
     includes: ['Reguler maks. 8 peserta atau private 1 peserta','Latihan wawancara awal–akhir','Rubrik speaking','Pendampingan CV bahasa Inggris','Laporan progres','Di Pare: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci, selain itu bisa ditambah Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan kaos/tote bag fisik'],
-    excludes: ['Jaminan diterima kerja','Biaya tes resmi','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
+    excludes: ['Keputusan diterima kerja oleh perusahaan','Biaya tes resmi','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
       ...onlineReguler('speaking', [[8, 299000], [12, 399000], [20, 549000]]),
       ...offlineMatrix('speaking', [
@@ -191,7 +191,7 @@ export const programs: Program[] = [
     ],
     outcome: 'Peserta tahu jarak skornya dari target, punya rencana persiapan, dan tahu dokumen apa saja yang harus dilengkapi sebelum mendaftar WHV.',
     includes: ['Audit kelayakan','Checklist dokumen','WHV di Pare 2 minggu hanya persiapan singkat setelah cek level/dokumen awal, bukan program pemula','Latihan skor dan speaking kerja','Evaluasi progres','Di Pare: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci, selain itu bisa ditambah Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan kaos/tote bag fisik'],
-    excludes: ['Jaminan ballot atau visa','Jaminan pekerjaan','Biaya tes resmi, paspor, medikal, dan pengajuan visa','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
+    excludes: ['Keputusan ballot/visa oleh pihak berwenang','Keputusan diterima kerja oleh perusahaan','Biaya tes resmi, paspor, medikal, dan pengajuan visa','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
       ...onlineReguler('whv', [[12, 699000], [20, 999000]]),
       ...offlineMatrix('whv', [
@@ -221,7 +221,7 @@ export const programs: Program[] = [
     ],
     outcome: 'Peserta mengetahui kelemahan utama, jarak ke target, dan langkah latihan berikutnya sebelum tes resmi.',
     includes: ['Diagnosis awal','Latihan terarah','Simulasi tes bila paket dipilih','Latihan wawancara pendukung','Di Pare: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci, selain itu bisa ditambah Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan kaos/tote bag fisik'],
-    excludes: ['Skor resmi','Jaminan lolos seleksi','Biaya pendaftaran tes resmi','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
+    excludes: ['Skor resmi','Keputusan lolos seleksi oleh perusahaan/penyelenggara','Biaya pendaftaran tes resmi','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
       ...onlineReguler('skor', [[8, 349000], [12, 449000], [20, 599000]]),
       ...offlineMatrix('skor', [
@@ -251,7 +251,7 @@ export const programs: Program[] = [
     ],
     outcome: 'Peserta bisa memperkenalkan diri, menjawab pertanyaan pendek, dan bercerita singkat dalam bahasa Inggris.',
     includes: ['Latihan speaking dasar','Evaluasi kesiapan','Rekomendasi program lanjutan','Di Pare: modul dan sertifikat fisik termasuk; paket camp mulai 1 bulan termasuk kaos, tote bag, dan gantungan kunci, selain itu bisa ditambah Rp99.000','Online: modul, rekaman sesuai ketentuan program, dan e-sertifikat setelah menyelesaikan program dan penilaian sesuai ketentuan','Online: sertifikat fisik bisa dikirim, ongkos kirim ditanggung peserta; tidak termasuk camp dan kaos/tote bag fisik'],
-    excludes: ['Jaminan naik level dalam waktu tertentu','Biaya program lanjutan','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
+    excludes: ['Kecepatan naik level bergantung pada kehadiran dan latihan','Biaya program lanjutan','Makan peserta individu tidak termasuk, hanya untuk rombongan atau permintaan khusus dengan biaya tertulis; transport belum termasuk'],
     variants: [
       ...onlineReguler('foundation', [[8, 249000], [12, 329000], [20, 449000]]),
       ...offlineMatrix('foundation', [

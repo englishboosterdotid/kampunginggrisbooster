@@ -345,7 +345,7 @@ const schema = [
     <PriceTable program={program} hideTitle />
   </div>
 </section>
-<section class="container-x pb-16"><div class="grid gap-5 md:grid-cols-2"><div class="rounded-3xl border border-line bg-white p-7"><h2 class="text-lg font-extrabold text-navy-900">Termasuk</h2><ul class="mt-5 space-y-3 text-sm text-muted">{program.includes.map(x=><li class="flex gap-3"><Icon name="check-circle" size={17} class="mt-0.5 shrink-0 text-teal-500"/>{x}</li>)}</ul></div><div class="rounded-3xl border border-line bg-cream p-7"><h2 class="text-lg font-extrabold text-navy-900">Belum termasuk / tidak dijanjikan</h2><ul class="mt-5 space-y-3 text-sm text-muted">{program.excludes.map(x=><li class="flex gap-3"><Icon name="shield" size={17} class="mt-0.5 shrink-0 text-crimson-500"/>{x}</li>)}</ul></div></div></section>
+<section class="container-x pb-16"><div class="grid gap-5 md:grid-cols-2"><div class="rounded-3xl border border-line bg-white p-7"><h2 class="text-lg font-extrabold text-navy-900">Termasuk</h2><ul class="mt-5 space-y-3 text-sm text-muted">{program.includes.map(x=><li class="flex gap-3"><Icon name="check-circle" size={17} class="mt-0.5 shrink-0 text-teal-500"/>{x}</li>)}</ul></div><div class="rounded-3xl border border-line bg-cream p-7"><h2 class="text-lg font-extrabold text-navy-900">Belum termasuk</h2><ul class="mt-5 space-y-3 text-sm text-muted">{program.excludes.map(x=><li class="flex gap-3"><Icon name="shield" size={17} class="mt-0.5 shrink-0 text-crimson-500"/>{x}</li>)}</ul></div></div></section>
   <!-- Related -->
   <section class="bg-cream py-16 sm:py-20">
     <div class="container-x">

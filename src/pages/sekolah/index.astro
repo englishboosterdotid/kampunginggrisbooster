@@ -116,7 +116,9 @@ const rombonganPernah = [
       <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {rombonganPernah.map((r) => (
           <figure class="card overflow-hidden">
-            <img src={r.image} alt={r.alt} width="800" height="600" loading="lazy" class="aspect-[4/3] w-full object-cover" />
+            <div class="flex h-80 items-center justify-center bg-slate-100 p-3">
+              <img src={r.image} alt={r.alt} loading="lazy" class="max-h-full w-auto max-w-[320px] object-contain" />
+            </div>
             <figcaption class="p-5">
               <h3 class="text-base font-extrabold text-navy-900">{r.name}</h3>
               <p class="mt-1 text-sm font-semibold text-crimson-600">{r.program}</p>

@@ -11,6 +11,18 @@ import { englishCampDetails, formatPrice, programBySlug } from '../../data/progr
 const rombongan = programBySlug('rombongan-sekolah-institusi')!;
 const campTiers = rombongan.variants.filter((v) => v.id.startsWith('rombongan-english-camp-'));
 const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english-day')!;
+
+const rombonganPernah = [
+  { name: 'Universitas Darussalam Gontor Putri', program: 'Program TOEFL', image: '/images/rombongan/gontor-putri.jpg', alt: 'Rombongan mahasantriwati Universitas Darussalam Gontor Putri memegang banner penyambutan di English Booster Pare' },
+  { name: 'SMK Yapalis Krian', program: 'English Camp 1 minggu', image: '/images/rombongan/smk-yapalis-krian.jpg', alt: 'Foto bersama rombongan SMK Yapalis Krian saat English Camp bersama English Booster' },
+  { name: 'SMP Darus Sholihin Jember', program: 'English Camp rombongan', image: '/images/rombongan/smp-darus-sholihin-jember.jpg', alt: 'Foto bersama rombongan SMP Darus Sholihin Islamic Boarding School Jember di depan gedung sekolah' },
+  { name: 'SD Muhammadiyah 1 Babat', program: 'Kegiatan English Camp', image: '/images/rombongan/sd-muhammadiyah-1-babat.jpg', alt: 'Rombongan SD Muhammadiyah 1 Babat berfoto bersama dengan banner English Booster' },
+  { name: 'TK ABA 2 Pare', program: 'English Trip ke Jatim Park 2', image: '/images/rombongan/tk-aba-2-pare.jpg', alt: 'Dokumentasi English Trip TK ABA 2 Pare bersama English Booster di Jatim Park 2' },
+  { name: 'MGMP Bahasa Inggris Kota Kediri', program: 'One Day Visit — Fun English Program', image: '/images/rombongan/mgmp-bahasa-inggris-kota-kediri.jpg', alt: 'Suasana One Day Visit Fun English Program bersama MGMP Bahasa Inggris Kota Kediri' },
+  { name: 'Ponpes At Tibyan Pasuruan', program: 'Program bahasa Inggris rombongan', image: '/images/rombongan/ponpes-at-tibyan-pasuruan.jpg', alt: 'Peserta Ponpes At Tibyan Pasuruan berfoto bersama saat program bahasa Inggris English Booster' },
+  { name: 'PT Kalimas Putra Makmur', program: 'Kelas bahasa Inggris instansi', image: '/images/rombongan/pt-kalimas-putra-makmur.jpg', alt: 'Suasana kelas bahasa Inggris English Booster bersama peserta PT Kalimas Putra Makmur' },
+  { name: 'Neptune Hospitality & Cruise School', program: 'Kegiatan bersama peserta', image: '/images/rombongan/neptune-hospitality-cruise-school.jpg', alt: 'Foto bersama peserta Neptune Hospitality and Cruise School dalam kegiatan bersama English Booster' },
+];
 ---
 
 <BaseLayout
@@ -90,6 +102,28 @@ const career = rombongan.variants.find((v) => v.id === 'rombongan-career-english
           Academy Pare — Sekolah Hospitality &amp; Kapal Pesiar, termasuk Hotel Experience Day.
         </p>
       </article>
+    </div>
+
+    <div class="mt-16">
+      <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-crimson-600">Bukti kegiatan</p>
+      <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
+        Rombongan yang Pernah Belajar Bersama English Booster
+      </h2>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
+        Dari TK, SD, SMP, SMK, pondok pesantren, universitas, komunitas guru, sampai instansi —
+        program rombongan disesuaikan dengan jenjang, jumlah peserta, dan target belajar masing-masing.
+      </p>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {rombonganPernah.map((r) => (
+          <figure class="card overflow-hidden">
+            <img src={r.image} alt={r.alt} width="800" height="600" loading="lazy" class="aspect-[4/3] w-full object-cover" />
+            <figcaption class="p-5">
+              <h3 class="text-base font-extrabold text-navy-900">{r.name}</h3>
+              <p class="mt-1 text-sm font-semibold text-crimson-600">{r.program}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
 
     <div class="mt-10 grid gap-4 rounded-3xl bg-navy-900 p-7 text-white sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center">

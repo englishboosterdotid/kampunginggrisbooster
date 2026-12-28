@@ -92,6 +92,8 @@ Shadowing dan rekaman membantu, tapi kesalahan yang tidak kamu sadari butuh teli
 
 ## Bacaan lanjutan
 
-Strategi ini paling cepat berubah hasilnya saat praktik dibimbing; lihat [Speaking Intensive](/program/speaking-intensive) untuk latihan dengan koreksi langsung.
+Strategi ini paling cepat berubah hasilnya saat praktik dibimbing; lihat [Speaking for Work & Interview](/program/speaking-kerja-interview) untuk latihan dengan koreksi langsung.
+
+Kalau targetmu lolos seleksi kerja, mulai dari pertanyaan yang hampir selalu muncul pertama: [cara menjawab "Tell me about yourself" saat interview kerja](/blog/menjawab-tell-me-about-yourself-interview-kerja), lengkap dengan kerangka jawaban 60 detik dan checklist latihan 7 hari.
 
 Perhatikan juga [tempat yang tepat untuk memperbaiki pronunciation](/blog/kampung-inggris-pare-tempat-yang-tepat-untuk-memperbaiki-pronunciation-bahasa-in) agar kejelasan ucapan ikut naik.

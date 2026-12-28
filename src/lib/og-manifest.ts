@@ -40,6 +40,7 @@ export const OG_SLUGS: readonly string[] = [
   "menguasai-bahasa-inggris-dengan-cepat-di-kampung-inggris",
   "menguasai-grammar-bahasa-inggris-dengan-mudah-di-kampung-inggris-pare",
   "menguasai-speaking-di-kampung-inggris-pare-strategi-efektif-untuk-meningkatkan-k",
+  "menjawab-tell-me-about-yourself-interview-kerja",
   "meningkatkan-kemampuan-bahasa-inggris-melalui-olahraga",
   "meningkatkan-kemampuan-listening-di-kampung-inggris-pare-tips-dan-strategi",
   "panduan-ielts-untuk-pemula",

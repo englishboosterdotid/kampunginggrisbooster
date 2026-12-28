@@ -8,7 +8,7 @@ import PostCard from '../../components/PostCard.astro';
 import CTA from '../../components/CTA.astro';
 import { getDb, getPostBySlug, getRelatedPosts, recordView, settleScheduled } from '../../lib/db';
 import { renderMarkdown, readingTime } from '../../lib/markdown';
-import { articleSchema, breadcrumbSchema } from '../../lib/seo';
+import { articleSchema, breadcrumbSchema, faqSchema } from '../../lib/seo';
 import { formatDate, toISODate } from '../../lib/utils';
 import { ikTransform } from '../../lib/imagekit';
 import { ogImageForSlug } from '../../lib/og';
@@ -89,8 +89,25 @@ const shareLinks = {
   x: `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(pageUrl)}`,
 };
 
+/* FAQ schema only when the article really has a "## FAQ" section written as
+ * **Question** followed by its answer paragraph — the same text visitors read,
+ * never a separate hidden copy. */
+const faqItems: { q: string; a: string }[] = [];
+if (post) {
+  const faqSection = post.content.split(/^## FAQ\s*$/m)[1] ?? '';
+  for (const m of faqSection.matchAll(/\*\*(.+?)\*\*\s*\n([^\n]+(?:\n(?!\*\*|##)[^\n]+)*)/g)) {
+    const q = m[1].trim();
+    const a = m[2].replace(/\s+/g, ' ').trim();
+    if (q && a) faqItems.push({ q, a });
+  }
+}
+
 const schema = post
-  ? [articleSchema(post, pageUrl, shareImage), breadcrumbSchema(crumbs)]
+  ? [
+      articleSchema(post, pageUrl, shareImage),
+      breadcrumbSchema(crumbs),
+      ...(faqItems.length ? [faqSchema(faqItems)] : []),
+    ]
   : [];
 ---
 

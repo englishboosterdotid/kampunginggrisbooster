@@ -30,6 +30,29 @@ const iconMap: Record<Program['icon'], string> = {
 };
 
 const related = programs.filter((p) => p.slug !== program.slug).slice(0, 3);
+
+/* Pillar → cluster: each program page links back to its supporting articles so
+ * no article is an orphan and readers can go deeper before deciding. */
+const relatedArticles: Record<string, { href: string; title: string; note: string }[]> = {
+  'speaking-kerja-interview': [
+    { href: '/blog/menjawab-tell-me-about-yourself-interview-kerja', title: 'Cara Menjawab "Tell Me About Yourself" saat Interview Kerja', note: 'Kerangka jawaban 60 detik dan checklist latihan 7 hari.' },
+    { href: '/blog/cara-meningkatkan-speaking-tanpa-partner', title: 'Cara Meningkatkan Speaking Tanpa Partner', note: 'Latihan mandiri yang bisa dimulai hari ini.' },
+    { href: '/blog/kesalahan-umum-orang-indonesia-berbicara-bahasa-inggris', title: 'Kesalahan Umum Orang Indonesia Berbicara Bahasa Inggris', note: 'Kebiasaan yang paling sering membuat jawaban tersendat.' },
+  ],
+  'foundation-speaking': [
+    { href: '/blog/cara-meningkatkan-speaking-tanpa-partner', title: 'Cara Meningkatkan Speaking Tanpa Partner', note: 'Latihan mandiri yang bisa dimulai hari ini.' },
+    { href: '/blog/memahami-16-tenses-tanpa-menghafal', title: 'Memahami 16 Tenses Tanpa Menghafal', note: 'Pola waktu dalam kalimat, dijelaskan dengan contoh sehari-hari.' },
+  ],
+  'skor-karier-toeic-toefl': [
+    { href: '/blog/kosakata-yang-sering-muncul-di-toefl', title: 'Kosakata yang Sering Muncul di TOEFL', note: 'Kata-kata akademik yang paling sering keluar di soal.' },
+    { href: '/blog/menjawab-tell-me-about-yourself-interview-kerja', title: 'Cara Menjawab "Tell Me About Yourself" saat Interview Kerja', note: 'Untuk tahap interview setelah skor tercapai.' },
+  ],
+  'whv-ready': [
+    { href: '/blog/panduan-ielts-untuk-pemula', title: 'Panduan IELTS untuk Pemula', note: 'Format tes dan cara memulai persiapan dari nol.' },
+    { href: '/blog/menjawab-tell-me-about-yourself-interview-kerja', title: 'Cara Menjawab "Tell Me About Yourself" saat Interview Kerja', note: 'Perkenalan diri yang ringkas untuk interview kerja.' },
+  ],
+};
+const articles = relatedArticles[program.slug] ?? [];
 const onlineStart = startingReguler(program, 'Online');
 const offlineStart = startingReguler(program, 'Offline');
 const rombongan = program.variants.filter((v) => v.format === 'Rombongan');
@@ -370,6 +393,21 @@ const schema = [
       </div>
     </div>
   </section>
+
+  {articles.length > 0 && (
+    <section class="container-x pb-16">
+      <span class="eyebrow">Bacaan Terkait</span>
+      <h2 class="mt-3 text-2xl font-extrabold text-navy-900 sm:text-3xl">Panduan yang mendukung program ini</h2>
+      <div class="mt-8 grid gap-3 sm:grid-cols-3">
+        {articles.map((a) => (
+          <a href={a.href} class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand-200">
+            <span class="block font-extrabold text-navy-900">{a.title}</span>
+            <span class="mt-1 block text-sm leading-relaxed text-muted">{a.note}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="container-x pb-16"><div class="grid gap-8 lg:grid-cols-[.8fr_1.2fr]"><div><span class="eyebrow">Tanya jawab</span><h2 class="section-title mt-4 text-navy-900">Sering ditanyakan</h2></div><FAQ items={faqs.slice(0, 5)} /></div></section>
   <CTA

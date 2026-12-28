@@ -22,7 +22,7 @@ const onlineMulai = Math.min(...programs.map((p) => startingReguler(p, 'Online')
 const tujuan = [
   { title: 'Speaking dari Dasar', name: 'Foundation Speaking', body: 'Masih pemula atau sudah lama tidak praktik? Bangun kalimat dasar dan keberanian menjawab pertanyaan pendek.', href: '/program/foundation-speaking', harga: `Tinggal di camp 1 bulan ${formatPrice(foundationCamp.price)} · Online mulai ${formatPrice(startingReguler(foundation,'Online')!.price)}` },
   { title: 'Speaking Kerja & Interview', name: 'Speaking for Work & Interview', body: 'Sudah paham dasar, tapi macet saat interview? Latihan menjawab pertanyaan kerja, plus CV bahasa Inggris.', href: '/program/speaking-kerja-interview', harga: `Tinggal di camp 1 bulan ${formatPrice(speakingCamp.price)} · Online mulai ${formatPrice(startingReguler(speaking,'Online')!.price)}` },
-  { title: 'Skor TOEFL/TOEIC', name: 'Skor Karier TOEIC/TOEFL + Interview', body: 'Mengejar skor untuk seleksi kerja atau syarat karier? Latihan terarah per bagian tes, plus latihan interview singkat.', href: '/program/skor-karier-toeic-toefl', harga: `Online mulai ${formatPrice(startingReguler(programs.find((p)=>p.slug==='skor-karier-toeic-toefl')!,'Online')!.price)} per peserta` },
+  { title: 'Skor TOEFL/TOEIC', name: 'Skor Karier TOEIC/TOEFL + Interview', body: 'Mengejar skor untuk seleksi kerja atau syarat karier? Latihan terarah per bagian tes, plus latihan interview singkat.', href: '/program/skor-karier-toeic-toefl', harga: `Online mulai ${formatPrice(startingReguler(programs.find((p)=>p.slug==='skor-karier-toeic-toefl')!,'Online')!.price)}` },
 ];
 ---
 <BaseLayout title="English Booster Pare — Kursus Bahasa Inggris di Kampung Inggris" description={site.description} path="/" schema={schema} image="/images/og-default.jpg" imageAlt="Peserta English Booster Pare latihan speaking di Kampung Inggris" headerOverlay>
@@ -93,7 +93,7 @@ const tujuan = [
   {/* 5. Biaya */}
   <section class="bg-cream py-14 sm:py-16"><div class="container-x">
     <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-      <SectionHeading eyebrow="Biaya" title="Harga jelas, per peserta" description="Tidak ada harga coret-coretan. Ini tiga pilihan yang paling sering diambil." align="left"/>
+      <SectionHeading eyebrow="Biaya" title="Harga jelas, per peserta" description="Ini tiga pilihan yang paling sering diambil, dengan biaya per peserta dijelaskan sejak awal." align="left"/>
       <a href="/biaya-jadwal" class="btn btn-outline shrink-0">Lihat Semua Biaya</a>
     </div>
     <div class="mt-8 grid gap-5 lg:grid-cols-3">

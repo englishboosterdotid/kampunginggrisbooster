@@ -185,7 +185,7 @@ function publicView(inv: InvoiceRow, settings: Record<string, string>, pendingMa
     policy: isSail(inv.brand)
       ? {
           summary:
-            'Ketentuan pembayaran, refund, dan reschedule mengikuti invoice atau proposal SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar yang kamu terima. Deposit Rp1.000.000 dikembalikan bila program dibatalkan lembaga atau OJT yang dijanjikan tidak tersedia.',
+            'Ketentuan pembayaran, refund, dan reschedule mengikuti invoice atau proposal SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar yang kamu terima. Program bertahap: Tahap 1 Rp1.990.000, Tahap 2 Rp4.500.000, Tahap 3 Rp3.500.000 (total Rp9.990.000), DP Rp500.000 hanya untuk Tahap 1; Tahap 2-3 tanpa DP, ditagih saat tahapnya dimulai. Tahap tidak dibuka: pembayaran tahap itu yang belum diterima kembali 100%. OJT tidak tersedia pada waktu yang dijanjikan tertulis: bagian Tahap 3 yang belum diterima kembali 100%.',
           url: 'https://sail.englishbooster.id',
           link_label: 'Lihat SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar',
         }

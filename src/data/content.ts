@@ -70,6 +70,6 @@ export const merchandise = [
 export const downloads = [
   { name: 'Flyer English Booster Pare', href: '/downloads/flyer-english-booster-pare.pdf', note: 'PDF 1 halaman' },
   { name: 'Brosur English Booster Pare', href: '/downloads/brosur-english-booster-pare.pdf', note: 'PDF program dan biaya' },
-  { name: 'Flyer SAIL Academy Pare', href: '/downloads/flyer-sail-academy-pare.pdf', note: 'Sekolah Hospitality & Kapal Pesiar' },
-  { name: 'Brosur SAIL Academy Pare', href: '/downloads/brosur-sail-academy-pare.pdf', note: 'Sekolah Hospitality & Kapal Pesiar — program dan paket sekolah' },
+  { name: 'Flyer SAIL Academy Pare', href: '/downloads/flyer-sail-academy-pare.pdf', note: 'Pelatihan Hospitality & Kapal Pesiar' },
+  { name: 'Brosur SAIL Academy Pare', href: '/downloads/brosur-sail-academy-pare.pdf', note: 'Pelatihan Hospitality & Kapal Pesiar — program dan paket sekolah' },
 ];

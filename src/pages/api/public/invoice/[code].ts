@@ -63,7 +63,7 @@ function isSail(brand: string): boolean {
 
 function brandLabel(brand: string): string {
   return isSail(brand)
-    ? 'SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar'
+    ? 'SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar'
     : 'English Booster Pare';
 }
 
@@ -185,9 +185,9 @@ function publicView(inv: InvoiceRow, settings: Record<string, string>, pendingMa
     policy: isSail(inv.brand)
       ? {
           summary:
-            'Ketentuan pembayaran, refund, dan reschedule mengikuti invoice atau proposal SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar yang kamu terima. Deposit Rp1.000.000 dikembalikan bila program dibatalkan lembaga atau OJT yang dijanjikan tidak tersedia.',
+            'Ketentuan pembayaran, refund, dan reschedule mengikuti invoice atau proposal SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar yang kamu terima. Deposit Rp1.000.000 dikembalikan bila program dibatalkan lembaga atau OJT yang dijanjikan tidak tersedia.',
           url: 'https://sail.englishbooster.id',
-          link_label: 'Lihat SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar',
+          link_label: 'Lihat SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar',
         }
       : {
           summary: policyShortSummary,

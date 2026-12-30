@@ -721,7 +721,7 @@ function catalogSeedRows(): CatalogSeed[] {
       });
     }
   }
-  const sailProgram = 'SAIL Academy Pare — Sekolah Hospitality & Kapal Pesiar';
+  const sailProgram = 'SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar';
   const sail: CatalogSeed[] = [
     { brand: 'sail', code: 'sail-fnb-service-12-minggu', program: sailProgram, name: 'F&B Service 12 minggu', format: 'Reguler', mode: 'Offline', sessions: null, minutes: null, participants: 'Maks. 12 peserta', price: 9990000, price_from: 0, unit: 'per peserta', minimum: null, duration_label: '12 minggu' },
     { brand: 'sail', code: 'sail-housekeeping-12-minggu', program: sailProgram, name: 'Housekeeping 12 minggu', format: 'Reguler', mode: 'Offline', sessions: null, minutes: null, participants: 'Maks. 12 peserta', price: 9990000, price_from: 0, unit: 'per peserta', minimum: null, duration_label: '12 minggu' },

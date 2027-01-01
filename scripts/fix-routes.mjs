@@ -5,8 +5,10 @@
 // trees + prerendered page paths after each build.
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const dist = new URL('../dist/', import.meta.url).pathname;
+// fileURLToPath (not .pathname) — .pathname yields "/D:/..." on Windows drives.
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const routesPath = path.join(dist, '_routes.json');
 const routes = JSON.parse(readFileSync(routesPath, 'utf8'));
 

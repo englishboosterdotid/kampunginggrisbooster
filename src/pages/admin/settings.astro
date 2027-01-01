@@ -448,7 +448,7 @@ const integrations = [
 
     const btn = form.querySelector('button[type="submit"]');
     const data = new FormData(form);
-    const payload: Record<string, string> = {};
+    const payload = {};
     data.forEach((value, key) => {
       payload[key] = String(value);
     });

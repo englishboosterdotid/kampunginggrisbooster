@@ -43,3 +43,6 @@ npm-debug.log*
 # temporary analysis artifacts
 .tmp-*.json
 tmp-*.json
+
+# Cloudflare token drop file (jangan commit)
+env.txt

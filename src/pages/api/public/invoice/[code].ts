@@ -185,7 +185,7 @@ function publicView(inv: InvoiceRow, settings: Record<string, string>, pendingMa
     policy: isSail(inv.brand)
       ? {
           summary:
-            'Ketentuan pembayaran, refund, dan reschedule mengikuti invoice atau proposal SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar yang kamu terima. Program bertahap: Tahap 1 Rp1.990.000, Tahap 2 Rp4.500.000, Tahap 3 Rp3.500.000 (total Rp9.990.000), DP Rp500.000 hanya untuk Tahap 1; Tahap 2-3 tanpa DP, ditagih saat tahapnya dimulai. Tahap tidak dibuka: pembayaran tahap itu yang belum diterima kembali 100%. OJT tidak tersedia pada waktu yang dijanjikan tertulis: bagian Tahap 3 yang belum diterima kembali 100%.',
+            'Ketentuan pembayaran, refund, dan reschedule mengikuti tagihan pembayaran atau proposal SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar yang kamu terima. Program bertahap: Tahap 1 Rp1.990.000, Tahap 2 Rp4.500.000, Tahap 3 Rp3.500.000 (total Rp9.990.000), DP Rp500.000 hanya untuk Tahap 1; Tahap 2-3 tanpa DP, ditagih saat tahapnya dimulai. Tahap tidak dibuka: pembayaran tahap itu yang belum diterima kembali 100%. OJT tidak tersedia pada waktu yang dijanjikan tertulis: bagian Tahap 3 yang belum diterima kembali 100%.',
           url: 'https://sail.englishbooster.id',
           link_label: 'Lihat SAIL Academy Pare — Pelatihan Hospitality & Kapal Pesiar',
         }
@@ -210,7 +210,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
     const db = getDb(locals);
     await ensureOps(db);
     const inv = await findInvoice(db, params.code ?? '');
-    if (!inv) return json({ error: 'Invoice tidak ditemukan.' }, 404);
+    if (!inv) return json({ error: 'Tagihan pembayaran tidak ditemukan.' }, 404);
 
     const settings = await getSettings(db);
     const pending = await db
@@ -226,7 +226,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
     return json({ ok: true, invoice: publicView(inv, settings, pending?.n ?? 0, midtransAvailable) });
   } catch (err) {
     console.error('public invoice GET failed', err);
-    return json({ error: 'Gagal memuat invoice.' }, 500);
+    return json({ error: 'Gagal memuat tagihan pembayaran.' }, 500);
   }
 };
 
@@ -326,12 +326,12 @@ export const POST: APIRoute = async ({ params, request, locals, url }) => {
     }
 
     const inv = await findInvoice(db, code);
-    if (!inv) return json({ error: 'Invoice tidak ditemukan.' }, 404);
+    if (!inv) return json({ error: 'Tagihan pembayaran tidak ditemukan.' }, 404);
     if (CANCELLED.has(inv.status)) {
-      return json({ error: 'Invoice ini sudah dibatalkan. Hubungi admin.' }, 409);
+      return json({ error: 'Tagihan pembayaran ini sudah dibatalkan. Hubungi admin.' }, 409);
     }
     if (inv.status === 'draft') {
-      return json({ error: 'Invoice ini belum diterbitkan. Hubungi admin.' }, 409);
+      return json({ error: 'Tagihan pembayaran ini belum diterbitkan. Hubungi admin.' }, 409);
     }
 
     /* --- Midtrans: Snap untuk sisa tagihan --- */
@@ -352,7 +352,7 @@ export const POST: APIRoute = async ({ params, request, locals, url }) => {
     /* --- Transfer manual + bukti: menunggu verifikasi finance --- */
     const remaining = remainingOf(inv);
     if (remaining <= 0 || PAID.has(inv.status)) {
-      return json({ error: 'Invoice ini sudah lunas.' }, 409);
+      return json({ error: 'Tagihan pembayaran ini sudah lunas.' }, 409);
     }
 
     const payerName = str(body.payer_name ?? body.name, 120);
@@ -375,7 +375,7 @@ export const POST: APIRoute = async ({ params, request, locals, url }) => {
     if (!Number.isFinite(amount) || amount <= 0) {
       errors.amount = 'Nominal pembayaran tidak valid.';
     } else if (amount > Math.max(Math.round(inv.total), remaining)) {
-      errors.amount = 'Nominal melebihi total invoice.';
+      errors.amount = 'Nominal melebihi total tagihan pembayaran.';
     }
     if (!method) errors.method = 'Pilih metode pembayaran.';
 
@@ -435,7 +435,7 @@ export const POST: APIRoute = async ({ params, request, locals, url }) => {
         id: inserted.meta?.last_row_id ?? null,
         status: 'pending',
         message:
-          'Bukti pembayaran diterima dan menunggu verifikasi. Invoice belum dinyatakan lunas sampai verifikasi selesai.',
+          'Bukti pembayaran diterima dan menunggu verifikasi. Tagihan belum dinyatakan lunas sampai verifikasi selesai.',
       },
       201,
     );

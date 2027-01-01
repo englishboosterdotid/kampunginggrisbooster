@@ -80,20 +80,20 @@ export async function createInvoiceSnap(
 > {
   const remaining = invoiceRemaining(inv);
   if (CANCELLED.has(inv.status)) {
-    return { ok: false, status: 409, error: 'Invoice ini sudah dibatalkan.', code: 'cancelled' };
+    return { ok: false, status: 409, error: 'Tagihan pembayaran ini sudah dibatalkan.', code: 'cancelled' };
   }
   if (inv.status === 'draft') {
-    return { ok: false, status: 409, error: 'Invoice ini belum diterbitkan.', code: 'draft' };
+    return { ok: false, status: 409, error: 'Tagihan pembayaran ini belum diterbitkan.', code: 'draft' };
   }
   if (remaining <= 0 || PAID.has(inv.status)) {
-    return { ok: false, status: 409, error: 'Invoice ini sudah lunas.', code: 'already_paid' };
+    return { ok: false, status: 409, error: 'Tagihan pembayaran ini sudah lunas.', code: 'already_paid' };
   }
   if (!config.configured) {
     return {
       ok: false,
       status: 503,
       error:
-        'Pembayaran online belum tersedia untuk invoice ini. Silakan transfer manual dan unggah bukti pembayaran.',
+        'Pembayaran online belum tersedia untuk tagihan ini. Silakan transfer manual dan unggah bukti pembayaran.',
       code: 'not_configured',
     };
   }

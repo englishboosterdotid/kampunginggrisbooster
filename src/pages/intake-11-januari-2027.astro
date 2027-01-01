@@ -51,6 +51,9 @@ const intakePrograms = [
   mainTime,
   audience,
   variants: program.variants.filter((v) => v.recommended),
+  // CTA Daftar langsung memilih paket yang dijual di kartu ini (tinggal di
+  // camp 1 bulan); tanpa variant, form terbuka di paket online termurah.
+  daftarVariant: program.variants.find((v) => v.recommended && v.durationId === '1-bulan'),
 }));
 
 type SeatInfo = { confirmed: number; remaining: number } | null;
@@ -265,7 +268,7 @@ const waIntake = (programName: string) =>
 
   <section class="container-x py-14 sm:py-16" aria-label="Pilihan kelas mulai 11 Januari 2027">
     <div class="grid gap-6 lg:grid-cols-2">
-      {intakePrograms.map(({ program, mainTime, audience, variants }) => {
+      {intakePrograms.map(({ program, mainTime, audience, variants, daftarVariant }) => {
         const seat = seatFor(program.slug);
         return (
           <article class="card flex flex-col p-6 sm:p-8">
@@ -325,7 +328,7 @@ const waIntake = (programName: string) =>
             </p>
 
             <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-              <a href={`/pendaftaran?program=${program.slug}`} class="btn btn-accent flex-1">Daftar</a>
+              <a href={`/pendaftaran?program=${program.slug}${daftarVariant ? `&variant=${daftarVariant.id}` : ''}`} class="btn btn-accent flex-1">Daftar</a>
               <a href="#daftar" class="btn btn-outline flex-1">Cek Level Gratis</a>
               <a
                 href={waIntake(program.name)}

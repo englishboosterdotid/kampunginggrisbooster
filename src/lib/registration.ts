@@ -124,7 +124,7 @@ export async function createRegistration(
   if (!found || !found.variant.checkout || found.variant.price <= 0) {
     errors.variant =
       found?.variant.camp && (found.variant.mainPerDay ?? 0) >= 3
-        ? 'Full camp program ini masuk daftar tunggu intake berikutnya. Pilih Main 1–2/hari, private, atau online.'
+        ? 'Paket tinggal di camp program ini masuk daftar tunggu kelas berikutnya. Pilih 1–2 kelas utama per hari, private, atau online.'
         : 'Pilih program, mode, durasi, dan intensitas yang tersedia.';
   }
   if (found && input.paymentPlan === 'dp' && found.variant.mode !== 'Offline') {
@@ -327,7 +327,7 @@ export async function createRegistration(
     throw err;
   }
 
-  if (!invoice) throw new RegistrationError(500, 'Invoice pendaftaran gagal dibuat.');
+  if (!invoice) throw new RegistrationError(500, 'Tagihan pembayaran pendaftaran gagal dibuat.');
 
   const paymentUrl = `${origin}/bayar/${encodeURIComponent(invoice.public_code)}`;
   if (input.paymentMethod === 'manual') {

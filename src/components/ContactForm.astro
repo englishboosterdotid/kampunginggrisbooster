@@ -266,16 +266,17 @@ const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(
        */
       try {
         const params = new URLSearchParams(window.location.search);
-        const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+        const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid'];
         const fromUrl: Record<string, string> = {};
-        utmKeys.forEach((k) => { const v = params.get(k); if (v) fromUrl[k] = v.slice(0, 120); });
+        utmKeys.forEach((k) => { const v = params.get(k); if (v) fromUrl[k] = v.slice(0, 180); });
         if (Object.keys(fromUrl).length) {
-          sessionStorage.setItem('eb_utm', JSON.stringify(fromUrl));
+          localStorage.setItem('eb_utm', JSON.stringify({ ...fromUrl, landing_path: window.location.pathname, referrer: document.referrer.slice(0, 300), _ts: Date.now() }));
         }
-        const stored = JSON.parse(sessionStorage.getItem('eb_utm') || '{}') as Record<string, string>;
+        const stored = JSON.parse(localStorage.getItem('eb_utm') || sessionStorage.getItem('eb_utm') || '{}') as Record<string, string>;
         utmKeys.forEach((k) => { if (stored[k]) payload[k] = stored[k]; });
-        payload.landing_path = window.location.pathname;
-        if (document.referrer) payload.referrer = document.referrer.slice(0, 300);
+        payload.landing_path = stored.landing_path || window.location.pathname;
+        const ref = stored.referrer || document.referrer;
+        if (ref) payload.referrer = ref.slice(0, 300);
       } catch { /* UTM gagal dibaca tidak boleh menggagalkan pendaftaran. */ }
 
       // Merge registration extras into the message so the schema stays simple.

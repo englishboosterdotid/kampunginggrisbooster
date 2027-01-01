@@ -55,7 +55,7 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
       return json({ error: 'Terlalu banyak percobaan pendaftaran. Coba lagi dalam 10 menit.' }, 429);
     }
 
-    const utmParts = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']
+    const utmParts = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid']
       .map((key) => [key, clean(body[key], 120)] as const)
       .filter(([, value]) => value)
       .map(([key, value]) => `${key}=${value}`);

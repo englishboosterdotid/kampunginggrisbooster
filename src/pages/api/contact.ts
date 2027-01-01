@@ -80,7 +80,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
    * melihat asal kampanye tanpa migrasi skema lead. Nilai dibersihkan dan
    * dibatasi; baris [UTM] hanya ditambah bila ada parameter kampanye.
    */
-  const utmParts = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']
+  const utmParts = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid']
     .map((key) => [key, clean(body[key], 120)] as const)
     .filter(([, value]) => value)
     .map(([key, value]) => `${key}=${value}`);

@@ -204,6 +204,39 @@ const locale = site.locale;
     {!bare && <WhatsAppFloat />}
 
     <script>
+      // UTM/click-id capture di semua halaman: klik iklan/bio yang mendarat di
+      // beranda/program/biaya tidak hilang saat pindah ke /pendaftaran.
+      // Disimpan 30 hari (localStorage), kampanye terbaru menang.
+      try {
+        const trackKeys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid','ttclid'];
+        const params = new URLSearchParams(window.location.search);
+        const found: Record<string, string> = {};
+        trackKeys.forEach((k) => { const v = params.get(k); if (v) found[k] = v.slice(0, 180); });
+        let stored: Record<string, unknown> = {};
+        try { stored = JSON.parse(localStorage.getItem('eb_utm') || '{}'); } catch {}
+        if (stored._ts && Date.now() - Number(stored._ts) > 30 * 864e5) {
+          localStorage.removeItem('eb_utm'); stored = {};
+        }
+        if (Object.keys(found).length) {
+          stored = { ...found, landing_path: window.location.pathname, referrer: document.referrer.slice(0, 300), _ts: Date.now() };
+          try { localStorage.setItem('eb_utm', JSON.stringify(stored)); } catch {}
+        }
+        const utmParts = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']
+          .filter((k) => stored[k]).map((k) => `${k}=${stored[k]}`);
+        if (utmParts.length) {
+          document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach((link) => {
+            try {
+              const url = new URL(link.href);
+              const text = url.searchParams.get('text') || '';
+              if (!text.includes('Sumber: utm_')) {
+                url.searchParams.set('text', `${text}${text ? '\n' : ''}Sumber: ${utmParts.join(' ')}`);
+                link.href = url.toString();
+              }
+            } catch {}
+          });
+        }
+      } catch { /* tracking tidak boleh mengganggu halaman */ }
+
       // Reveal-on-scroll, respects prefers-reduced-motion
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const items = document.querySelectorAll<HTMLElement>('.reveal');

@@ -376,14 +376,14 @@ const first = variantData[0];
       const params = new URLSearchParams(window.location.search);
       const stored = {};
       try {
-        Object.assign(stored, JSON.parse(sessionStorage.getItem('eb_utm') || '{}'));
+        Object.assign(stored, JSON.parse(localStorage.getItem('eb_utm') || sessionStorage.getItem('eb_utm') || '{}'));
       } catch {}
       const result = {};
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((key) => {
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid'].forEach((key) => {
         result[key] = params.get(key) || stored[key] || '';
       });
-      result.landing_path = window.location.pathname;
-      result.referrer = document.referrer || '';
+      result.landing_path = stored.landing_path || window.location.pathname;
+      result.referrer = stored.referrer || document.referrer || '';
       return result;
     }
 
